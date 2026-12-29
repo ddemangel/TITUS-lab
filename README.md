@@ -4,6 +4,8 @@
 
 ## English
 
+**[Measured performance on Linux, Apple Silicon and Windows](comparison/results/) · [Reproduce the tests](comparison/)**
+
 **Private source tree.** The product archive is built separately. This tree keeps external baselines in [comparison](comparison/). Only the isolated test runner uses Rust and Python. To prepare a Linux working copy, run the following commands at the repository root. The remaining tutorials describe the built kit. Check the available GitHub Actions allowance before dispatching the [private tests](.github/workflows/private.yml).
 
 ```sh
@@ -38,6 +40,8 @@ From the extracted directory, run the following commands. The first example prin
 ```
 
 The [catalog](examples/quickstart/03_simple_shop.titus) handles an apostrophe in the product name. In the [signed order](examples/quickstart/04_orders_with_signature.titus), three delivery attempts create one sale. The [shop](titus/apps/shop/) runs a local client and server with disposable keys. Expect `applied`, two `replay` messages, HTTP 403 for a modified message, 409 for conflicting use of an order ID, then `8` items left. It demonstrates local ordering. Real payments and deployment require separate work.
+
+**Private comparison.** The signed order uses 20 nonblank source lines in TITUS, 35 in Python and 64 in Rust. On the final Linux run, its median time was 4.903 ms in TITUS, 39.272 ms in Python and 2.086 ms in Rust. This includes process startup and different library implementations. See the [complete results](comparison/results/) for the numerical tests and their limits.
 
 ### Add a shopping cart
 
@@ -118,6 +122,8 @@ Portable builds use system SQLite. The packed build uses the verified SQLite 3.5
 
 ## Français
 
+**[Performances mesurées sous Linux, sur Apple Silicon et sous Windows](comparison/results/) · [Reproduire les tests](comparison/)**
+
 **Dépôt privé de sources.** Les témoins externes se trouvent dans [comparison](comparison/), à l’écart du langage distribué. Seul le banc de comparaison utilise Rust et Python. Pour préparer la copie de travail Linux, exécute les commandes suivantes à la racine. Les tutoriels s’appliquent au kit construit. Vérifie le crédit GitHub Actions disponible avant de lancer les [tests privés](.github/workflows/private.yml).
 
 ```sh
@@ -152,6 +158,8 @@ Lance les commandes suivantes depuis le dossier décompressé. Le premier exempl
 ```
 
 Le [catalogue](examples/quickstart/03_simple_shop.titus) traite un nom de produit avec une apostrophe. Dans la [commande signée](examples/quickstart/04_orders_with_signature.titus), trois tentatives aboutissent à une seule vente. La [boutique](titus/apps/shop/) utilise un client et un serveur locaux avec des clés temporaires. Tu dois voir `applied`, deux fois `replay`, HTTP 403 pour le message modifié, HTTP 409 pour la réutilisation conflictuelle du numéro de commande, puis `8` carnets restants. Les paiements réels et le déploiement restent à traiter séparément.
+
+**Comparaison privée.** La commande signée tient en 20 lignes de code non vides en TITUS, 35 en Python et 64 en Rust. Sur la dernière série Linux, sa durée médiane est de 4,903 ms en TITUS, 39,272 ms en Python et 2,086 ms en Rust. Le démarrage et les différences de bibliothèques comptent dans ce résultat. Consulte les [résultats complets](comparison/results/) pour les tests numériques et leurs limites.
 
 ### Ajouter un panier
 
