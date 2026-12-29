@@ -61,6 +61,12 @@ while read -r program previous expected;do
     printf '%s\t%s\t%s\n' "$program" "$mode" "$actual"
 done <selfhost/results/reference07.tsv
 test "$n" = 39
+# The invoice is new. Keep all frozen outputs and check its result separately.
+work="$d/invoice"
+mkdir "$work"
+cp "$base/examples/invoice.titus" "$work/"
+play invoice >"$work/output"
+printf '1480\n' | cmp - "$work/output"
 cd "$d"
 cp "$base/examples/demo.titus" .
 cp "$base/titus/apps/database/"* .
@@ -137,4 +143,4 @@ TITUS
     echo "$mode | $app passed"
     cd ..
 done
-echo "$mode | 39 reference outputs and 7 additional program paths passed"
+echo "$mode | 39 reference outputs and 8 additional program paths passed"

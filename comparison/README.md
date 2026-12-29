@@ -7,3 +7,11 @@ Run `sh comparison/compare.sh` at the repository root with the packed compiler, 
 ## Français
 
 Lance `sh comparison/compare.sh` depuis la racine avec le compilateur autonome, Python 3.12 ou ultérieur, cryptography 50.0.0, Rust et Cargo. Le même chronomètre C contrôle chaque sortie. La commande signée reprend les cas privés initiaux et le verrou Cargo. Le Rust numérique utilise les optimisations de la machine et empêche le compilateur de supprimer les répétitions. La variante contrôlée vérifie les dépassements. La variante sans ce contrôle sert de témoin de débit uniquement pour les nombres fournis. Compare les résultats sur le même hôte. Les durées incluent l’ouverture des processus et les imports.
+
+### Apple Silicon and Windows x64
+
+Use Python 3.12 or later and Rust on the target machine. Run `python comparison/desktop.py path/to/titus`. The timer checks the invoice, then launches each numeric program twice for warm-up and 31 times for measurement. Each trial shuffles the four builds and verifies the answer. Timings cover process launch through exit, including interpreter startup. The reduced desktop profile uses C. It does not include the Linux AVX2 kernels or the signed shop. Compare versions only within a single job.
+
+### Apple Silicon et Windows x64
+
+Utilise Python 3.12 ou ultérieur et Rust sur la machine cible. Lance `python comparison/desktop.py chemin/vers/titus`. Le script contrôle la facture, puis lance chaque programme numérique deux fois pour la chauffe et 31 fois pour les mesures. Chaque tour mélange les quatre variantes et vérifie leur sortie. Le temps couvre le processus complet, y compris le démarrage de l’interpréteur. Le profil de bureau en C exclut les noyaux AVX2 Linux et la boutique signée. Compare les durées à l’intérieur de chaque exécution sur une même machine.

@@ -1,6 +1,7 @@
 source	status	diagnostic
 examples/demo.titus	accepted	{"ok":true,"diagnostics":[]}
 examples/encrypt.titus	accepted	{"ok":true,"diagnostics":[]}
+examples/invoice.titus	accepted	{"ok":true,"diagnostics":[]}
 examples/lists.titus	accepted	{"ok":true,"diagnostics":[]}
 examples/load.titus	accepted	{"ok":true,"diagnostics":[]}
 examples/math.titus	accepted	{"ok":true,"diagnostics":[]}

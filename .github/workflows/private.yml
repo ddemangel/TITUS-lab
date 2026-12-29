@@ -54,6 +54,11 @@ jobs:
           mkdir -p platforms
           tar -C platforms -xf desktop.tar macos-arm64
           sh selfhost/tests/desktop.sh
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Check invoices and measure the three numeric workloads
+        run: python comparison/desktop.py platforms/macos-arm64/bin/titus
   windows:
     if: github.event.repository.private == true
     needs: desktop
@@ -72,6 +77,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Archive extraction failed' }
           ./selfhost/tests/desktop.ps1
         shell: pwsh
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Check invoices and measure the three numeric workloads
+        run: python comparison/desktop.py platforms/windows-x86_64/bin/titus.exe
   linux:
     if: github.event.repository.private == true
     runs-on: ubuntu-24.04
@@ -94,12 +104,13 @@ jobs:
             sh selfhost/tests/performance.sh
             for m in run direct c11; do sh selfhost/tests/parity.sh "$m" > /tmp/checked;tail -1 /tmp/checked;done
             sh selfhost/tests/corpus.sh > /tmp/actual
-            cmp selfhost/results/programmes.tsv /tmp/actual
+            diff -u selfhost/results/programmes.tsv /tmp/actual
             PATH=/no-tools ./bin/titus demo shop
           '
       - name: Compare checked and optimised Rust, Python and TITUS with the same timed runner
         run: |
           set -eu
+          lscpu
           python3 -m venv "$RUNNER_TEMP/venv"
           . "$RUNNER_TEMP/venv/bin/activate"
           python -m pip install --only-binary=:all: cryptography==50.0.0
