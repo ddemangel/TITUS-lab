@@ -1,0 +1,182 @@
+type Query
+  verb: text
+  statement: text
+  params: list of text
+
+function quotedEnd(s, i)
+  mark = zAt(s, i)
+  if mark == "["
+    mark = "]"
+  skip = i
+  for each j in range(i + 1, zSize(s))
+    if j > skip
+      ch = zAt(s, j)
+      ensure(ch != "{{" and ch != "}}", "remove SQL quotes around values")
+      if ch == mark
+        if mark == "]" or zAt(s, j + 1) != mark
+          return j + 1
+        skip = j + 1
+  ensure(false, "unterminated SQL quote")
+  return -1
+
+function sqlParts(s)
+  q = Query("", "", [])
+  words = []
+  skip = 0
+  for each i in range(0, zSize(s))
+    if i == skip
+      ch = zAt(s, i)
+      next = zAt(s, i + 1)
+      skip = i + 1
+      if (ch == "-" and next == "-") or (ch == "/" and next == "*")
+        if ch == "-"
+          skip = zFind(s, zChar(10), i + 2)
+          if skip < 0
+            skip = zSize(s)
+          else
+            skip = skip + 1
+        else
+          skip = zFind(s, "*/", i + 2) + 2
+          ensure(skip >= 2, "unfinished SQL comment")
+        q.statement = q.statement + " "
+      else
+        if ch == "{{"
+          end = zFind(s, "}}", i + 1)
+          ensure(end > i + 1, "invalid SQL binding")
+          append(q.params, zSlice(s, i + 1, end))
+          q.statement = q.statement + "?"
+          skip = end + 1
+        else
+          ensure(not has("}}?$:@", ch), "use a TITUS SQL binding")
+          if ch == ";"
+            ensure(zTrim(zSlice(s, skip, zSize(s))) == "", "one SQL statement per block")
+            skip = zSize(s)
+          else
+            if has("'""[`", ch)
+              skip = quotedEnd(s, i)
+            if letter(ch)
+              skip = endWord(s, i, true)
+              append(words, zLower(zSlice(s, i, skip)))
+            q.statement = q.statement + zSlice(s, i, skip)
+  ensure(len(words) > 0 and not has(zLower(q.statement), "__titus_once_v1"), "empty or reserved SQL")
+  q.verb = words[0]
+  ensure(has(" select insert update delete create drop ", " " + q.verb + " ") and locate(words, "returning") < 0, "unsupported SQL statement")
+  if q.verb == "create" or q.verb == "drop"
+    ensure(len(words) >= 2 and words[1] == "table" and locate(words, "as") < 0 and len(q.params) == 0, "use explicit table columns")
+  return q
+
+function prepareQuery(app, f, line, onceDb)
+  q = sqlParts(line.query)
+  t = line.parts
+  end = len(t.words) - 2
+  ensure(end >= 0 and t.kinds[end] == "name", "expected database before sql")
+  dbvar = requireType(f, variable(f, t.words[end]), "db")
+  if onceDb >= 0
+    ensure(end == 0 and dbvar == onceDb and (q.verb == "insert" or q.verb == "delete" or q.verb == "update"), "once requires writes on one database")
+  args = [dbvar]
+  for each item in q.params
+    path = zSplit(item, ".")
+    val = variable(f, zTrim(path[0]))
+    for each i in range(1, len(path))
+      val = readField(app, f, val, zTrim(path[i]))
+    if f.regs[val].name == "json"
+      val = emitOp(f, "builtin", kindOf("text"), [val], "zSqlAtom")
+    ensure(f.regs[val].name == "text" or f.regs[val].name == "number", "bind a number or text")
+    append(args, val)
+  dest = -1
+  if q.verb != "create"
+    cols = [""]
+    if q.verb == "select" and len(q.params) == 0 and externalRead(app)
+      cols = zSchemaRead(q.statement)
+      if len(cols) == 0
+        cols = lateColumns(q.statement)
+    else
+      cols = zSchema(q.statement, false)
+    if q.verb == "select"
+      ensure(len(cols) > 0, "SELECT needs columns")
+      sh = Shape("@", [], false)
+      for each i in range(0, len(cols))
+        if i == len(sh.fields) * 2
+          fieldType = cols[i + 1]
+          if fieldType == "atom"
+            fieldType = "text"
+          addField(sh, cols[i], kindOf(fieldType))
+          sh.name = sh.name + cols[i + 1] + ":" + cols[i] + ";"
+      if shapeOf(app, sh.name) == -1
+        append(app.shapes, sh)
+      dest = reg(f, Kind("list", sh.name), "")
+    else
+      ensure(len(cols) == 0, "unexpected result columns")
+  return Op("query", dest, args, q.statement, -1, line.n)
+
+function transaction(app, f, pos, start)
+  line = app.lines[pos]
+  t = line.parts
+  e = tree(subTokens(t, start, len(t.words)))
+  node = e.nodes[len(e.nodes) - 1]
+  ensure(node.op == "invoke" and len(node.children) == 4 and e.nodes[node.children[0]].value == "once", "expected once(db, scope, request)")
+  dbnode = e.nodes[node.children[1]]
+  ensure(dbnode.op == "name" and line.stop > pos + 1, "expected transaction body and named database")
+  dbid = requireType(f, variable(f, dbnode.value), "db")
+  scope = requireType(f, lower(app, f, e, node.children[2]), "text")
+  key = requireType(f, textArgument(f, lower(app, f, e, node.children[3])), "text")
+  plans = []
+  for each j in range(pos + 1, line.stop)
+    ensure(app.lines[j].query != "", "expected SQL write inside once")
+    append(plans, prepareQuery(app, f, app.lines[j], dbid))
+  status = literal(f, "replay")
+  step(f, "digest", -1, [], "")
+  for each q in plans
+    step(f, "hash", -1, q.args, q.data)
+  begin = Op("begin", -1, [dbid, scope, key], "", -1, line.n)
+  if f.guarded
+    started = emitOp(f, "builtin", kindOf("bool"), [dbid, scope, key], "zTryBegin")
+    begin = step(f, "branch", -1, [started], "and")
+  else
+    append(f.ops, begin)
+  step(f, "text", status, [], "applied")
+  checks = []
+  for each q in plans
+    if f.guarded
+      emitOp(f, "builtin", kindOf("bool"), [integer(f, 1)], "zGuardWrite")
+    append(f.ops, q)
+    if f.guarded
+      errorEdge(f)
+    if start == 2
+      append(checks, step(f, "changed", status, [dbid], ""))
+    else
+      step(f, "one", -1, [dbid], "")
+  step(f, "commit", -1, [], "")
+  begin.target = len(f.ops)
+  for each test in checks
+    test.target = len(f.ops)
+  if start == 2
+    putName(f, t.words[0], status)
+  return true
+
+# A separate reader may use a named database prepared by an importer.
+# Only simple name projections qualify. Validate actual names and values at run time.
+function externalRead(app)
+  for each grant in app.allowed
+    if zFind(grant, "database ", 0) == 0 and grant != "database :memory:"
+      return true
+  return false
+
+function lateColumns(s)
+  t = scan(s)
+  names = []
+  pos = 1
+  for each i in range(1, len(t.words))
+    if i == pos
+      ensure(identifier(t.words[i]), "expected SQL column")
+      append(names, t.words[i])
+      append(names, "atom")
+      if zLower(wordAt(t, i + 1)) == "from"
+        ensure(i + 2 < len(t.words) and identifier(t.words[i + 2]), "expected SQL table")
+        if len(t.words) > i + 3
+          ensure(len(t.words) == i + 6 and zLower(t.words[i + 3]) == "order" and zLower(t.words[i + 4]) == "by" and identifier(t.words[i + 5]), "external SQL needs simple named columns")
+        return names
+      ensure(wordAt(t, i + 1) == ",", "expected SQL columns")
+      pos = i + 2
+  ensure(false, "expected SQL projection")
+  return names

@@ -1,0 +1,24 @@
+allow database ":memory:"
+db = database(":memory:")
+db sql
+  CREATE TABLE queue (action TEXT NOT NULL)
+
+# Approbation de test. La clé de confiance vient de l'opérateur.
+human = signing_keys()
+approved = "job-31 | publish | staging | v12"
+proof = sign(approved, human.private)
+other = "job-31 | publish | production | v12"
+
+for each action in [approved, other, approved]
+  if verify(action, proof, human.public)
+    once(db, "team-2/publish", "job-31")
+      db sql
+        INSERT INTO queue VALUES ({action})
+  else
+    print "Destination modifiée refusée"
+
+jobs = db sql
+  SELECT action FROM queue
+print "Actions en attente = " + text(len(jobs))
+for each job in jobs
+  print job.action

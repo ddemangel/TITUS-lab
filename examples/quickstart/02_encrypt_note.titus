@@ -1,0 +1,8 @@
+# The sender needs only the public key.
+recipient = encryption_keys()
+note = "Pickup at 17h, Menton"
+envelope = encrypt(note, recipient.public)
+
+# Only the intended private key can open the envelope.
+restored = decrypt(envelope, recipient.private)
+print restored == note

@@ -1,0 +1,66 @@
+; Linux x86-64, called after the AVX2 check. The caller passes a non-empty
+; multiple of four. Keep arithmetic modular until the range test succeeds.
+target triple = "x86_64-pc-linux-gnu"
+declare i64 @llvm.vector.reduce.add.v4i64(<4 x i64>)
+declare i64 @llvm.vector.reduce.or.v4i64(<4 x i64>)
+
+define i64 @tt_squares_avx2(ptr nocapture readonly %items, i64 %count) nounwind {
+entry:
+  br label %loop
+loop:
+  %i = phi i64 [0, %entry], [%next, %loop]
+  %s = phi <4 x i64> [zeroinitializer, %entry], [%acc, %loop]
+  %mask = phi <4 x i64> [zeroinitializer, %entry], [%range, %loop]
+  %p = getelementptr i64, ptr %items, i64 %i
+  %x = load <4 x i64>, ptr %p, align 8
+  ; x + 32768 is in [0,65535] precisely for signed 16-bit integers.
+  %biased = add <4 x i64> %x, <i64 32768, i64 32768, i64 32768, i64 32768>
+  %range = or <4 x i64> %mask, %biased
+  %low = trunc <4 x i64> %x to <4 x i32>
+  %wide = sext <4 x i32> %low to <4 x i64>
+  %squared = mul <4 x i64> %wide, %wide
+  %acc = add <4 x i64> %s, %squared
+  %next = add i64 %i, 4
+  %more = icmp ult i64 %next, %count
+  br i1 %more, label %loop, label %exit
+exit:
+  %flags = call i64 @llvm.vector.reduce.or.v4i64(<4 x i64> %range)
+  %valid = icmp ult i64 %flags, 65536
+  %sum = call i64 @llvm.vector.reduce.add.v4i64(<4 x i64> %acc)
+  %result = select i1 %valid, i64 %sum, i64 -1
+  ret i64 %result
+}
+
+; Signed inner product. All speculative arithmetic wraps until both masks
+; have been checked. The caller bounds count so every valid prefix fits i64.
+define i64 @tt_dot_avx2(ptr nocapture readonly %a, ptr nocapture readonly %b, i64 %count) nounwind {
+entry:
+  br label %loop
+loop:
+  %i = phi i64 [0, %entry], [%next, %loop]
+  %s = phi <4 x i64> [zeroinitializer, %entry], [%acc, %loop]
+  %mask = phi <4 x i64> [zeroinitializer, %entry], [%range, %loop]
+  %pa = getelementptr i64, ptr %a, i64 %i
+  %pb = getelementptr i64, ptr %b, i64 %i
+  %x = load <4 x i64>, ptr %pa, align 8
+  %y = load <4 x i64>, ptr %pb, align 8
+  %bx = add <4 x i64> %x, <i64 32768, i64 32768, i64 32768, i64 32768>
+  %by = add <4 x i64> %y, <i64 32768, i64 32768, i64 32768, i64 32768>
+  %both = or <4 x i64> %bx, %by
+  %range = or <4 x i64> %mask, %both
+  %xl = trunc <4 x i64> %x to <4 x i32>
+  %yl = trunc <4 x i64> %y to <4 x i32>
+  %xx = sext <4 x i32> %xl to <4 x i64>
+  %yy = sext <4 x i32> %yl to <4 x i64>
+  %prod = mul <4 x i64> %xx, %yy
+  %acc = add <4 x i64> %s, %prod
+  %next = add i64 %i, 4
+  %more = icmp ult i64 %next, %count
+  br i1 %more, label %loop, label %exit
+exit:
+  %flags = call i64 @llvm.vector.reduce.or.v4i64(<4 x i64> %range)
+  %valid = icmp ult i64 %flags, 65536
+  %sum = call i64 @llvm.vector.reduce.add.v4i64(<4 x i64> %acc)
+  %result = select i1 %valid, i64 %sum, i64 -9223372036854775808
+  ret i64 %result
+}

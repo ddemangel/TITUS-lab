@@ -1,0 +1,36 @@
+# Demo: a user search that resists SQL injection
+allow database ":memory:"
+db = database(":memory:")
+
+db sql
+  DROP TABLE IF EXISTS users
+db sql
+  CREATE TABLE users (name TEXT, age INTEGER)
+
+function add(name, age)
+  db sql
+    INSERT INTO users VALUES ({name}, {age})
+
+add("Alice", 34)
+add("Bob", 15)
+add("Chloe", 52)
+
+function search(name)
+  return db sql
+    SELECT name, age FROM users WHERE name = {name}
+
+print "Normal search:"
+for each u in search("Alice")
+  print "  {u.name}, {u.age}"
+
+print "Attack: ' OR '1'='1"
+found = search("' OR '1'='1")
+print "  rows leaked: {found}"
+
+key = secret("sample-token")
+print "API key: {key}"
+
+try
+  other = database("private.db")
+catch error
+  print "Blocked: {error}"

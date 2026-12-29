@@ -1,0 +1,5 @@
+Réservation refusée pour B
+Relance ignorée pour A
+Tâches réservées = 1
+Coût des tâches = 70
+Crédits restants = 30

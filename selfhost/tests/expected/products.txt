@@ -1,0 +1,10 @@
+6
+0
+9223372036854775807
+-9223372036854775808
+-1
+mismatch
+prefix overflow
+product overflow
+23
+1480

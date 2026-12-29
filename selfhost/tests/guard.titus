@@ -1,0 +1,68 @@
+allow database ":memory:"
+db = database(":memory:")
+db sql
+  CREATE TABLE rows (id INTEGER PRIMARY KEY, label TEXT UNIQUE)
+db sql
+  INSERT INTO rows VALUES (1, 'old')
+try
+  print json_parse("bad")
+catch error
+  print "malformed"
+try
+  print json_parse("{{}}").item
+catch error
+  print "missing"
+try
+  ensure(false, "not ok")
+catch error
+  print "caught"
+try
+  print 1 / 0
+catch error
+  print "zero"
+try
+  xs = [1, 2]
+  print xs[2]
+catch error
+  print "index"
+try
+  print 9223372036854775807 + 1
+catch error
+  print "overflow"
+try
+  try
+    ensure(false,"inner")
+  catch error
+    ensure(false,"outer")
+catch error
+  print "nested"
+try
+  bad = once(db, "shop", "ref")
+    db sql
+      INSERT INTO rows VALUES (2, 'new')
+    db sql
+      INSERT INTO rows VALUES (3, 'old')
+catch error
+  print "rollback"
+ok = once(db, "shop", "ref")
+  db sql
+    INSERT INTO rows VALUES (2, 'new')
+ensure(ok == "applied", "rollback retained a receipt")
+saved = db sql
+  SELECT id FROM rows
+ensure(len(saved) == 2, "wrong final state")
+print ok
+
+# Calls after a catch must allocate normally and install a fresh recovery point.
+for each round in range(0, 64)
+  try
+    print json_parse("[bad]")
+  catch error
+    ensure(len(error) > 0, "missing diagnostic")
+  ticket = [round, 8]
+  ensure(ticket[1] == 8, "wrong value after recovery")
+  try
+    print 9223372036854775807 + 1
+  catch error
+    ensure(len(error) > 0, "missing arithmetic diagnostic")
+  ensure(round + 1 > round, "wrong number after recovery")

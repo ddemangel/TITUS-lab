@@ -1,0 +1,36 @@
+allow database ":memory:"
+db = database(":memory:")
+db sql
+  CREATE TABLE sales (units INTEGER, cents INTEGER)
+db sql
+  INSERT INTO sales VALUES (2,650), (1,180)
+lines = db sql
+  SELECT units, cents FROM sales
+print len(lines)
+total = 0
+for each sale in lines
+  total = total + sale.units * sale.cents
+print total
+units = column(lines, "units")
+append(units, 1)
+print dot(column(lines, "units"), column(lines, "cents"))
+# This list escapes to a function. It must keep its normal record layout.
+function second(rows)
+  return rows[1].cents
+other = db sql
+  SELECT units, cents FROM sales
+sum2 = 0
+for each record in other
+  sum2 = sum2 + record.units * record.cents
+print sum2
+print second(other)
+db sql
+  DELETE FROM sales
+empty = db sql
+  SELECT units, cents FROM sales
+zero = 0
+for each row in empty
+  zero = zero + row.units * row.cents
+print zero
+print len(empty)
+print len(column(empty, "units"))

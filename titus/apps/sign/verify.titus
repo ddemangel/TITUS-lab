@@ -1,0 +1,9 @@
+allow read "document.txt"
+allow read "document.sig"
+allow read "signer.pub"
+
+message = read_base64("document.txt")
+proof = read_text("document.sig")
+author = read_text("signer.pub")
+ensure(verify(message, proof, author), "signature rejected")
+print "Sign • signature valide"

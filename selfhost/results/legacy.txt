@@ -1,0 +1,34 @@
+TITUS 0.7.0
+Normal search:
+  Alice, 34
+Attack: ' OR '1'='1
+  rows leaked: []
+API key: <secret>
+Blocked: line 34: permission denied: add  allow database "private.db"
+database
+Database • import
+3
+1 | Carnet, A5 × 2
+2 | O'Neil × 4
+3 | 東京 × 1
+api
+API • POST + 2 GET
+created
+ready
+[{"id":42,"name":"Carnet"}]
+shop
+WEB-42 • 3 deliveries with the same exact ID
+A5 | Carnet | 650 cents
+B2 | Stylo | 180 cents
+applied
+replay
+replay
+Edited message refused (403) • conflicting retry refused (409)
+1 order • 1300 cents • 8 notebooks left
+Reuse the exact ID. An extra space creates a different ID.
+stream
+Received = 25
+Replays = 1
+Verified = 24
+ASCII payload bytes = 79872
+Packet bytes = 3694

@@ -1,0 +1,15 @@
+# An apostrophe is data. TITUS binds the value as an SQLite parameter.
+allow database ":memory:"
+db = database(":memory:")
+db sql
+  CREATE TABLE catalog (sku TEXT PRIMARY KEY, label TEXT, cents INTEGER)
+label = "Carnet d'été"
+cents = 650
+db sql
+  INSERT INTO catalog VALUES ('A5', {label}, {cents})
+
+# Name the columns you want to read.
+products = db sql
+  SELECT sku, label, cents FROM catalog WHERE label = {label}
+print products[0].label
+print products[0].cents

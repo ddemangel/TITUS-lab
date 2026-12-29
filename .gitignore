@@ -1,0 +1,11 @@
+/selfhost/build/
+/comparison/target/
+/bin/
+/lib/
+/vendor/sqlite3.c
+/platforms/
+/results/
+*.db
+*.db-journal
+*.pem
+*.pyc

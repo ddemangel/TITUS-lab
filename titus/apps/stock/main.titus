@@ -1,0 +1,20 @@
+allow database ":memory:"
+db = database(":memory:")
+db sql
+  CREATE TABLE stock (item TEXT PRIMARY KEY, units INTEGER)
+db sql
+  INSERT INTO stock VALUES ('A5', 10)
+
+quantity = 2
+for each delivery in ["order-42", "order-42", "order-42"]
+  once(db, "shop-7/dispatch", delivery)
+    db sql
+      UPDATE stock SET units = units - {quantity}
+      WHERE item = 'A5' AND {quantity} > 0 AND units >= {quantity}
+
+rows = db sql
+  SELECT units FROM stock WHERE item = 'A5'
+left = rows[0].units
+print "Stock initial = 10"
+print "Unités réservées = " + text(10 - left)
+print "Stock restant = {left}"

@@ -1,0 +1,13 @@
+type Item
+  name: text
+  count: number
+
+items = [Item("Carnet, A5", 2), Item("Stylo", 3)]
+encoded = json_text(items)
+print encoded
+
+rows = csv_parse(csv_text(json_parse(encoded)))
+total = 0
+for each row in rows
+  total = total + number(row.count)
+print "Total = {total}"

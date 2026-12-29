@@ -1,0 +1,40 @@
+# The demo starts a disposable loopback sensor service and fills in its port.
+allow network "http://127.0.0.1:8765"
+allow database ":memory:"
+base = "http://127.0.0.1:8765"
+urls = []
+for each i in range(1, 25)
+  append(urls, base + "/log/" + text(i))
+append(urls, urls[0])
+
+db = database(":memory:")
+db sql
+  CREATE TABLE journal (id TEXT PRIMARY KEY, digest TEXT, packet TEXT)
+
+received = 0
+replays = 0
+for each event in get_json_stream(urls, 4)
+  received = received + 1
+  packet = pack_text(event.report)
+  digest = sha256(event.report)
+  status = once(db, "station/logs", event.id)
+    db sql
+      INSERT INTO journal (id, digest, packet) VALUES ({event.id}, {digest}, {packet})
+  if status == "replay"
+    replays = replays + 1
+  ensure(status != "rejected", "Journal conflict")
+
+rows = db sql
+  SELECT digest, packet FROM journal ORDER BY id
+plain = 0
+stored = 0
+for each row in rows
+  report = unpack_text(row.packet)
+  ensure(sha256(report) == row.digest, "Restored report differs")
+  plain = plain + len(report)
+  stored = stored + len(row.packet)
+print "Received = {received}"
+print "Replays = {replays}"
+print "Verified = " + text(len(rows))
+print "ASCII payload bytes = {plain}"
+print "Packet bytes = {stored}"

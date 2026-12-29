@@ -1,0 +1,338 @@
+# A block may only export bindings defined on every incoming path.
+function copyNames(names)
+  out = []
+  for each n in names
+    append(out, n)
+  return out
+
+function checkIf(app, f, pos, end)
+  line = app.lines[pos]
+  t = line.parts
+  cond = expression(app, f, subTokens(t, 1, len(t.words)))
+  requireType(f, cond, "bool")
+  branch = step(f, "branch", -1, [cond], "and")
+  before = copyNames(f.ready)
+  block(app, f, pos + 1, line.stop)
+  after = f.ready
+  f.ready = before
+  next = line.stop
+  if next < end and app.lines[next].parts.words[0] == "else"
+    jump = step(f, "jump", -1, [], "")
+    branch.target = len(f.ops)
+    ensure(len(app.lines[next].parts.words) == 1 and app.lines[next].stop > next + 1, "invalid else")
+    block(app, f, next + 1, app.lines[next].stop)
+    jump.target = len(f.ops)
+    both = []
+    for each id in after
+      if locate(f.ready, id) >= 0
+        append(both, id)
+    f.ready = both
+    return app.lines[next].stop
+  branch.target = len(f.ops)
+  return next
+
+# The index must be new and the only operation must add it to a zeroed accumulator.
+function foldSeries(app, f, pos, first, limit)
+  line = app.lines[pos]
+  if pos == 0 or line.stop != pos + 2
+    return false
+  indexName = line.parts.words[2]
+  if not identifier(indexName) or isword(indexName) or locate(f.names, indexName) >= 0
+    return false
+  init = app.lines[pos - 1]
+  body = app.lines[pos + 1]
+  if init.indent != line.indent or init.stop != pos or len(init.parts.words) != 3 or len(body.parts.words) != 5
+    return false
+  a = init.parts.words
+  b = body.parts.words
+  if a[1] != "=" or a[2] != "0" or b[0] != a[0] or b[1] != "=" or b[3] != "+"
+    return false
+  if not ((b[2] == a[0] and b[4] == indexName) or (b[4] == a[0] and b[2] == indexName))
+    return false
+  dest = requireType(f, variable(f, a[0]), "number")
+  reg(f, kindOf("number"), indexName)
+  f.line = body.n
+  step(f, "series", dest, [first, limit], "")
+  return true
+
+# A read-only iteration over a typed integer list. Only a fresh induction
+# variable is eligible. Keep the ordinary path for try, mutation and captures.
+function foldList(app, f, pos, seq)
+  line = app.lines[pos]
+  if app.tool or f.guarded or pos == 0 or line.stop != pos + 2 or full(f.regs[seq]) != "*number"
+    return false
+  element = line.parts.words[2]
+  if not identifier(element) or isword(element) or locate(f.names, element) >= 0
+    return false
+  init = app.lines[pos - 1]
+  body = app.lines[pos + 1]
+  a = init.parts.words
+  b = body.parts.words
+  if init.indent != line.indent or init.stop != pos or len(a) != 3 or (len(b) != 5 and len(b) != 7)
+    return false
+  if a[1] != "=" or a[2] != "0" or b[0] != a[0] or b[1] != "=" or b[2] != a[0] or b[3] != "+" or b[4] != element
+    return false
+  if len(b) == 7 and (b[5] != "*" or b[6] != element)
+    return false
+  dest = requireType(f, variable(f, a[0]), "number")
+  reg(f, kindOf("number"), element)
+  f.line = body.n
+  if len(b) == 5
+    step(f, "sum", dest, [seq], "")
+  else
+    value = emitOp(f, "builtin", kindOf("number"), [seq], "zSafeSquares")
+    step(f, "copy", dest, [value], "")
+  return true
+
+# Preserve left-to-right errors. Only read an adjacent zero-initialised
+# reduction with a new loop variable and no effects or exceptional control.
+function foldProducts(app, f, pos, seq)
+  line = app.lines[pos]
+  if app.tool or f.guarded or pos == 0 or line.stop != pos + 2
+    return false
+  w = line.parts.words
+  indexName = w[2]
+  if not identifier(indexName) or isword(indexName) or locate(f.names, indexName) >= 0
+    return false
+  init = app.lines[pos - 1]
+  body = app.lines[pos + 1]
+  a = init.parts.words
+  b = body.parts.words
+  if init.indent != line.indent or init.stop != pos or len(a) != 3 or len(b) < 11
+    return false
+  if a[1] != "=" or a[2] != "0" or b[0] != a[0] or b[1] != "=" or b[2] != a[0] or b[3] != "+"
+    return false
+  if seq < 0
+    # for each i in range(0, len(x)) with t = t + x[i] * y[i]
+    if len(w) != 13 or w[4] != "range" or w[5] != "(" or w[6] != "0" or w[7] != "," or w[8] != "len" or w[9] != "(" or w[11] != ")" or w[12] != ")"
+      return false
+    if len(b) != 13 or b[4] != w[10] or b[5] != "[" or b[6] != indexName or b[7] != "]" or b[8] != "*" or b[10] != "[" or b[11] != indexName or b[12] != "]"
+      return false
+    if locate(f.ready, b[4]) < 0 or locate(f.ready, b[9]) < 0
+      return false
+    x = variable(f, b[4])
+    y = variable(f, b[9])
+    if full(f.regs[x]) != "*number" or full(f.regs[y]) != "*number"
+      return false
+    dest = requireType(f, variable(f, a[0]), "number")
+    reg(f, kindOf("number"), indexName)
+    f.line = body.n
+    value = emitOp(f, "builtin", kindOf("number"), [x,y], "zSafePrefixDot")
+    step(f, "copy", dest, [value], "")
+    return true
+  # for each row in rows with t = t + row.units * row.price
+  if len(b) != 11 or b[4] != indexName or b[5] != "." or b[7] != "*" or b[8] != indexName or b[9] != "."
+    return false
+  if f.regs[seq].name != "list"
+    return false
+  form = shapeOf(app, f.regs[seq].item)
+  if form < 0
+    return false
+  sh = app.shapes[form]
+  left = fieldAt(sh, b[6])
+  right = fieldAt(sh, b[10])
+  if left < 0 or right < 0 or sh.fields[left].kind.name != "number" or sh.fields[right].kind.name != "number"
+    return false
+  target = requireType(f, variable(f, a[0]), "number")
+  reg(f, kindOf(sh.name), indexName)
+  f.line = body.n
+  product = emitOp(f, "builtin", kindOf("number"), [seq,integer(f, left),integer(f, right)], "zSafeRowDot")
+  step(f, "copy", target, [product], "")
+  return true
+
+function checkLoop(app, f, pos)
+  line = app.lines[pos]
+  t = line.parts
+  ensure(wordAt(t, 1) == "each" and wordAt(t, 3) == "in", "expected for each name in values")
+  e = tree(subTokens(t, 4, len(t.words)))
+  node = e.nodes[len(e.nodes) - 1]
+  interval = node.op == "invoke" and e.nodes[node.children[0]].op == "name" and e.nodes[node.children[0]].value == "range"
+  idx = integer(f, 0)
+  seq = -1
+  limit = -1
+  if interval
+    ensure(len(node.children) == 3, "expected two range bounds")
+    first = requireType(f, lower(app, f, e, node.children[1]), "number")
+    limit = requireType(f, lower(app, f, e, node.children[2]), "number")
+    if foldProducts(app, f, pos, -1) or foldSeries(app, f, pos, first, limit)
+      return true
+    limit = emitOp(f, "copy", f.regs[limit], [limit], "")
+    step(f, "copy", idx, [first], "")
+  else
+    seq = lower(app, f, e, len(e.nodes) - 1)
+    ensure(has(" list stream json ", " " + f.regs[seq].name + " "), "expected an iterable list")
+    if foldProducts(app, f, pos, seq) or foldList(app, f, pos, seq)
+      return true
+    seq = emitOp(f, "copy", f.regs[seq], [seq], "")
+  before = copyNames(f.ready)
+  begin = len(f.ops)
+  if not interval
+    if f.regs[seq].name == "json"
+      limit = emitOp(f, "builtin", kindOf("number"), [seq], "zDataLen")
+    else
+      limit = emitOp(f, "length", kindOf("number"), [seq], "")
+  cond = binaryReg(f, "<", idx, limit)
+  done = step(f, "branch", -1, [cond], "and")
+  value = idx
+  if not interval
+    if f.regs[seq].name == "stream"
+      value = emitOp(f, "builtin", kindOf("json"), [seq, idx], "zNextHttp")
+    else
+      value = subscript(f, seq, idx)
+  putName(f, t.words[2], value)
+  block(app, f, pos + 1, line.stop)
+  again = step(f, "next", idx, [idx], "")
+  again.target = begin
+  done.target = len(f.ops)
+  f.ready = before
+  return true
+
+function simple(app, f, line)
+  t = line.parts
+  head = t.words[0]
+  size = len(t.words)
+  eq = locate(t.words, "=")
+  start = eq + 1
+  if head == "return" or head == "print"
+    start = 1
+    ensure(size > 1 and eq < 0, "expected expression")
+  value = -1
+  if line.query != ""
+    ensure(size == start + 2, "expected a single database name")
+    q = prepareQuery(app, f, line, -1)
+    append(f.ops, q)
+    value = q.out
+  else
+    ensure(start < size, "missing right hand side")
+    value = expression(app, f, subTokens(t, start, size))
+  if head == "return"
+    ensure(f.id > 0 and value >= 0 and f.regs[value].name != "void", "invalid return")
+    if f.respond
+      value = responseValue(app, f, value)
+    if f.result.name == ""
+      f.result = f.regs[value]
+    sameType(f.result, f.regs[value])
+    step(f, "return", -1, [value], "")
+  if head == "print"
+    ensure(value >= 0, "expected a printable value")
+    step(f, "print", -1, [showReg(f, value)], "")
+  if eq >= 0
+    ensure(value >= 0, "missing assignment value")
+    if eq == 1
+      putName(f, head, value)
+    else
+      ensure(eq >= 3 and wordAt(t, eq - 2) == ".", "expected field assignment")
+      obj = expression(app, f, subTokens(t, 0, eq - 2))
+      id = shapeOf(app, f.regs[obj].name)
+      ensure(id >= 0 and app.shapes[id].mutable, "immutable record")
+      sh = app.shapes[id]
+      index = fieldAt(sh, t.words[eq - 1])
+      ensure(index >= 0, "unknown field")
+      sameType(sh.fields[index].kind, f.regs[value])
+      step(f, "set", -1, [obj, value], text(index))
+  if eq < 0 and head != "return" and head != "print" and line.query == ""
+    ensure(wordAt(t, 1) == "(", "statement has no effect")
+  return true
+
+function block(app, f, start, end)
+  if start == end
+    return true
+  next = start
+  for each pos in range(start, end)
+    if pos == next
+      line = app.lines[pos]
+      zLocation(line.n)
+      f.line = line.n
+      t = line.parts
+      head = t.words[0]
+      next = line.stop
+      if head == "type" or head == "function" or head == "allow"
+        ensure(line.indent == 0, "declaration must be at top level")
+      else
+        if head == "if"
+          ensure(next > pos + 1, "if requires a body")
+          next = checkIf(app, f, pos, end)
+        else
+          if head == "for"
+            ensure(next > pos + 1, "loop requires a body")
+            checkLoop(app, f, pos)
+          else
+            if head == "once" or (wordAt(t, 1) == "=" and wordAt(t, 2) == "once")
+              transaction(app, f, pos, locate(t.words, "once"))
+            else
+              if head == "try"
+                next = guardedBlock(app, f, pos, end)
+              else
+                ensure(next == pos + 1, "unsupported statement " + head)
+                simple(app, f, line)
+  return true
+
+function modules(source, base)
+  lines = scanProgram(source)
+  names = [""]
+  joined = Source([]).rows
+  for each line in lines
+    tokens = line.parts
+    if line.indent == 0 and wordAt(tokens, 0) == "use"
+      zLocation(line.n)
+      ensure(len(tokens.words) == 2 and tokens.kinds[1] == "name", "expected use NAME")
+      name = tokens.words[1]
+      ensure(locate(names, name) < 0 and len(names) <= 64, "invalid or repeated module")
+      append(names, name)
+      lock = zData(zLoad(base + "/titus.lock"))
+      expected = zAsText(zPick(lock, name))
+      raw = zModule(base, name)
+      ensure(zTextHash(raw) == expected, "module changed since installation")
+      body = scanProgram(raw)
+      ensure(len(body) > 0, "empty module")
+      for each l in body
+        ensure(l.indent > 0 or l.parts.words[0] == "type" or l.parts.words[0] == "function", "modules can only declare types and functions")
+        append(joined, l)
+    else
+      append(joined, line)
+  if len(names) > 0
+    for each i in range(0, len(joined))
+      joined[i].stop = finish(joined, i)
+  return joined
+
+function checkSource(source, base, tool)
+  app = App(modules(source, base), [], [], [], [], [], tool, base)
+  standard(app)
+  for each pos in range(0, len(app.lines))
+    line = app.lines[pos]
+    zLocation(line.n)
+    t = line.parts
+    head = t.words[0]
+    if line.indent == 0
+      if head == "function"
+        name = wordAt(t, 1)
+        ensure(line.stop > pos + 1 and identifier(name) and not isword(name) and wordAt(t, 2) == "(" and wordAt(t, len(t.words) - 1) == ")" and getDef(app, name) < 0, "bad function declaration")
+        cursor = 3
+        for each j in range(3, len(t.words) - 1)
+          if j == cursor
+            ensure(t.kinds[j] == "name" and (wordAt(t, j + 1) == "," or wordAt(t, j + 1) == ")"), "invalid parameter")
+            cursor = cursor + 2
+        append(app.defs, pos)
+      if head == "type"
+        addRecord(app, pos)
+      if head == "allow"
+        ensure(len(t.words) == 3 and has(" database key read write listen network ", " " + t.words[1] + " "), "unsupported permission")
+        if t.words[1] == "listen" or t.words[1] == "network"
+          ensure(zOrigin(plain(t.words[2]), t.words[1] == "listen"), "expected a local HTTP origin")
+        append(app.allowed, t.words[1] + " " + plain(t.words[2]))
+    if line.query != ""
+      q = sqlParts(line.query)
+      if q.verb == "create"
+        zSchema(q.statement, true)
+  main = newProc(app, "@entry", 0)
+  block(app, main, 0, len(app.lines))
+  for each index in app.defs
+    defline = app.lines[index]
+    zLocation(defline.n)
+    seen = false
+    for each fun in app.procs
+      if fun.name == defline.parts.words[1]
+        seen = true
+    ensure(seen, "type inference requires a call to " + defline.parts.words[1])
+  zClear()
+  return app

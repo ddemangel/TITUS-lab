@@ -1,0 +1,278 @@
+# Foreign programs are parsed as data. Extended inputs must round-trip exactly.
+function starts(s, prefix)
+  return zFind(s, prefix, 0) == 0
+
+function ends(s, tail)
+  return zSize(s) >= zSize(tail) and zSlice(s, zSize(s) - zSize(tail), zSize(s)) == tail
+
+function shorten(s, first, last)
+  return zSlice(s, first, zSize(s) - last)
+
+function sourceTokens(line, rust)
+  s = ""
+  quoted = false
+  skip = 0
+  for each i in range(0, zSize(line))
+    if i >= skip
+      ch = zAt(line, i)
+      c = zAt(line, i + 1)
+      if quoted and ch == "\"
+        ensure(c == """" or c == "\", "only escaped quotes and backslashes")
+        if c == """"
+          s = s + """"
+        s = s + c
+        skip = i + 2
+      else
+        if ch == """"
+          quoted = not quoted
+          s = s + ch
+        else
+          if quoted or not rust
+            s = s + ch
+          else
+            if (ch == "&" and c == "&") or (ch == "|" and c == "|")
+              if ch == "&"
+                s = s + " and "
+              else
+                s = s + " or "
+              skip = i + 2
+            else
+              if ch == "!" and c != "="
+                s = s + " not "
+              else
+                if ch == "i" and c == "6" and zAt(line, i + 2) == "4" and digit(zAt(line, i - 1))
+                  skip = i + 3
+                else
+                  if ch == "&" or ch == "?"
+                    prev = zTrim(s)
+                    last = zAt(prev, zSize(prev) - 1)
+                    ensure((ch == "&" and has("(,[", last)) or (ch == "?" and last == ")"), "unsupported Rust operator")
+                  else
+                    s = s + ch
+  ensure(not quoted, "unterminated portable string")
+  t = scan(s)
+  result = Tokens([], [])
+  omit = 0
+  for each i in range(0, len(t.words))
+    if i >= omit
+      v = t.words[i]
+      if v == "access" and wordAt(t, i + 1) == "."
+        omit = i + 2
+      else
+        if v == "True" or v == "False"
+          token(result, "reserved", zLower(v))
+        else
+          if v == "sql"
+            token(result, "name", v)
+          else
+            token(result, t.kinds[i], v)
+  return result
+
+function titusString(v)
+  out = """"
+  for each i in range(1, zSize(v) - 1)
+    ch = zAt(v, i)
+    if ch == """" or ch == "{{" or ch == "}}"
+      out = out + ch
+    out = out + ch
+  return out + """"
+
+function recoverValue(e, id)
+  node = e.nodes[id]
+  kids = node.children
+  v = node.value
+  op = node.op
+  if op == "name" or op == "num" or op == "reserved"
+    return v
+  if op == "str"
+    return titusString(v)
+  if op == "field"
+    return recoverValue(e, kids[0]) + "." + v
+  if op == "un"
+    return "(" + v + " " + recoverValue(e, kids[0]) + ")"
+  if op == "index"
+    return recoverValue(e, kids[0]) + "[" + recoverValue(e, kids[1]) + "]"
+  if op == "op"
+    return "(" + recoverValue(e, kids[0]) + " " + v + " " + recoverValue(e, kids[1]) + ")"
+  ensure(op == "invoke", "foreign expression outside the portable profile")
+  callee = e.nodes[kids[0]]
+  ensure(callee.op == "name", "expected a portable call")
+  name = callee.value
+  args = []
+  for each i in range(1, len(kids))
+    append(args, recoverValue(e, kids[i]))
+  if name == "join" and len(args) == 2
+    return "(" + args[0] + " + " + args[1] + ")"
+  if (name == "title" or name == "val") and len(args) == 1
+    return args[0]
+  if name == "field" and len(args) == 2
+    key = plain(args[1])
+    ensure(identifier(key), "expected SQL column")
+    return args[0] + "." + key
+  if name == "str"
+    name = "text"
+  if name == "count" or name == "characters"
+    name = "len"
+  ensure(has(" signing_keys encryption_keys encrypt decrypt sign verify database ensure file_sha256 range text len ", " " + name + " "), "unsupported portable function " + name)
+  return name + "(" + zGlue(args, ", ") + ")"
+
+function recoverSQL(e, queryId, argId)
+  q = e.nodes[queryId]
+  vals = e.nodes[argId]
+  ensure(q.op == "str" and vals.op == "list", "expected SQL with a binding list")
+  parts = zSplit(plain(q.value), "?")
+  ensure(len(parts) == len(vals.children) + 1, "wrong SQL parameter count")
+  result = parts[0]
+  for each j in range(0, len(vals.children))
+    key = recoverValue(e, vals.children[j])
+    ensure(identifier(key), "SQL needs a named parameter")
+    result = result + "{{" + key + "}}" + parts[j + 1]
+  return result
+
+function recoverLine(out, indentText, raw, rust)
+  s = raw
+  if starts(s, "if ")
+    e = tree(sourceTokens(shorten(s, 3, 0), rust))
+    append(out, indentText + "if " + recoverValue(e, len(e.nodes) - 1))
+    return true
+  if s == "else"
+    append(out, indentText + "else")
+    return true
+  if starts(s, "for ")
+    parts = zSplit(shorten(s, 4, 0), " in ")
+    ensure(len(parts) == 2 and identifier(parts[0]), "invalid portable loop")
+    bounds = parts[1]
+    if rust
+      bounds = "range(" + zGlue(zSplit(bounds, ".."), ",") + ")"
+    e = tree(sourceTokens(bounds, rust))
+    append(out, indentText + "for each " + parts[0] + " in " + recoverValue(e, len(e.nodes) - 1))
+    return true
+  if rust and starts(s, "let ")
+    s = shorten(s, 4, 0)
+    marker = zFind(s, ": i64 = ", 0)
+    if marker >= 0 and identifier(zSlice(s, 0, marker))
+      s = zSlice(s, 0, marker) + " = " + shorten(s, marker + 8, 0)
+  if rust and starts(s, "println!(""{{}}"",")
+    s = "print(" + shorten(s, zSize("println!(""{{}}"","), 0)
+  t = sourceTokens(s, rust)
+  prefix = ""
+  if wordAt(t, 1) == "="
+    ensure(identifier(t.words[0]), "invalid assignment")
+    prefix = t.words[0] + " = "
+    t = subTokens(t, 2, len(t.words))
+  if wordAt(t, 0) == "allow"
+    ensure(len(t.words) == 6 and t.kinds[2] == "str" and t.kinds[4] == "str", "invalid portable permission")
+    append(out, indentText + "allow " + plain(t.words[2]) + " " + titusString(t.words[4]))
+    return true
+  if wordAt(t, 0) == "print"
+    ensure(wordAt(t, 1) == "(" and wordAt(t, len(t.words) - 1) == ")", "expected print call")
+    t = subTokens(t, 2, len(t.words) - 1)
+    prefix = "print "
+  e = tree(t)
+  root = len(e.nodes) - 1
+  node = e.nodes[root]
+  if node.op == "invoke"
+    kids = node.children
+    name = e.nodes[kids[0]].value
+    if name == "sql" or name == "once"
+      dbvar = recoverValue(e, kids[1])
+      ensure(identifier(dbvar), "expected a database variable")
+      if name == "sql"
+        ensure(len(kids) == 4, "expected sql arguments")
+        append(out, indentText + prefix + dbvar + " sql")
+        append(out, indentText + "  " + recoverSQL(e, kids[2], kids[3]))
+      else
+        ensure(len(kids) == 6 and ((prefix == "" and e.nodes[kids[5]].value == "false") or (prefix != "" and e.nodes[kids[5]].value == "true")), "once capture mismatch")
+        append(out, indentText + prefix + "once(" + dbvar + ", " + recoverValue(e, kids[2]) + ", " + recoverValue(e, kids[3]) + ")")
+        ensure(e.nodes[kids[4]].op == "list", "expected transaction plan")
+        for each idx in e.nodes[kids[4]].children
+          item = e.nodes[idx]
+          ensure(item.op == "invoke" and len(item.children) == 3 and e.nodes[item.children[0]].value == "statement", "expected statement")
+          append(out, indentText + "  " + dbvar + " sql")
+          append(out, indentText + "    " + recoverSQL(e, item.children[1], item.children[2]))
+      return true
+  append(out, indentText + prefix + recoverValue(e, root))
+  return true
+
+function importSource(source, rust)
+  out = []
+  lines = zSplit(source, zChar(10))
+  depth = 0
+  inside = false
+  seenMain = false
+  plan = ""
+  padding = ""
+  for each j in range(0, len(lines))
+    raw = lines[j]
+    s = zTrim(raw)
+    zLocation(j + 1)
+    ignore = s == "" or (not rust and starts(s, "#")) or (rust and starts(s, "//"))
+    if rust
+      if s == "use titus_port::*;" or s == "Ok(())" or s == "let mut access = Access::default();"
+        ignore = true
+      if s == "fn main() {{" or s == "fn main() -> Result<(), Box<dyn std::error::Error>> {{"
+        ensure(not seenMain, "duplicate main")
+        seenMain = true
+        inside = true
+        ignore = true
+      if s == "}}"
+        ensure(inside, "unexpected Rust block end")
+        if depth == 0
+          inside = false
+        else
+          depth = depth - 1
+        ignore = true
+    else
+      if starts(s, "from titus.portable import ") or s == "access = Access(__file__)" or s == "access.close()"
+        ignore = true
+    if not ignore
+      if plan != ""
+        plan = plan + s
+        if zAt(s, 0) == "]"
+          if rust
+            ensure(ends(plan, ";"), "expected semicolon")
+            plan = shorten(plan, 0, 1)
+          recoverLine(out, padding, plan, rust)
+          plan = ""
+      else
+        if rust
+          ensure(inside, "expected a Rust main function")
+          if s == "}} else {{"
+            depth = depth - 1
+            s = "else {{"
+          ensure(depth >= 0, "bad block depth")
+          padding = repeatText("  ", depth)
+        else
+          padding = zSlice(raw, 0, zFind(raw, s, 0))
+        if ends(s, "[") and has(s, "once(")
+          plan = s
+        else
+          if rust
+            if ends(s, " {{")
+              depth = depth + 1
+              s = shorten(s, 0, 2)
+            else
+              ensure(ends(s, ";"), "expected a Rust statement")
+              s = shorten(s, 0, 1)
+          else
+            header = starts(s, "if ") or starts(s, "for ") or s == "else:"
+            ensure(header == ends(s, ":"), "expected Python block header with a colon")
+            if header
+              s = shorten(s, 0, 1)
+          recoverLine(out, padding, s, rust)
+  ensure(plan == "" and not inside and depth == 0 and len(out) > 0, "incomplete portable program")
+  return zGlue(out, zChar(10)) + zChar(10)
+
+function convertSource(source, origin, target, base)
+  ensure(origin != target and (target == "rust" or target == "python" or target == "titus"), "choose two different supported languages")
+  code = source
+  if origin != "titus"
+    code = importSource(source, origin == "rust")
+  app = checkSource(code, base, false)
+  if origin != "titus"
+    canonical = exportSource(app, origin == "rust")
+    if starts(canonical, "use titus_port::") or starts(canonical, "from titus.portable") or has(source, "titus_port::") or has(source, "titus.portable")
+      ensure(zTrim(canonical) == zTrim(zGlue(zSplit(source, zChar(13)), "")), "expected canonical project syntax from the TITUS converter")
+  if target == "titus"
+    return code
+  return exportSource(app, target == "rust")

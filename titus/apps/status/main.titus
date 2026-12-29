@@ -1,0 +1,27 @@
+allow database ":memory:"
+db = database(":memory:")
+db sql
+  CREATE TABLE shipments (ref TEXT PRIMARY KEY, rev INTEGER, state TEXT)
+db sql
+  INSERT INTO shipments VALUES ('P-8', 0, 'Créé')
+
+type Change
+  rev: number
+  state: text
+
+# Le producteur fournit un numéro de révision croissant par colis.
+latest = Change(3, "Livré")
+late = Change(2, "En transit")
+for each update in [latest, latest, late]
+  once(db, "carrier/P-8", "{update.rev}")
+    db sql
+      UPDATE shipments SET
+        state = CASE WHEN rev < {update.rev} THEN {update.state} ELSE state END,
+        rev = max(rev, {update.rev})
+      WHERE ref = 'P-8'
+
+rows = db sql
+  SELECT rev, state FROM shipments
+print "Révisions reçues = 3, 3, 2"
+print "Révision retenue = " + text(rows[0].rev)
+print "État final = " + rows[0].state

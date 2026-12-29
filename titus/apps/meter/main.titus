@@ -1,0 +1,33 @@
+# Duplicate delivery after a collector restarts. IDs identify immutable readings.
+allow database "meter.db"
+allow read "rules.json"
+allow read "events.csv"
+
+rules = read_json("rules.json")
+rows = read_csv("events.csv")
+db = database("meter.db")
+db sql
+  CREATE TABLE IF NOT EXISTS totals (id INTEGER PRIMARY KEY, wh INTEGER NOT NULL)
+db sql
+  INSERT OR IGNORE INTO totals (id, wh) VALUES (1, 0)
+db sql
+  CREATE TABLE IF NOT EXISTS readings (id TEXT PRIMARY KEY, wh INTEGER NOT NULL)
+
+for each row in rows
+  wh = number(row.wh)
+  status = once(db, "workshop/energy", row.id)
+    db sql
+      UPDATE totals SET wh = wh + {wh}
+      WHERE id = 1 AND {wh} > 0 AND wh <= 9223372036854775807 - {wh}
+    db sql
+      INSERT INTO readings (id, wh) VALUES ({row.id}, {wh})
+  print "{row.id} {status}"
+
+accepted = db sql
+  SELECT id FROM readings
+summary = db sql
+  SELECT wh FROM totals WHERE id = 1
+kwh = summary[0].wh / 1000
+print "Readings = " + text(len(accepted))
+print "Energy = {kwh} kWh"
+print "Over threshold = " + text(kwh > rules.threshold_kwh)

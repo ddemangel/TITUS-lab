@@ -1,0 +1,155 @@
+# Byte offsets preserve the original UTF-8 bytes of each literal.
+type Tokens
+  words: list of text
+  kinds: list of text
+
+type Line
+  indent: number
+  n: number
+  parts: Tokens
+  query: text
+  stop: number
+
+type Source
+  rows: list of Line
+
+function has(s, c)
+  return c != "" and zFind(s, c, 0) >= 0
+
+function letter(c)
+  return has("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_", c)
+
+function digit(c)
+  return has("0123456789", c)
+
+function identifier(s)
+  if not letter(zAt(s, 0))
+    return false
+  for each i in range(1, zSize(s))
+    if not letter(zAt(s, i)) and not digit(zAt(s, i))
+      return false
+  return true
+
+function isword(s)
+  return has(" and or not true false if else for each in function return print type try catch allow sql ", " " + s + " ")
+
+function token(t, k, v)
+  append(t.kinds, k)
+  append(t.words, v)
+  return true
+
+function endWord(s, i, name)
+  for each j in range(i + 1, zSize(s))
+    ch = zAt(s, j)
+    if not digit(ch) and not (name and letter(ch))
+      return j
+  return zSize(s)
+
+function endString(s, i)
+  skip = i
+  for each j in range(i + 1, zSize(s))
+    if j > skip and zAt(s, j) == """"
+      if zAt(s, j + 1) != """"
+        return j
+      skip = j + 1
+  ensure(false, "unterminated text")
+  return -1
+
+function scan(s)
+  t = Tokens([], [])
+  skip = 0
+  for each i in range(0, zSize(s))
+    if i >= skip
+      ch = zAt(s, i)
+      if ch == "#"
+        return t
+      if ch == """"
+        last = endString(s, i)
+        skip = last + 1
+        word = zSlice(s, i + 1, last)
+        if has(word, """")
+          word = zGlue(zSplit(word, """"""), """")
+        token(t, "str", """" + word + """")
+      if letter(ch) or digit(ch)
+        skip = endWord(s, i, letter(ch))
+        if digit(ch) and zAt(s, skip) == "." and digit(zAt(s, skip + 1))
+          skip = endWord(s, skip + 1, false)
+        w = zSlice(s, i, skip)
+        kind = "name"
+        if digit(ch)
+          kind = "num"
+        if isword(w)
+          kind = "reserved"
+        token(t, kind, w)
+      if not letter(ch) and not digit(ch) and ch != """" and ch != " "
+        ensure(has("()[],.:+-*/!=<>", ch), "unexpected source character")
+        if has("!=<>", ch) and zAt(s, i + 1) == "="
+          token(t, "op", ch + "=")
+          skip = i + 2
+        else
+          token(t, "op", ch)
+  return t
+
+function subTokens(t, start, end)
+  u = Tokens([], [])
+  for each j in range(start, end)
+    token(u, t.kinds[j], t.words[j])
+  return u
+
+function wordAt(t, i)
+  if i >= 0 and i < len(t.words)
+    return t.words[i]
+  return ""
+
+function locate(names, target)
+  for each i in range(0, len(names))
+    if names[i] == target
+      return i
+  return -1
+
+function finish(lines, i)
+  for each j in range(i + 1, len(lines))
+    if lines[j].indent <= lines[i].indent
+      return j
+  return len(lines)
+
+function scanProgram(source)
+  lines = Source([]).rows
+  raw = zSplit(source, zChar(10))
+  queryAt = -1
+  for each i in range(0, len(raw))
+    s = raw[i]
+    zLocation(i + 1)
+    ensure(not has(s, zChar(9)), "use spaces for indentation")
+    body = zTrim(s)
+    if body != "" and zAt(body, 0) != "#"
+      depthNow = zFind(s, body, 0)
+      if queryAt >= 0 and depthNow > lines[queryAt].indent
+        entry = lines[queryAt]
+        if entry.query != ""
+          entry.query = entry.query + zChar(10)
+        entry.query = entry.query + body
+      else
+        queryAt = -1
+        t = scan(body)
+        if len(t.words) > 0
+          if wordAt(t, len(t.words) - 1) == "sql"
+            queryAt = len(lines)
+          append(lines, Line(depthNow, i + 1, t, "", 0))
+  for each i in range(0, len(lines))
+    line = lines[i]
+    zLocation(line.n)
+    line.stop = finish(lines, i)
+    ensure(i > 0 or line.indent == 0, "unexpected indentation")
+    if wordAt(line.parts, len(line.parts.words) - 1) == "sql"
+      ensure(line.query != "", "expected SQL")
+    if line.stop > i + 1
+      head = wordAt(line.parts, 0)
+      ensure(has(" function type if else for once try catch ", " " + head + " ") or wordAt(line.parts, 2) == "once", "unexpected body")
+      sibling = i + 1
+      level = lines[sibling].indent
+      for each j in range(i + 1, line.stop)
+        if j == sibling or head == "type"
+          ensure(lines[j].indent == level, "inconsistent indentation")
+          sibling = finish(lines, j)
+  return lines

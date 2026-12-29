@@ -1,0 +1,23 @@
+allow listen "http://127.0.0.1:8765"
+allow database ":memory:"
+db = database(":memory:")
+db sql
+  CREATE TABLE orders (id INTEGER PRIMARY KEY, name TEXT NOT NULL)
+
+type Response
+  status: number
+  data: text
+
+function handle(request)
+  if request.path == "/orders"
+    if request.method == "POST"
+      db sql
+        INSERT INTO orders VALUES ({request.body.id}, {request.body.name})
+      return Response(201, "created")
+    return db sql
+      SELECT id, name FROM orders ORDER BY id
+  if request.path == "/health"
+    return "ready"
+  return Response(404, "unknown route")
+
+serve_json("http://127.0.0.1:8765", handle, 0)

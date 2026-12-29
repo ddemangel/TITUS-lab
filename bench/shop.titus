@@ -1,0 +1,35 @@
+# Five thousand orders. Every request is delivered twice.
+allow database ":memory:"
+db = database(":memory:")
+db sql
+  CREATE TABLE stock (sku TEXT PRIMARY KEY, units INTEGER, cents INTEGER)
+db sql
+  INSERT INTO stock VALUES ('A5', 10000, 650)
+db sql
+  CREATE TABLE orders (id TEXT PRIMARY KEY, total INTEGER)
+accepted = 0
+replayed = 0
+for each id in range(0, 5000)
+  code = text(id)
+  for each attempt in range(0, 2)
+    result = once(db, "web/stock", code)
+      db sql
+        UPDATE stock SET units = units - 2 WHERE sku = 'A5' AND units >= 2
+      db sql
+        INSERT INTO orders SELECT {code}, cents * 2 FROM stock WHERE sku = 'A5'
+    if result == "applied"
+      accepted = accepted + 1
+    if result == "replay"
+      replayed = replayed + 1
+stock = db sql
+  SELECT units FROM stock WHERE sku = 'A5'
+sales = db sql
+  SELECT total FROM orders
+gross = 0
+for each sale in sales
+  gross = gross + sale.total
+print accepted
+print replayed
+print stock[0].units
+print len(sales)
+print gross

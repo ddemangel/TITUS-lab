@@ -1,0 +1,50 @@
+# Local training service. Start setup.titus once in a new project directory.
+allow listen "http://127.0.0.1:8765"
+allow read "buyer.pub"
+allow database "shop.db"
+buyer = read_text("buyer.pub")
+db = database("shop.db")
+db sql
+  CREATE TABLE IF NOT EXISTS products (sku TEXT PRIMARY KEY, label TEXT, cents INTEGER, units INTEGER)
+db sql
+  INSERT OR IGNORE INTO products VALUES ('A5', 'Carnet', 650, 10)
+db sql
+  INSERT OR IGNORE INTO products VALUES ('B2', 'Stylo', 180, 15)
+db sql
+  CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, sku TEXT, qty INTEGER, total INTEGER, payload TEXT)
+
+type Reply
+  status: number
+  data: text
+
+function handle(request)
+  if request.method == "GET" and request.path == "/products"
+    return db sql
+      SELECT sku, label, cents, units FROM products ORDER BY sku
+  if request.method == "POST" and request.path == "/orders"
+    try
+      # Authenticate the exact bytes before interpreting fields.
+      payload = request.body.payload
+      if not verify(payload, request.body.proof, buyer)
+        return Reply(403, "invalid signature")
+      order = json_parse(payload)
+      if order.shop != "stationery-v1"
+        return Reply(400, "wrong shop")
+      if order.qty != 1 and order.qty != 2 and order.qty != 3
+        return Reply(400, "choose 1, 2 or 3 items")
+      # Reuse the identical order.id on every retry, including whitespace.
+      # The server chooses the price. A failed reservation leaves no receipt.
+      status = once(db, "stationery-v1/buyer", order.id)
+        db sql
+          UPDATE products SET units = units - {order.qty}
+          WHERE sku = {order.sku} AND units >= {order.qty}
+        db sql
+          INSERT INTO orders (id, sku, qty, total, payload)
+          SELECT {order.id}, sku, {order.qty}, cents * {order.qty}, {payload}
+          FROM products WHERE sku = {order.sku}
+      return status
+    catch error
+      return Reply(409, "order conflict or invalid request")
+  return Reply(404, "unknown route")
+
+serve_json("http://127.0.0.1:8765", handle, 0)

@@ -1,0 +1,4 @@
+allow database "orders.db"
+db = database("orders.db")
+db sql
+  CREATE TABLE orders (id INTEGER PRIMARY KEY, billing TEXT, delivery TEXT)

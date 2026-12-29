@@ -1,0 +1,402 @@
+# The original TITUS parser provides a postfix tape. Materialise an indexed tree.
+type Node
+  op: text
+  value: text
+  children: list of number
+  start: number
+
+type Expr
+  t: Tokens
+  nodes: list of Node
+
+function tree(t)
+  tape = parse_tokens(t.kinds, t.words)
+  result = Expr(t, [])
+  for each j in range(0, len(tape))
+    if j == len(result.nodes) * 2
+      op = tape[j]
+      v = tape[j + 1]
+      arity = 0
+      if op == "atom"
+        k = zNum(v)
+        op = t.kinds[k]
+        v = t.words[k]
+      else
+        if op == "op" or op == "index"
+          arity = 2
+        if op == "un" or op == "field"
+          arity = 1
+        if op == "list" or op == "invoke"
+          arity = zNum(v)
+          if op == "invoke"
+            arity = arity + 1
+      rev = []
+      at = len(result.nodes)
+      for each n in range(0, arity)
+        ensure(at > 0, "missing operand")
+        append(rev, at - 1)
+        at = result.nodes[at - 1].start
+      node = Node(op, v, [], at)
+      for each n in range(0, arity)
+        append(node.children, rev[arity - n - 1])
+      append(result.nodes, node)
+  ensure(len(result.nodes) > 0 and result.nodes[len(result.nodes) - 1].start == 0, "invalid expression")
+  return result
+
+function plain(quoted)
+  ensure(zAt(quoted, 0) == """" and zSize(quoted) >= 2 and not has(quoted, "{{") and not has(quoted, "}}"), "expected fixed literal")
+  return zSlice(quoted, 1, zSize(quoted) - 1)
+
+function permission(app, typ, name)
+  ensure(locate(app.allowed, typ + " " + name) >= 0, "permission denied for " + typ + " " + name)
+  if typ == "database" and name == ":memory:"
+    return name
+  ensure(name != "" and name != "." and name != ".." and not has(name, "/") and not has(name, "\"), "use a named adjacent file")
+  return app.base + "/" + name
+
+function userCall(app, f, name, args)
+  return bindFunction(app, f, name, args, false)
+
+function bindFunction(app, f, name, args, asResponse)
+  defpos = getDef(app, name)
+  ensure(defpos >= 0, "unknown function " + name)
+  header = app.lines[defpos]
+  parts = header.parts
+  ensure((len(args) == 0 and len(parts.words) == 4) or (len(args) > 0 and len(parts.words) == 3 + len(args) * 2), "wrong argument count for " + name)
+  formal = len(args)
+  extra = [""]
+  if not app.tool and f.id == 0
+    for each n in f.ready
+      if locate(parts.words, n) < 0
+        used = false
+        for each j in range(defpos + 1, header.stop)
+          if locate(app.lines[j].parts.words, n) >= 0
+            used = true
+        if used
+          append(extra, n)
+          append(args, variable(f, n))
+  for each existing in app.procs
+    if existing.name == name and existing.argc == len(args) and existing.respond == asResponse
+      fits = true
+      for each j in range(0, len(args))
+        actual = f.regs[args[j]]
+        param = existing.regs[j]
+        if param.name != actual.name or (param.item != "" and actual.item != "" and param.item != actual.item)
+          fits = false
+      if fits
+        for each j in range(0, len(args))
+          sameType(existing.regs[j], f.regs[args[j]])
+        ensure(existing.result.name != "", "put a base return before recursion in " + name)
+        return emitOp(f, "call", existing.result, args, text(existing.id))
+  callee = newProc(app, name, len(args))
+  callee.respond = asResponse
+  for each i in range(0, len(args))
+    paramName = ""
+    if i < formal
+      paramName = parts.words[3 + i * 2]
+    else
+      paramName = extra[i - formal + 1]
+    ensure(identifier(paramName) and not isword(paramName) and locate(callee.names, paramName) == -1, "invalid parameter")
+    reg(callee, f.regs[args[i]], paramName)
+    ready(callee, paramName)
+  block(app, callee, defpos + 1, header.stop)
+  zLocation(f.line)
+  if callee.result.name == ""
+    callee.result = kindOf("void")
+    step(callee, "return", -1, [], "")
+  else
+    ensure(app.lines[header.stop - 1].indent == app.lines[defpos + 1].indent and app.lines[header.stop - 1].parts.words[0] == "return", "function must end with return: " + name)
+  return emitOp(f, "call", callee.result, args, text(callee.id))
+
+function asJson(app, f, x)
+  ty = f.regs[x].name
+  if ty == "text"
+    return emitOp(f, "builtin", kindOf("text"), [x], "zJsonEscape")
+  if ty == "json" or ty == "decimal" or ty == "csv_row"
+    return emitOp(f, "builtin", kindOf("text"), [x], "zEncode")
+  if ty == "number"
+    return showReg(f, x)
+  if ty == "bool"
+    result = literal(f, "false")
+    skip = step(f, "branch", -1, [x], "and")
+    step(f, "text", result, [], "true")
+    skip.target = len(f.ops)
+    return result
+  if ty == "list"
+    ensure(f.regs[x].item != "", "expected typed list for JSON")
+    parts = emitOp(f, "list", kindOf("*text"), [], "")
+    idx = integer(f, 0)
+    stop = emitOp(f, "length", kindOf("number"), [x], "")
+    startLoop = len(f.ops)
+    cond = binaryReg(f, "<", idx, stop)
+    done = step(f, "branch", -1, [cond], "and")
+    pushValue(f, parts, asJson(app, f, subscript(f, x, idx)))
+    again = step(f, "next", idx, [idx], "")
+    again.target = startLoop
+    done.target = len(f.ops)
+    return emitOp(f, "builtin", kindOf("text"), [parts], "zArray")
+  shape = shapeOf(app, ty)
+  ensure(shape >= 2, "JSON requires a serializable value")
+  start = literal(f, "{{")
+  separator = ""
+  for each field in app.shapes[shape].fields
+    prefix = literal(f, separator + zJsonEscape(field.name) + ":")
+    start = binaryReg(f, "+", start, prefix)
+    member = readField(app, f, x, field.name)
+    start = binaryReg(f, "+", start, asJson(app, f, member))
+    separator = ","
+  return binaryReg(f, "+", start, literal(f, "}}"))
+
+function invoke(app, f, name, args, fixed)
+  if has(" get_json post_json get_json_async post_json_async wait cancel wait_any get_json_many get_json_stream ", " " + name + " ")
+    return requestValue(app, f, name, args)
+  if has(" sign_many verify_many encrypt_many decrypt_many ", " " + name + " ")
+    return batchValue(app, f, name, args)
+  if name == "len" and len(args) == 1 and f.regs[args[0]].name == "json"
+    return emitOp(f, "builtin", kindOf("number"), args, "zDataLen")
+  if name == "csv_text"
+    ensure(len(args) == 1, "csv_text expects a list")
+    return emitOp(f, "builtin", kindOf("text"), [asJson(app, f, args[0])], "zCsvText")
+  if name == "write_csv"
+    ensure(len(args) == 2, "write_csv expects path and data")
+    value = invoke(app, f, "csv_text", [args[1]], "")
+    return invoke(app, f, "write_text", [args[0],value], fixed)
+  if name == "json_text"
+    ensure(len(args) == 1, "json_text needs a value")
+    return asJson(app, f, args[0])
+  if name == "write_json"
+    ensure(len(args) == 2, "write_json needs a file and data")
+    return invoke(app, f, "write_text", [args[0], asJson(app, f, args[1])], fixed)
+  if name == "read_csv" or name == "read_json"
+    loaded = invoke(app, f, "read_text", args, fixed)
+    if name == "read_csv"
+      return emitOp(f, "builtin", kindOf("*csv_row"), [loaded], "zCsv")
+    return emitOp(f, "builtin", kindOf("json"), [loaded], "zData")
+  if name == "csv_parse" or name == "json_parse"
+    ensure(len(args) == 1, "expected text to parse")
+    args = replaceArg(f, args, 0)
+    requireType(f, args[0], "text")
+    if name == "csv_parse"
+      return emitOp(f, "builtin", kindOf("*csv_row"), args, "zCsv")
+    return emitOp(f, "builtin", kindOf("json"), args, "zData")
+  if name == "number" and len(args) == 1 and f.regs[args[0]].name == "json"
+    return emitOp(f, "builtin", kindOf("number"), args, "zAsInt")
+  if name == "append"
+    ensure(len(args) == 2, "append needs two arguments")
+    return pushValue(f, args[0], args[1])
+  if name == "len"
+    ensure(len(args) == 1 and (f.regs[args[0]].name == "list" or f.regs[args[0]].name == "text"), "len needs list or text")
+    return emitOp(f, "length", kindOf("number"), args, "")
+  if name == "sum"
+    ensure(len(args) == 1, "sum needs one list")
+    requireType(f, args[0], "*number")
+    return emitOp(f, "sum", kindOf("number"), args, "")
+  if name == "text"
+    ensure(len(args) == 1, "text needs one argument")
+    return showReg(f, args[0])
+  if name == "secret"
+    ensure(len(args) == 1, "secret needs one argument")
+    return emitOp(f, "number", kindOf("secret"), [], "0")
+  if name == "ensure"
+    ensure(len(args) == 2, "ensure needs two arguments")
+    requireType(f, args[0], "bool")
+    requireType(f, args[1], "text")
+    if f.guarded
+      return emitOp(f, "builtin", kindOf("bool"), args, "zAssert")
+    return emitOp(f, "assert", kindOf("bool"), args, "")
+  if has(" write_text write_base64 read_base64 database file_sha256 read_text read_lines load_signing_keys load_encryption_keys save_key ", " " + name + " ")
+    ensure(fixed != "", "expected a literal resource name")
+    ty = "key"
+    ret = "bool"
+    if name == "database"
+      ty = "database"
+      ret = "db"
+    if name == "write_text" or name == "write_base64"
+      ty = "write"
+    if name == "read_base64" or name == "file_sha256" or name == "read_text" or name == "read_lines"
+      ty = "read"
+      ret = "text"
+      if name == "read_lines"
+        ret = "*text"
+    if name == "load_signing_keys"
+      ret = "signpair"
+    if name == "load_encryption_keys"
+      ret = "encpair"
+    if f.guarded and ty == "database" and locate(app.allowed, ty + " " + plain(fixed)) < 0
+      return emitOp(f, "builtin", kindOf("db"), [literal(f, "permission denied: add  allow database " + fixed)], "zDeny")
+    bound = literal(f, permission(app, ty, plain(fixed)))
+    if ty == "write"
+      ensure(len(args) == 2, "expected file name and text")
+      requireType(f, args[1], "text")
+      return emitOp(f, "builtin", kindOf(ret), [bound, args[1]], name)
+    if name == "save_key"
+      ensure(len(args) == 2 and (f.regs[args[1]].name == "signing_private" or f.regs[args[1]].name == "encryption_private"), "save_key needs private key")
+      return emitOp(f, "builtin", kindOf(ret), [bound, args[1]], name)
+    ensure(len(args) == 1, "expected one argument")
+    return emitOp(f, "builtin", kindOf(ret), [bound], name)
+  if name == "range"
+    ensure(len(args) == 2, "expected two range bounds")
+    requireType(f, args[0], "number")
+    requireType(f, args[1], "number")
+    return emitOp(f, "range", kindOf("*number"), args, "")
+  for each lib in app.imports
+    if lib.name == name
+      ensure(len(lib.ins) == len(args), "argument count for " + name)
+      for each i in range(0, len(args))
+        if lib.ins[i] == "text"
+          args = replaceArg(f, args, i)
+        requireType(f, args[i], lib.ins[i])
+      return emitOp(f, "builtin", kindOf(lib.result), args, name)
+  id = shapeOf(app, name)
+  if id >= 0
+    sh = app.shapes[id]
+    ensure(sh.mutable and len(args) == len(sh.fields), "constructor arguments for " + name)
+    for each i in range(0, len(args))
+      if sh.fields[i].kind.name == "number" and f.regs[args[i]].name == "decimal"
+        ensure(false, "use a decimal field for a decimal value")
+      sameType(sh.fields[i].kind, f.regs[args[i]])
+    return emitOp(f, "record", kindOf(name), args, "")
+  if name == "dot" and getDef(app, name) < 0
+    ensure(len(args) == 2, "dot needs two lists")
+    requireType(f, args[0], "*number")
+    requireType(f, args[1], "*number")
+    return emitOp(f, "builtin", kindOf("number"), args, "zSafeDot")
+  if name == "sum_squares" and getDef(app, name) < 0
+    ensure(len(args) == 1, "sum_squares needs one list")
+    requireType(f, args[0], "*number")
+    return emitOp(f, "builtin", kindOf("number"), args, "zSafeSquares")
+  return userCall(app, f, name, args)
+
+function renderLiteral(app, f, raw)
+  s = zSlice(raw, 1, zSize(raw) - 1)
+  if not has(s, "{{") and not has(s, "}}")
+    return literal(f, s)
+  result = literal(f, "")
+  skipped = 0
+  for each i in range(0, zSize(s))
+    if i >= skipped
+      ch = zAt(s, i)
+      if ch == "{{" or ch == "}}"
+        if i > skipped
+          result = binaryReg(f, "+", result, literal(f, zSlice(s, skipped, i)))
+        if zAt(s, i + 1) == ch
+          result = binaryReg(f, "+", result, literal(f, ch))
+          skipped = i + 2
+        else
+          end = zFind(s, "}}", i + 1)
+          ensure(ch == "{{" and end > i + 1, "unpaired brace")
+          inner = scan(zSlice(s, i + 1, end))
+          result = binaryReg(f, "+", result, showReg(f, expression(app, f, inner)))
+          skipped = end + 1
+  if skipped < zSize(s)
+    result = binaryReg(f, "+", result, literal(f, zSlice(s, skipped, zSize(s))))
+  return result
+
+# Decimals keep their exact digits, including trailing zeros. Evaluate the
+# operand once and change only its sign. Zero keeps its original scale.
+function negateDecimal(f, value)
+  zero = integer(f, 0)
+  origin = emitOp(f, "builtin", kindOf("decimal"), [zero], "zFromInt")
+  sign = emitOp(f, "builtin", kindOf("number"), [value, origin], "zCmp")
+  digits = showReg(f, value)
+  result = emitOp(f, "copy", kindOf("text"), [digits], "")
+  isZero = step(f, "branch", -1, [binaryReg(f, "==", sign, zero)], "or")
+  negative = step(f, "branch", -1, [binaryReg(f, "<", sign, zero)], "or")
+  step(f, "copy", result, [binaryReg(f, "+", literal(f, "-"), digits)], "")
+  done = step(f, "jump", -1, [], "")
+  negative.target = len(f.ops)
+  size = emitOp(f, "length", kindOf("number"), [digits], "")
+  step(f, "builtin", result, [digits, integer(f, 1), size], "zSlice")
+  done.target = len(f.ops)
+  isZero.target = done.target
+  return emitOp(f, "builtin", kindOf("decimal"), [result], "zFloat")
+
+function lower(app, f, e, id)
+  node = e.nodes[id]
+  op = node.op
+  v = node.value
+  children = node.children
+  if op == "num"
+    if has(v, ".")
+      return emitOp(f, "builtin", kindOf("decimal"), [literal(f, v)], "zFloat")
+    return integer(f, zNum(v))
+  if op == "str"
+    return renderLiteral(app, f, v)
+  if op == "reserved"
+    ensure(v == "true" or v == "false", "invalid atom")
+    return emitOp(f, "boolean", kindOf("bool"), [], v)
+  if op == "name"
+    return variable(f, v)
+  if op == "list"
+    out = emitOp(f, "list", Kind("list", ""), [], "")
+    for each i in children
+      pushValue(f, out, lower(app, f, e, i))
+    return out
+  if op == "invoke"
+    fn = e.nodes[children[0]]
+    ensure(fn.op == "name", "expected a function name")
+    args = []
+    fixed = ""
+    if len(children) > 1 and e.nodes[children[1]].op == "str"
+      fixed = e.nodes[children[1]].value
+    if fn.value == "column" and getDef(app, fn.value) < 0
+      ensure(len(children) == 3 and e.nodes[children[2]].op == "str", "column needs rows and a fixed field name")
+      rows = lower(app, f, e, children[1])
+      ensure(f.regs[rows].name == "list", "column expects a list of records")
+      form = shapeOf(app, f.regs[rows].item)
+      ensure(form >= 0, "column expects records")
+      key = plain(e.nodes[children[2]].value)
+      offset = fieldAt(app.shapes[form], key)
+      ensure(offset >= 0, "unknown field " + key)
+      ensure(app.shapes[form].fields[offset].kind.name == "number", "column needs an integer field")
+      return emitOp(f, "builtin", kindOf("*number"), [rows, integer(f, offset)], "zColumnI")
+    if fn.value == "serve_json"
+      return serveValue(app, f, e, children)
+    if fn.value == "sum" and len(children) == 2
+      item = e.nodes[children[1]]
+      if item.op == "invoke" and len(item.children) == 3 and e.nodes[item.children[0]].op == "name" and e.nodes[item.children[0]].value == "range"
+        lo = lower(app, f, e, item.children[1])
+        hi = lower(app, f, e, item.children[2])
+        requireType(f, lo, "number")
+        requireType(f, hi, "number")
+        return emitOp(f, "series", kindOf("number"), [lo, hi], "")
+    for each i in range(1, len(children))
+      append(args, lower(app, f, e, children[i]))
+    return invoke(app, f, fn.value, args, fixed)
+  if op == "un" and v == "-"
+    item = e.nodes[children[0]]
+    if item.op == "num" and has(item.value, ".")
+      for each i in range(0, zSize(item.value))
+        if has("123456789", zAt(item.value, i))
+          return emitOp(f, "builtin", kindOf("decimal"), [literal(f, "-" + item.value)], "zFloat")
+      return emitOp(f, "builtin", kindOf("decimal"), [literal(f, item.value)], "zFloat")
+  a = lower(app, f, e, children[0])
+  if op == "field"
+    return readField(app, f, a, v)
+  if op == "un"
+    if v == "not"
+      requireType(f, a, "bool")
+      return emitOp(f, "not", kindOf("bool"), [a], "")
+    if f.regs[a].name == "decimal"
+      return negateDecimal(f, a)
+    return binaryReg(f, "-", integer(f, 0), a)
+  if op == "op" and (v == "and" or v == "or")
+    requireType(f, a, "bool")
+    dest = emitOp(f, "copy", kindOf("bool"), [a], "")
+    skip = step(f, "branch", -1, [a], v)
+    rhs = lower(app, f, e, children[1])
+    requireType(f, rhs, "bool")
+    step(f, "copy", dest, [rhs], "")
+    skip.target = len(f.ops)
+    return dest
+  b = lower(app, f, e, children[1])
+  if op == "index"
+    return subscript(f, a, b)
+  return binaryReg(f, v, a, b)
+
+function expression(app, f, t)
+  if len(t.words) == 0
+    ensure(false, "expected an expression")
+    return -1
+  e = tree(t)
+  return lower(app, f, e, len(e.nodes) - 1)

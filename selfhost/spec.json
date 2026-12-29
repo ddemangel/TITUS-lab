@@ -1,0 +1,209 @@
+{
+  "language": "TITUS",
+  "version": "0.12.0-dev",
+  "profile": "native-linux",
+  "scope": "Editor and agent quick reference. The compiler decides acceptance.",
+  "extension": ".titus",
+  "encoding": "utf-8",
+  "style": {
+    "indentSpaces": 2,
+    "comment": "#",
+    "block": "Indented body on the following lines, no trailing colon",
+    "text": "Double quotes. Double any literal quote or brace inside the string.",
+    "assignment": "name = expression",
+    "test": "if condition",
+    "iteration": "for each item in items",
+    "definition": "function name(argument)",
+    "field": "record.field",
+    "index": "items[0]",
+    "permissions": "Declare literal resource names with allow before use.",
+    "sql": "Declare the schema first. Bind {name} as a value. Name each selected column.",
+    "module": "use name loads modules/name.titus with a matching SHA-256 entry in titus.lock"
+  },
+  "commands": {
+    "check": [
+      "titus",
+      "check",
+      "FILE.titus",
+      "--json"
+    ],
+    "run": [
+      "titus",
+      "run",
+      "FILE.titus"
+    ],
+    "build": [
+      "titus",
+      "build",
+      "FILE.titus",
+      "-o",
+      "PROGRAM"
+    ],
+    "parallel": [
+      "titus",
+      "parallel",
+      "-j",
+      "2",
+      "FIRST.titus",
+      "SECOND.titus"
+    ],
+    "export": [
+      "titus",
+      "convert",
+      "FILE.titus",
+      "--to",
+      "python",
+      "--project",
+      "DIR"
+    ],
+    "stdin": [
+      "titus",
+      "check",
+      "-",
+      "--json"
+    ],
+    "spec": [
+      "titus",
+      "spec",
+      "--json"
+    ],
+    "demo": [
+      "titus",
+      "demo",
+      "shop"
+    ]
+  },
+  "diagnostics": {
+    "success": {
+      "stream": "stdout",
+      "exit": 0,
+      "example": {
+        "ok": true,
+        "diagnostics": []
+      }
+    },
+    "failure": {
+      "stream": "stderr",
+      "exit": "nonzero",
+      "example": {
+        "ok": false,
+        "diagnostics": [
+          {
+            "severity": "error",
+            "code": "T200",
+            "line": 2,
+            "message": "expected number, got text",
+            "hint": "Check the expected type, arguments and assignments on each path."
+          }
+        ]
+      }
+    },
+    "limits": "First check error only. Codes classify messages heuristically. Lines start at 1 when located. Treat malformed output or an unexpected exit as a tool failure.",
+    "codes": {
+      "T100": "general",
+      "T200": "type or expectation",
+      "T300": "permission",
+      "T400": "SQL or column"
+    }
+  },
+  "examples": [
+    {
+      "name": "function",
+      "source": "function triple(n)\n  return n * 3\nprint triple(7)\n",
+      "stdout": "21\n"
+    },
+    {
+      "name": "bound-sql",
+      "source": "allow database \":memory:\"\ndb = database(\":memory:\")\ndb sql\n  CREATE TABLE products (label TEXT, price INTEGER)\nlabel = \"Carnet d'été\"\nprice = 650\ndb sql\n  INSERT INTO products VALUES ({label}, {price})\nrows = db sql\n  SELECT price FROM products WHERE label = {label}\nprint rows[0].price\n",
+      "stdout": "650\n"
+    },
+    {
+      "name": "structured-data",
+      "source": "print json_parse(\"{{\"\"item\"\":\"\"A5\"\"}}\").item\nprint 1350 / 1000\n",
+      "stdout": "A5\n1.35\n"
+    },
+    {
+      "name": "signature",
+      "source": "keys = signing_keys()\nmessage = \"A5\"\nproof = sign(message, keys.private)\nprint verify(message, proof, keys.public)\nprint verify(\"A6\", proof, keys.public)\n",
+      "stdout": "True\nFalse\n"
+    },
+    {
+      "name": "catch",
+      "source": "try\n  print 1 / 0\ncatch error\n  print \"zero\"\n",
+      "stdout": "zero\n"
+    },
+    {
+      "name": "batch",
+      "source": "keys = signing_keys()\nitems = [\"A\", \"B\"]\nproofs = sign_many(items, keys.private, 2)\nvalid = verify_many([\"A\", \"C\"], proofs, keys.public, 2)\nprint valid[0]\nprint valid[1]\n",
+      "stdout": "True\nFalse\n"
+    },
+    {
+      "name": "squares",
+      "source": "samples = [-3, 0, 4]\nprint sum_squares(samples)\n",
+      "stdout": "25\n"
+    },
+    {
+      "name": "invoice",
+      "source": "quantities = [2, 1]\ncents = [650, 180]\nprint dot(quantities, cents)\n",
+      "stdout": "1480\n"
+    },
+    {
+      "name": "energy_change",
+      "source": "print dot([-3, 0, 4], [2, 5, 3])\n",
+      "stdout": "6\n"
+    }
+  ],
+  "negativeExample": {
+    "source": "name = 1\nprint name + \"text\"\n",
+    "code": "T200",
+    "line": 2
+  },
+  "limits": [
+    "Linux distribution. Desktop preview has fewer features. External HTTPS, unrestricted dynamic calls and arbitrary exceptions are outside this profile.",
+    "Conversion works on the shared portable subset.",
+    "Use check before run. A successful check alone cannot establish runtime safety."
+  ],
+  "features": {
+    "batch": {
+      "textLists": [
+        "sign_many(messages, private, workers)",
+        "verify_many(messages, signatures, public, workers)",
+        "encrypt_many(messages, public, workers)",
+        "decrypt_many(envelopes, private, workers)"
+      ],
+      "order": "input",
+      "workers": {
+        "min": 1,
+        "max": 16
+      },
+      "maxMessages": 65536,
+      "failure": "A malformed envelope rejects the entire decryption. Verification returns one Boolean per pair."
+    },
+    "loopbackHttp": {
+      "grant": "allow network \"http://127.0.0.1:8765\"",
+      "calls": [
+        "get_json",
+        "post_json",
+        "get_json_async",
+        "post_json_async",
+        "wait",
+        "cancel",
+        "wait_any",
+        "get_json_many",
+        "get_json_stream",
+        "serve_json"
+      ],
+      "maxBodyBytes": 1048576,
+      "scope": "POSIX IPv4 numeric loopback. Grant exact origin. No HTTPS."
+    },
+    "errors": {
+      "form": "try\n  ensure(false, \"stop\")\ncatch error\n  print error\n",
+      "coverage": "Selected local runtime failures. No general unwinding across calls."
+    }
+  },
+  "numeric": {
+    "sum_squares": "Checked sum of squared integers. Result is a signed 64-bit number. A typed empty list gives zero.",
+    "dot": "Checked signed 64-bit dot product of two equal-length integer lists. An empty pair gives zero.",
+    "column": "Snapshot an integer field from records or query results. The field name must be a fixed string."
+  }
+}

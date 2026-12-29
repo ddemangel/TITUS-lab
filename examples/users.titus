@@ -1,0 +1,25 @@
+type Address
+  city: text
+
+type User
+  name: text
+  age: number
+  address: Address
+  tags: list of text
+
+function birthday(user)
+  user.age = user.age + 1
+  return user.age
+
+users = [User("Alice", 34, Address("Lyon"), [])]
+append(users, User("Bob", 15, Address("Lille"), ["new"]))
+
+for each u in users
+  if u.age >= 18
+    print "{u.name} from {u.address.city}"
+
+print birthday(users[1])
+append(users[0].tags, "admin")
+users[1].address.city = "Paris"
+print users[1].address.city
+print users[0].tags

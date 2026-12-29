@@ -1,0 +1,20 @@
+allow read "report.csv"
+allow write "report.json"
+allow write "report.sig"
+allow write "author.pub"
+allow key "author.pem"
+
+type Manifest
+  file: text
+  rows: number
+  sha256: text
+
+author = signing_keys()
+count = len(read_csv("report.csv"))
+report = Manifest("report.csv", count, file_sha256("report.csv"))
+manifest = json_text(report)
+save_key("author.pem", author.private)
+write_text("author.pub", author.public)
+write_text("report.sig", sign(manifest, author.private))
+write_text("report.json", manifest)
+print manifest

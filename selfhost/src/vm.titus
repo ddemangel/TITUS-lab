@@ -1,0 +1,454 @@
+# The virtual machine interprets the typed instruction list directly.
+type Slot
+  n: number
+  obj: opaque
+
+function blank()
+  return Slot(0, zEmpty())
+
+function assignValue(dest, src)
+  dest.n = src.n
+  dest.obj = src.obj
+  return true
+
+function truth(b)
+  if b
+    return 1
+  return 0
+
+function hostCall(dest, name, args, slots)
+  if name == "signing_keys"
+    dest.obj = zSignPair()
+    return true
+  if name == "encryption_keys"
+    dest.obj = zEncPair()
+    return true
+  if name == "zAssert"
+    dest.n = truth(zAssert(slots[args[0]].n != 0, zView(slots[args[1]].obj)))
+    return true
+  if name == "zDeny"
+    dest.n = zDeny(zView(slots[args[0]].obj))
+    return true
+  if name == "zFailed"
+    dest.n = truth(zFailed(slots[args[0]].n != 0))
+    return true
+  if name == "zError"
+    dest.obj = zHandle(zError())
+    return true
+  if name == "zTryBegin"
+    dest.n = truth(zTryBegin(slots[args[0]].n, zView(slots[args[1]].obj), zView(slots[args[2]].obj)))
+    return true
+  if name == "zGuardWrite"
+    dest.n = truth(zGuardWrite(slots[args[0]].n != 0))
+    return true
+  if name == "zSqlAtom"
+    dest.obj = zHandle(zSqlAtom(slots[args[0]].obj))
+    return true
+  if name == "zSignBatch"
+    dest.obj = zSignBatch(slots[args[0]].obj, slots[args[1]].obj, slots[args[2]].n)
+    return true
+  if name == "zCheckBatch"
+    dest.obj = zCheckBatch(slots[args[0]].obj, slots[args[1]].obj, zView(slots[args[2]].obj), slots[args[3]].n)
+    return true
+  if name == "zSealBatch"
+    dest.obj = zSealBatch(slots[args[0]].obj, zView(slots[args[1]].obj), slots[args[2]].n)
+    return true
+  if name == "zOpenBatch"
+    dest.obj = zOpenBatch(slots[args[0]].obj, slots[args[1]].obj, slots[args[2]].n)
+    return true
+  if name == "zNextHttp"
+    dest.obj = zNextHttp(slots[args[0]].obj, slots[args[1]].n)
+    return true
+  if name == "zListen"
+    dest.obj = zListen(zView(slots[args[0]].obj), slots[args[1]].n)
+    return true
+  if name == "zAccept"
+    dest.obj = zAccept(slots[args[0]].obj)
+    return true
+  if name == "zRequest"
+    dest.n = truth(zRequest(slots[args[0]].obj))
+    return true
+  if name == "zReply"
+    dest.n = truth(zReply(slots[args[0]].obj, zView(slots[args[1]].obj)))
+    return true
+  if name == "zResponse"
+    dest.obj = zHandle(zResponse(slots[args[0]].n, zView(slots[args[1]].obj)))
+    return true
+  if name == "zStop"
+    dest.n = truth(zStop(slots[args[0]].obj))
+    return true
+  if name == "zGet"
+    dest.obj = zGet(zView(slots[args[0]].obj), zView(slots[args[1]].obj), zView(slots[args[2]].obj))
+    return true
+  if name == "zStart"
+    dest.obj = zStart(zView(slots[args[0]].obj), zView(slots[args[1]].obj), zView(slots[args[2]].obj))
+    return true
+  if name == "zAwait"
+    dest.obj = zAwait(slots[args[0]].obj)
+    return true
+  if name == "zStream"
+    dest.obj = zStream(slots[args[0]].obj, slots[args[1]].n, zView(slots[args[2]].obj))
+    return true
+  if name == "zMany"
+    dest.obj = zMany(slots[args[0]].obj, zView(slots[args[1]].obj))
+    return true
+  if name == "zCancel"
+    dest.n = truth(zCancel(slots[args[0]].obj))
+    return true
+  if name == "zWaitAny"
+    dest.n = zWaitAny(slots[args[0]].obj)
+    return true
+  if name == "zShowRows"
+    dest.obj = zHandle(zShowRows(slots[args[0]].obj))
+    return true
+  if name == "zSafeData"
+    dest.obj = zSafeData(zView(slots[args[0]].obj))
+    return true
+  if name == "zSafePick"
+    dest.obj = zSafePick(slots[args[0]].obj, zView(slots[args[1]].obj))
+    return true
+  if name == "zSafeInt"
+    dest.n = zSafeInt(slots[args[0]].obj)
+    return true
+  if name == "zSafeText"
+    dest.obj = zHandle(zSafeText(slots[args[0]].obj))
+    return true
+  if name == "zSafeDecimal"
+    dest.obj = zSafeDecimal(slots[args[0]].n, slots[args[1]].n)
+    return true
+  if name == "zSafeIndex"
+    dest.obj = zSafeIndex(slots[args[0]].obj, slots[args[1]].n)
+    return true
+  if name == "zSafeItemI"
+    dest.n = zSafeItemI(slots[args[0]].obj, slots[args[1]].n)
+    return true
+  if name == "zSafeItemO"
+    dest.obj = zSafeItemO(slots[args[0]].obj, slots[args[1]].n)
+    return true
+  if name == "zSafeDot"
+    dest.n = zSafeDot(slots[args[0]].obj, slots[args[1]].obj)
+    return true
+  if name == "zSafePrefixDot"
+    dest.n = zSafePrefixDot(slots[args[0]].obj, slots[args[1]].obj)
+    return true
+  if name == "zSafeRowDot"
+    dest.n = zSafeRowDot(slots[args[0]].obj, slots[args[1]].n, slots[args[2]].n)
+    return true
+  if name == "zColumnI"
+    dest.obj = zColumnI(slots[args[0]].obj, slots[args[1]].n)
+    return true
+  if name == "zSafeSquares"
+    dest.n = zSafeSquares(slots[args[0]].obj)
+    return true
+  if name == "zSafeMath"
+    dest.n = zSafeMath(slots[args[0]].n, slots[args[1]].n, zView(slots[args[2]].obj))
+    return true
+  input = slots[args[0]]
+  if name == "zIndex"
+    dest.obj = zIndex(input.obj, slots[args[1]].n)
+    return true
+  if name == "zDataLen"
+    dest.n = zDataLen(input.obj)
+    return true
+  if name == "zArray"
+    dest.obj = zHandle(zArray(input.obj))
+    return true
+  if name == "zCsvText"
+    dest.obj = zHandle(zCsvText(zView(input.obj)))
+    return true
+  if name == "zDecimal"
+    dest.obj = zDecimal(input.n, slots[args[1]].n)
+    return true
+  if name == "zFromInt"
+    dest.obj = zFromInt(input.n)
+    return true
+  if name == "zCmp"
+    dest.n = zCmp(input.obj, slots[args[1]].obj)
+    return true
+  if name == "zAsBool"
+    dest.n = truth(zAsBool(input.obj))
+    return true
+  if name == "zPick"
+    dest.obj = zPick(input.obj, zView(slots[args[1]].obj))
+    return true
+  if name == "zAsInt"
+    dest.n = zAsInt(input.obj)
+    return true
+  if name == "zAsText"
+    dest.obj = zHandle(zAsText(input.obj))
+    return true
+  if name == "zEncode"
+    dest.obj = zHandle(zEncode(input.obj))
+    return true
+  if name == "zDisplay"
+    dest.obj = zHandle(zDisplay(input.obj))
+    return true
+  first = zView(input.obj)
+  if name == "zSlice"
+    dest.obj = zHandle(zSlice(first, slots[args[1]].n, slots[args[2]].n))
+    return true
+  if name == "zFloat"
+    dest.obj = zFloat(first)
+    return true
+  if name == "zJsonEscape"
+    dest.obj = zHandle(zJsonEscape(first))
+    return true
+  if name == "zCsv"
+    dest.obj = zCsv(first)
+    return true
+  if name == "zData"
+    dest.obj = zData(first)
+    return true
+  if name == "database"
+    dest.n = zOpen(first)
+    return true
+  if name == "read_text"
+    dest.obj = zHandle(zLoad(first))
+    return true
+  if name == "read_base64"
+    dest.obj = zHandle(zEncoded(first))
+    return true
+  if name == "write_text"
+    dest.n = truth(zSave(first, zView(slots[args[1]].obj)))
+    return true
+  if name == "write_base64"
+    dest.n = truth(zDecoded(first, zView(slots[args[1]].obj)))
+    return true
+  if name == "read_lines"
+    dest.obj = zLines(first)
+    return true
+  if name == "file_sha256"
+    dest.obj = zHandle(zFileHash(first))
+    return true
+  if name == "sha256"
+    dest.obj = zHandle(zTextHash(first))
+    return true
+  if name == "load_signing_keys"
+    dest.obj = zLoadSign(first)
+    return true
+  if name == "load_encryption_keys"
+    dest.obj = zLoadEnc(first)
+    return true
+  if name == "save_key"
+    dest.n = truth(zSaveKey(first, slots[args[1]].obj))
+    return true
+  if name == "number"
+    dest.n = zNum(first)
+    return true
+  if name == "pack_text"
+    dest.obj = zHandle(zPack(first))
+    return true
+  if name == "unpack_text"
+    dest.obj = zHandle(zUnpack(first))
+    return true
+  if name == "sign"
+    dest.obj = zHandle(zSign(first, slots[args[1]].obj))
+    return true
+  if name == "verify"
+    dest.n = truth(zVerify(first, zView(slots[args[1]].obj), zView(slots[args[2]].obj)))
+    return true
+  if name == "encrypt"
+    dest.obj = zHandle(zEncrypt(first, zView(slots[args[1]].obj)))
+    return true
+  if name == "decrypt"
+    dest.obj = zHandle(zDecrypt(first, slots[args[1]].obj))
+    return true
+  return ensure(false, "unknown runtime function " + name)
+
+function sqlOp(f, op, slots, dest)
+  dbid = slots[op.args[0]].n
+  if op.name == "hash"
+    zQuery(op.data)
+  else
+    zStmt(dbid, op.data)
+  for each i in range(1, len(op.args))
+    x = op.args[i]
+    if op.name == "hash"
+      if objectType(f.regs[x])
+        zHashO(zView(slots[x].obj))
+      else
+        zHashI(slots[x].n)
+    else
+      if objectType(f.regs[x])
+        zBindO(i, zView(slots[x].obj))
+      else
+        zBindI(i, slots[x].n)
+  if op.name == "query"
+    if op.out < 0
+      zExecute(dbid)
+    else
+      dest.obj = zRows(dbid, f.regs[op.out].item)
+  return true
+
+function compareValues(op, a, b, strings)
+  if op == "==" or op == "!="
+    equal = a.n == b.n
+    if strings
+      equal = zView(a.obj) == zView(b.obj)
+    return truth(equal == (op == "=="))
+  if op == "<="
+    return truth(a.n <= b.n)
+  if op == ">="
+    return truth(a.n >= b.n)
+  if op == "<"
+    return truth(a.n < b.n)
+  return truth(a.n > b.n)
+
+function evaluate(f, op, slots, dest, a, b)
+  code = op.name
+  d = op.data
+  if code == "number"
+    dest.n = zNum(d)
+    return true
+  if code == "boolean"
+    dest.n = truth(d == "true")
+    return true
+  if code == "text"
+    dest.obj = zHandle(d)
+    return true
+  if code == "copy"
+    return assignValue(dest, a)
+  if code == "math"
+    if d == "+"
+      dest.n = a.n + b.n
+    if d == "-"
+      dest.n = a.n - b.n
+    if d == "*"
+      dest.n = a.n * b.n
+    return true
+  if code == "compare"
+    dest.n = compareValues(d, a, b, f.regs[op.args[0]].name == "text")
+    return true
+  if code == "concat"
+    dest.obj = zHandle(zView(a.obj) + zView(b.obj))
+    return true
+  if code == "not"
+    dest.n = truth(a.n == 0)
+    return true
+  if code == "length"
+    dest.n = zLength(a.obj)
+    return true
+  if code == "print"
+    print zView(a.obj)
+    return true
+  if code == "format"
+    if d == "bool"
+      dest.obj = zHandle(text(a.n != 0))
+    if d == "number"
+      dest.obj = zHandle(text(a.n))
+    if d == "list"
+      dest.obj = zHandle(zShow(a.obj))
+    return true
+  if code == "assert"
+    ensure(a.n != 0, zView(b.obj))
+    dest.n = 1
+    return true
+  if code == "range"
+    dest.obj = zRange(a.n, b.n)
+    return true
+  if code == "series"
+    dest.n = zSeries(a.n, b.n)
+    return true
+  if code == "sum"
+    dest.n = zSum(a.obj)
+    return true
+  if code == "list"
+    dest.obj = zList()
+    return true
+  if code == "record"
+    dest.obj = zRecord()
+    for each x in op.args
+      if objectType(f.regs[x])
+        zFieldO(dest.obj, slots[x].obj)
+      else
+        zFieldI(dest.obj, slots[x].n)
+    return true
+  if code == "field" or code == "index"
+    pos = b.n
+    if code == "field"
+      pos = zNum(d)
+    if objectType(f.regs[op.out])
+      dest.obj = zItemO(a.obj, pos)
+    else
+      dest.n = zItemI(a.obj, pos)
+    return true
+  if code == "set"
+    if objectType(f.regs[op.args[1]])
+      zSetO(a.obj, zNum(d), b.obj)
+    else
+      zSetI(a.obj, zNum(d), b.n)
+    return true
+  if code == "append"
+    if objectType(f.regs[op.args[1]])
+      zPushO(a.obj, b.obj)
+    else
+      zPushI(a.obj, b.n)
+    return true
+  if code == "builtin"
+    return hostCall(dest, d, op.args, slots)
+  if code == "query" or code == "hash"
+    return sqlOp(f, op, slots, dest)
+  if code == "one"
+    return zOne(a.n)
+  if code == "digest"
+    return zDigest()
+  if code == "commit"
+    return zCommit()
+  return ensure(false, "unhandled opcode " + code)
+
+function execute(app, f, params)
+  empty = blank()
+  if len(f.ops) == 0
+    return empty
+  slots = []
+  for each i in range(0, len(f.regs))
+    append(slots, blank())
+    if i < f.argc
+      assignValue(slots[i], params[i])
+  pc = 0
+  for each clock in range(0, 9223372036854775807)
+    if pc == len(f.ops)
+      return empty
+    op = f.ops[pc]
+    zLocation(op.line)
+    pc = pc + 1
+    code = op.name
+    dest = empty
+    a = empty
+    b = empty
+    if op.out >= 0
+      dest = slots[op.out]
+    if len(op.args) > 0
+      a = slots[op.args[0]]
+    if len(op.args) > 1
+      b = slots[op.args[1]]
+    if code == "return"
+      return a
+    if code == "jump" or code == "next"
+      if code == "next"
+        dest.n = a.n + 1
+      pc = op.target
+    else
+      if code == "branch"
+        if (a.n == 0) == (op.data == "and")
+          pc = op.target
+      else
+        if code == "call"
+          values = []
+          for each j in op.args
+            append(values, slots[j])
+          returned = execute(app, app.procs[zNum(op.data)], values)
+          assignValue(dest, returned)
+        else
+          if code == "begin"
+            if not zBegin(a.n, zView(b.obj), zView(slots[op.args[2]].obj))
+              pc = op.target
+          else
+            if code == "changed"
+              if not zChanged(a.n)
+                dest.obj = zHandle("rejected")
+                pc = op.target
+            else
+              evaluate(f, op, slots, dest, a, b)
+  ensure(false, "instruction count overflow")
+  return empty

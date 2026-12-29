@@ -1,0 +1,5 @@
+recipient = encryption_keys()
+message = "Bonjour, Titus 🌍"
+envelope = encrypt(message, recipient.public)
+print decrypt(envelope, recipient.private)
+print "Private key: {recipient.private}"

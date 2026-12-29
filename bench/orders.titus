@@ -1,0 +1,23 @@
+allow database ":memory:"
+db = database(":memory:")
+db sql
+  CREATE TABLE orders (box TEXT NOT NULL)
+
+author = signing_keys()
+recipient = encryption_keys()
+order = "42 | 2 carnets"
+proof = sign(order, author.private)
+
+for each received in [order, "42 | 20 carnets"]
+  if verify(received, proof, author.public)
+    box = encrypt(received, recipient.public)
+    db sql
+      INSERT INTO orders VALUES ({box})
+  else
+    print "REFUS | {received}"
+
+rows = db sql
+  SELECT box FROM orders
+print len(rows)
+for each row in rows
+  print decrypt(row.box, recipient.private)

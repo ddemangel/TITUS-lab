@@ -1,0 +1,137 @@
+# The catch block receives only variables available before entering try.
+function guardedBlock(app, f, pos, end)
+  entry = app.lines[pos]
+  handler = entry.stop
+  ensure(len(entry.parts.words) == 1 and handler > pos + 1 and handler < end, "expected try body and catch")
+  line = app.lines[handler]
+  ensure(wordAt(line.parts, 0) == "catch" and len(line.parts.words) == 2 and line.stop > handler + 1, "expected catch name and body")
+  saved = f.traps
+  parent = f.guarded
+  before = copyNames(f.ready)
+  f.guarded = true
+  f.traps = []
+  block(app, f, pos + 1, handler)
+  after = f.ready
+  done = step(f, "jump", -1, [], "")
+  for each edge in f.traps
+    edge.target = len(f.ops)
+  f.traps = saved
+  f.guarded = parent
+  f.ready = before
+  f.line = line.n
+  putName(f, line.parts.words[1], emitOp(f, "builtin", kindOf("text"), [], "zError"))
+  block(app, f, handler + 1, line.stop)
+  done.target = len(f.ops)
+  common = []
+  for each n in after
+    if locate(f.ready, n) >= 0
+      append(common, n)
+  f.ready = common
+  return line.stop
+
+function textArgument(f, x)
+  if f.regs[x].name == "json"
+    return emitOp(f, "builtin", kindOf("text"), [x], "zAsText")
+  return x
+
+function replaceArg(f, args, index)
+  if f.regs[args[index]].name != "json"
+    return args
+  result = []
+  for each i in range(0, len(args))
+    if i == index
+      append(result, textArgument(f, args[i]))
+    else
+      append(result, args[i])
+  return result
+
+function origins(app, f)
+  values = []
+  for each grant in app.allowed
+    if zFind(grant, "network ", 0) == 0
+      append(values, zSlice(grant, 8, zSize(grant)))
+  ensure(len(values) > 0, "permission denied for network")
+  return literal(f, zGlue(values, zChar(10)))
+
+function requestValue(app, f, name, args)
+  if name == "wait_any" or name == "cancel"
+    ensure(len(args) == 1, "expected pending requests")
+    if name == "cancel"
+      return emitOp(f, "builtin", kindOf("bool"), [requireType(f, args[0], "future")], "zCancel")
+    return emitOp(f, "builtin", kindOf("number"), [requireType(f, args[0], "*future")], "zWaitAny")
+  if name == "wait"
+    ensure(len(args) == 1, "wait expects one request")
+    return emitOp(f, "builtin", kindOf("json"), [requireType(f, args[0], "future")], "zAwait")
+  allowed = origins(app, f)
+  if name == "get_json_many"
+    ensure(len(args) == 1, "get_json_many expects a list of URLs")
+    sameType(f.regs[args[0]], kindOf("*text"))
+    return emitOp(f, "builtin", Kind("list", "json"), [args[0], allowed], "zMany")
+  if name == "get_json_stream"
+    if len(args) == 1
+      append(args, integer(f, 4))
+    ensure(len(args) == 2, "get_json_stream expects URLs and concurrency")
+    requireType(f, args[0], "*text")
+    requireType(f, args[1], "number")
+    return emitOp(f, "builtin", kindOf("stream"), [args[0], args[1], allowed], "zStream")
+  post = name == "post_json" or name == "post_json_async"
+  ensure((post and len(args) == 2) or (not post and len(args) == 1), "wrong HTTP argument count")
+  url = requireType(f, args[0], "text")
+  data = literal(f, "")
+  if post
+    data = asJson(app, f, args[1])
+  if name == "post_json_async" or name == "get_json_async"
+    return emitOp(f, "builtin", kindOf("future"), [url, data, allowed], "zStart")
+  return emitOp(f, "builtin", kindOf("json"), [url, data, allowed], "zGet")
+
+function responseValue(app, f, x)
+  id = shapeOf(app, f.regs[x].name)
+  status = integer(f, 200)
+  data = x
+  if id >= 2 and fieldAt(app.shapes[id], "status") >= 0 and fieldAt(app.shapes[id], "data") >= 0
+    status = requireType(f, readField(app, f, x, "status"), "number")
+    data = readField(app, f, x, "data")
+  return emitOp(f, "builtin", kindOf("text"), [status, asJson(app, f, data)], "zResponse")
+
+function serveValue(app, f, e, children)
+  ensure(f.id == 0 and (len(children) == 4 or len(children) == 3), "serve_json expects a listener, a handler and a limit")
+  endpoint = e.nodes[children[1]]
+  handler = e.nodes[children[2]]
+  ensure(endpoint.op == "str" and handler.op == "name", "expected fixed origin and handler name")
+  url = plain(endpoint.value)
+  ensure(locate(app.allowed, "listen " + url) >= 0, "permission denied for listener")
+  limit = integer(f, 0)
+  if len(children) == 4
+    limit = requireType(f, lower(app, f, e, children[3]), "number")
+  listener = emitOp(f, "builtin", kindOf("listener"), [literal(f, url), limit], "zListen")
+  begin = len(f.ops)
+  req = emitOp(f, "builtin", kindOf("json"), [listener], "zAccept")
+  available = emitOp(f, "builtin", kindOf("bool"), [req], "zRequest")
+  done = step(f, "branch", -1, [available], "and")
+  reply = bindFunction(app, f, handler.value, [req], true)
+  requireType(f, reply, "text")
+  emitOp(f, "builtin", kindOf("bool"), [listener, reply], "zReply")
+  again = step(f, "jump", -1, [], "")
+  again.target = begin
+  done.target = len(f.ops)
+  return emitOp(f, "builtin", kindOf("bool"), [listener], "zStop")
+
+function batchValue(app, f, name, args)
+  if name == "verify_many"
+    ensure(len(args) == 4, "verify_many expects messages, proofs, public key and worker count")
+  else
+    ensure(len(args) == 3, "expected a batch, key and worker count")
+  requireType(f, args[0], "*text")
+  requireType(f, args[len(args) - 1], "number")
+  if name == "verify_many"
+    requireType(f, args[1], "*text")
+    requireType(f, args[2], "text")
+    return emitOp(f, "builtin", Kind("list", "bool"), args, "zCheckBatch")
+  if name == "sign_many"
+    requireType(f, args[1], "signing_private")
+    return emitOp(f, "builtin", kindOf("*text"), args, "zSignBatch")
+  if name == "encrypt_many"
+    requireType(f, args[1], "text")
+    return emitOp(f, "builtin", kindOf("*text"), args, "zSealBatch")
+  requireType(f, args[1], "encryption_private")
+  return emitOp(f, "builtin", kindOf("*text"), args, "zOpenBatch")

@@ -1,0 +1,14 @@
+allow read "report.csv"
+allow read "report.json"
+allow read "report.sig"
+allow read "author.pub"
+
+manifest = read_text("report.json")
+proof = read_text("report.sig")
+author = read_text("author.pub")
+ensure(verify(manifest, proof, author), "manifest signature rejected")
+report = json_parse(manifest)
+ensure(report.file == "report.csv", "unexpected filename")
+ensure(file_sha256("report.csv") == report.sha256, "report changed")
+ensure(len(read_csv("report.csv")) == report.rows, "unexpected row count")
+print "Audit • {report.rows} mesures vérifiées"

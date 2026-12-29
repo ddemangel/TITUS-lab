@@ -1,0 +1,14 @@
+allow read "items.csv"
+allow database "stock.db"
+
+db = database("stock.db")
+db sql
+  CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, name TEXT NOT NULL, quantity INTEGER NOT NULL)
+items = read_csv("items.csv")
+for each item in items
+  id = number(item.id)
+  quantity = number(item.quantity)
+  db sql
+    INSERT OR REPLACE INTO items (id, name, quantity) VALUES ({id}, {item.name}, {quantity})
+print "Database • import"
+print len(items)

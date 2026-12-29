@@ -1,0 +1,18 @@
+# Finite local fixture for the original streaming client.
+allow listen "http://127.0.0.1:0"
+type Event
+  id: text
+  report: text
+function handle(request)
+  for each i in range(1, 25)
+    if request.path == "/log/" + text(i)
+      station = text(i)
+      if i < 10
+        station = "0" + station
+      line = "station=" + station + " OK temp=18.4 C" + text(json_parse("""\n"""))
+      report = ""
+      for each j in range(0, 128)
+        report = report + line
+      return Event(text(i), report)
+  return Event("", "")
+serve_json("http://127.0.0.1:0", handle, 25)

@@ -1,0 +1,39 @@
+allow network "http://127.0.0.1:8765"
+allow key "buyer.pem"
+buyer = load_signing_keys("buyer.pem")
+base = "http://127.0.0.1:8765"
+
+type Order
+  shop: text
+  id: text
+  sku: text
+  qty: number
+
+type Envelope
+  payload: text
+  proof: text
+
+catalog = get_json(base + "/products")
+for each item in catalog
+  print "{item.sku} | {item.label} | {item.cents} cents"
+
+# Keep the signed payload and the exact same ID for each delivery.
+payload = json_text(Order("stationery-v1", "WEB-42", "A5", 2))
+proof = sign(payload, buyer.private)
+packet = Envelope(payload, proof)
+for each attempt in range(1, 4)
+  print post_json(base + "/orders", packet)
+
+changed = json_text(Order("stationery-v1", "WEB-42", "A5", 3))
+try
+  post_json(base + "/orders", Envelope(changed, proof))
+  print "unexpected acceptance"
+catch error
+  print error
+try
+  post_json(base + "/orders", Envelope(changed, sign(changed, buyer.private)))
+  print "unexpected acceptance"
+catch error
+  print error
+remaining = get_json(base + "/products")
+print remaining[0].units

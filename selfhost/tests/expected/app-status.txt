@@ -1,0 +1,3 @@
+Révisions reçues = 3, 3, 2
+Révision retenue = 3
+État final = Livré

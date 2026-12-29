@@ -1,0 +1,265 @@
+# One typed register model shared by code generation and execution.
+type Kind
+  name: text
+  item: text
+
+type Field
+  name: text
+  kind: Kind
+
+type Shape
+  name: text
+  fields: list of Field
+  mutable: bool
+
+type Op
+  name: text
+  out: number
+  args: list of number
+  data: text
+  target: number
+  line: number
+
+type Proc
+  name: text
+  id: number
+  argc: number
+  result: Kind
+  names: list of text
+  regs: list of Kind
+  ready: list of text
+  ops: list of Op
+  line: number
+  guarded: bool
+  traps: list of Op
+  respond: bool
+  trusted: bool
+
+type Foreign
+  name: text
+  ins: list of text
+  result: text
+
+type App
+  lines: list of Line
+  shapes: list of Shape
+  defs: list of number
+  procs: list of Proc
+  allowed: list of text
+  imports: list of Foreign
+  tool: bool
+  base: text
+
+function kindOf(s)
+  if zAt(s, 0) == "*"
+    return Kind("list", zSlice(s, 1, zSize(s)))
+  return Kind(s, "")
+
+function full(k)
+  if k.name == "list"
+    return "*" + k.item
+  return k.name
+
+function objectType(k)
+  return not has(" number bool db void secret ", " " + k.name + " ")
+
+function sameType(a, b)
+  ensure(a.name == b.name, "expected " + full(a) + ", got " + full(b))
+  if a.name == "list"
+    ensure(a.item != "" or b.item != "", "give one list an element type before reassignment")
+    if a.item == ""
+      a.item = b.item
+    if b.item == ""
+      b.item = a.item
+    ensure(a.item == b.item, "list types differ")
+  return true
+
+function shapeOf(app, name)
+  for each i in range(0, len(app.shapes))
+    if app.shapes[i].name == name
+      return i
+  return -1
+
+function fieldAt(sh, key)
+  for each i in range(0, len(sh.fields))
+    if sh.fields[i].name == key
+      return i
+  return -1
+
+function addField(sh, key, k)
+  ensure(identifier(key) and fieldAt(sh, key) < 0 and len(sh.fields) < 64, "invalid, repeated or excess field")
+  append(sh.fields, Field(key, k))
+  return true
+
+function foreign(app, name, args, result)
+  parts = zSplit(args, " ")
+  if args == ""
+    parts = []
+  append(app.imports, Foreign(name, parts, result))
+  return true
+
+function newProc(app, name, arity)
+  f = Proc(name, len(app.procs), arity, kindOf(""), [], [], [], [], 1, false, [], false, app.tool)
+  append(app.procs, f)
+  return f
+
+function reg(f, k, name)
+  ensure(len(f.regs) < 2048 or (f.id == 0 and len(f.regs) < 30000), "too many registers")
+  append(f.regs, k)
+  append(f.names, name)
+  return len(f.regs) - 1
+
+function step(f, op, dest, args, data)
+  v = Op(op, dest, args, data, -1, f.line)
+  append(f.ops, v)
+  return v
+
+function emitOp(f, op, k, args, data)
+  d = reg(f, k, "")
+  if f.guarded and op == "builtin"
+    if data == "zPick"
+      data = "zSafePick"
+    if data == "zAsText"
+      data = "zSafeText"
+    if data == "zAsInt"
+      data = "zSafeInt"
+    if data == "zData"
+      data = "zSafeData"
+    if data == "zDecimal"
+      data = "zSafeDecimal"
+    if data == "zIndex"
+      data = "zSafeIndex"
+  step(f, op, d, args, data)
+  if not f.trusted and op == "builtin" and (has(" zGet zStart zAwait zMany zStream zNextHttp zCancel zWaitAny zTryBegin zDeny zAssert zSqlAtom ", " " + data + " ") or zFind(data, "zSafe", 0) == 0)
+    errorEdge(f)
+  return d
+
+function errorEdge(f)
+  fault = reg(f, kindOf("bool"), "")
+  recovery = reg(f, kindOf("bool"), "")
+  if f.guarded
+    step(f, "boolean", recovery, [], "true")
+  else
+    step(f, "boolean", recovery, [], "false")
+  step(f, "builtin", fault, [recovery], "zFailed")
+  if f.guarded
+    append(f.traps, step(f, "branch", -1, [fault], "or"))
+  return true
+
+function literal(f, s)
+  return emitOp(f, "text", kindOf("text"), [], s)
+
+function integer(f, n)
+  return emitOp(f, "number", kindOf("number"), [], text(n))
+
+function requireType(f, i, name)
+  sameType(kindOf(name), f.regs[i])
+  return i
+
+function ready(f, name)
+  if locate(f.ready, name) < 0
+    append(f.ready, name)
+  return true
+
+function variable(f, name)
+  ensure(locate(f.ready, name) >= 0, "no definite value for " + name)
+  return locate(f.names, name)
+
+function putName(f, name, value)
+  ensure(identifier(name) and not isword(name), "bad binding " + name)
+  ensure(f.regs[value].name != "void", "missing value")
+  pos = locate(f.names, name)
+  if pos < 0
+    pos = reg(f, f.regs[value], name)
+  else
+    sameType(f.regs[pos], f.regs[value])
+  ready(f, name)
+  step(f, "copy", pos, [value], "")
+  return pos
+
+function readField(app, f, obj, key)
+  source = f.regs[obj].name
+  if source == "csv_row" or source == "json"
+    cell = emitOp(f, "builtin", kindOf("json"), [obj, literal(f, key)], "zPick")
+    if source == "csv_row"
+      return emitOp(f, "builtin", kindOf("text"), [cell], "zAsText")
+    return cell
+  s = shapeOf(app, source)
+  ensure(s >= 0, "expected record")
+  sh = app.shapes[s]
+  pos = fieldAt(sh, key)
+  ensure(pos >= 0, "unknown field " + key)
+  return emitOp(f, "field", sh.fields[pos].kind, [obj], text(pos))
+
+function showReg(f, x)
+  k = f.regs[x]
+  if k.name == "json" or k.name == "decimal" or k.name == "csv_row"
+    return emitOp(f, "builtin", kindOf("text"), [x], "zDisplay")
+  if k.name == "text"
+    return x
+  if k.name == "secret" or k.name == "signing_private" or k.name == "encryption_private"
+    return literal(f, "<secret>")
+  if k.name == "list" and zAt(k.item, 0) == "@"
+    return emitOp(f, "builtin", kindOf("text"), [x], "zShowRows")
+  ensure(k.name == "bool" or k.name == "number" or (k.name == "list" and (k.item == "number" or k.item == "text" or k.item == "")), "cannot display " + full(k))
+  return emitOp(f, "format", kindOf("text"), [x], k.name)
+
+function binaryReg(f, op, a, b)
+  k = f.regs[a].name
+  right = f.regs[b].name
+  if op == "/"
+    requireType(f, a, "number")
+    requireType(f, b, "number")
+    return emitOp(f, "builtin", kindOf("decimal"), [a, b], "zDecimal")
+  if k == "json" or k == "decimal" or right == "json" or right == "decimal"
+    ensure(has(" == != < > <= >= ", " " + op + " "), "expected a comparison")
+    if k == "json" and right == "text"
+      return binaryReg(f, op, emitOp(f, "builtin", kindOf("text"), [a], "zAsText"), b)
+    if k == "text" and right == "json"
+      return binaryReg(f, op, a, emitOp(f, "builtin", kindOf("text"), [b], "zAsText"))
+    if k == "json" and right == "bool"
+      return binaryReg(f, op, emitOp(f, "builtin", kindOf("bool"), [a], "zAsBool"), b)
+    ensure(has(" number json decimal ", " " + k + " ") and has(" number json decimal ", " " + right + " "), "expected a numeric comparison")
+    leftReg = a
+    rightReg = b
+    if k == "number"
+      leftReg = emitOp(f, "builtin", kindOf("decimal"), [a], "zFromInt")
+    if right == "number"
+      rightReg = emitOp(f, "builtin", kindOf("decimal"), [b], "zFromInt")
+    cmpValue = emitOp(f, "builtin", kindOf("number"), [leftReg, rightReg], "zCmp")
+    return binaryReg(f, op, cmpValue, integer(f, 0))
+  sameType(f.regs[a], f.regs[b])
+  if op == "+" and k == "text"
+    return emitOp(f, "concat", kindOf("text"), [a, b], "")
+  if op == "+" or op == "-" or op == "*"
+    requireType(f, a, "number")
+    if f.guarded
+      return emitOp(f, "builtin", kindOf("number"), [a, b, literal(f, op)], "zSafeMath")
+    return emitOp(f, "math", kindOf("number"), [a, b], op)
+  if op == "==" or op == "!="
+    ensure(k == "number" or k == "text" or k == "bool", "unsupported equality")
+  else
+    ensure(k == "number" and (op == "<" or op == ">" or op == "<=" or op == ">="), "invalid comparison or operator")
+  return emitOp(f, "compare", kindOf("bool"), [a, b], op)
+
+function pushValue(f, xs, x)
+  k = f.regs[x]
+  ensure(f.regs[xs].name == "list" and not has(" list db void bool secret ", " " + k.name + " "), "invalid append")
+  sameType(f.regs[xs], Kind("list", k.name))
+  return emitOp(f, "append", kindOf("void"), [xs, x], "")
+
+function subscript(f, xs, index)
+  if f.regs[xs].name == "json"
+    if f.regs[index].name == "text"
+      return emitOp(f, "builtin", kindOf("json"), [xs, index], "zPick")
+    requireType(f, index, "number")
+    return emitOp(f, "builtin", kindOf("json"), [xs, index], "zIndex")
+  k = f.regs[xs]
+  requireType(f, index, "number")
+  ensure(k.name == "list" and k.item != "", "unknown list element type")
+  if f.guarded
+    svc = "zSafeItemI"
+    if objectType(kindOf(k.item))
+      svc = "zSafeItemO"
+    return emitOp(f, "builtin", kindOf(k.item), [xs, index], svc)
+  return emitOp(f, "index", kindOf(k.item), [xs, index], "")

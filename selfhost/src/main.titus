@@ -1,0 +1,174 @@
+# CLI, target selection and project layout are part of the TITUS program.
+function helpText()
+  print "TITUS 0.12.0-dev"
+  print "  titus demo [orders|stock|batch|shop|api|stream|database]"
+  print "  titus spec --json     titus check - --json"
+  print "  titus [run|check] FILE.titus"
+  print "  titus build FILE.titus [--target TARGET] -o EXECUTABLE"
+  print "  titus parallel -j N FILE.titus FILE.titus ..."
+  print "  titus check FILE.titus --json"
+  print "  targets: linux-x86_64 linux-arm64 macos-x86_64 macos-arm64 windows-x86_64 c11"
+  print "  titus emit FILE.titus [-o FILE.c]"
+  print "  titus convert FILE --to titus|python|rust [-o FILE | --project DIR]"
+  print "  Python/Rust --project requires the optional ports directory from the source release."
+  print "  titus self COMPILER.titus -o SEED.c   (trusted compiler source only)"
+  return true
+
+function originOf(path)
+  if ends(path, ".py")
+    return "python"
+  if ends(path, ".rs")
+    return "rust"
+  ensure(ends(path, ".titus"), "expected .titus, .py or .rs")
+  return "titus"
+
+function project(folder, code, target)
+  kit = zAssets() + "/ports/"
+  if target != "titus"
+    ensure(zLoad(kit + "LICENSE") != "", "install export support with make ports")
+  zMkdir(folder)
+  if target == "titus"
+    return zSave(folder + "/main.titus", code)
+  zSave(folder + "/LICENSE", zLoad(kit + "LICENSE"))
+  if target == "python"
+    zMkdir(folder + "/titus")
+    zSave(folder + "/titus/__init__.py", "")
+    for each name in ["portable.py", "crypto.py", "values.py", "syntax.py", "sql.py"]
+      zSave(folder + "/titus/" + name, zLoad(kit + name))
+    if has(code, "signing_keys") or has(code, "encryption_keys")
+      zSave(folder + "/requirements.txt", "cryptography>=50.0.0" + zChar(10))
+    return zSave(folder + "/main.py", code)
+  zMkdir(folder + "/src")
+  for each name in ["Cargo.toml", "Cargo.lock"]
+    zSave(folder + "/" + name, zLoad(kit + name))
+  zSave(folder + "/src/lib.rs", zLoad(kit + "lib.rs"))
+  return zSave(folder + "/src/main.rs", code)
+
+function writeResult(args, offset, code, target)
+  if len(args) == offset
+    print shorten(code, 0, 1)
+    return true
+  ensure(len(args) == offset + 2, "expected -o FILE")
+  if args[offset] == "--project" and target != "c"
+    return project(args[offset + 1], code, target)
+  ensure(args[offset] == "-o", "expected -o FILE")
+  return zSave(args[offset + 1], code)
+
+function buildNative(app, dest)
+  sqlite = false
+  crypto = false
+  compression = false
+  for each fun in app.procs
+    for each op in fun.ops
+      if op.name == "query" or op.name == "begin"
+        sqlite = true
+      if op.name == "digest"
+        crypto = true
+      if op.name == "builtin"
+        if op.data == "database"
+          sqlite = true
+        else
+          if op.data == "pack_text" or op.data == "unpack_text"
+            compression = true
+          else
+            if not has(" read_lines read_text write_text number ", " " + op.data + " ")
+              crypto = true
+  return zBuild(generate(app), dest, sqlite, crypto, compression)
+
+function parallelJobs(args)
+  ensure(len(args) >= 5 and args[2] == "-j", "usage: titus parallel -j N FILE.titus ...")
+  n = zNum(args[3])
+  ensure(n >= 1 and n <= 16 and len(args) <= 260, "1 to 16 jobs and at most 256 inputs")
+  files = []
+  jobs = []
+  for each i in range(4, len(args))
+    path = args[i]
+    ensure(ends(path, ".titus"), "expected a TITUS program")
+    program = checkSource(zLoad(path), zFolder(path), false)
+    for each grant in program.allowed
+      ensure(grant == "database :memory:" or zFind(grant, "read ", 0) == 0, "parallel requires read-only inputs and private in-memory databases")
+    capabilities(program, zHost())
+    append(files, path)
+    append(jobs, program)
+  child = zDispatch(files, n)
+  if child >= 0
+    execute(jobs[child], jobs[child].procs[0], [blank()])
+  return true
+
+function command(args)
+  if len(args) == 1
+    return helpText()
+  action = args[1]
+  if action == "parallel"
+    return parallelJobs(args)
+  if action == "spec"
+    ensure(len(args) == 2 or (len(args) == 3 and args[2] == "--json"), "usage: titus spec --json")
+    print zLoad(zAssets() + "/spec.json")
+    return true
+  if action == "check" and len(args) == 4 and args[2] == "--json"
+    args = [args[0], "check", args[3], "--json"]
+  jsonMode = action == "check" and len(args) == 4 and args[3] == "--json"
+  if jsonMode
+    zDiagnostic()
+  if action == "--version" or action == "-V"
+    print "TITUS 0.12.0-dev"
+    return true
+  if action == "--help" or action == "help" or action == "-h"
+    return helpText()
+  path = ""
+  if action == "demo"
+    if len(args) == 3
+      return demonstration(args[2])
+    ensure(len(args) == 2, "usage: titus demo")
+    action = "run"
+    path = zAssets() + "/demo.titus"
+  else
+    if len(args) == 2 and ends(action, ".titus")
+      path = action
+      action = "run"
+    else
+      ensure(len(args) >= 3, "missing source file; see titus --help")
+      path = args[2]
+  src = ""
+  base = "."
+  if path == "-" and action == "check"
+    path = "stdin.titus"
+    src = zStdin()
+  else
+    src = zLoad(path)
+    base = zFolder(path)
+  if action == "convert"
+    ensure(len(args) >= 5 and args[3] == "--to", "expected --to titus, python or rust")
+    code = convertSource(src, originOf(path), args[4], base)
+    return writeResult(args, 5, code, args[4])
+  ensure(originOf(path) == "titus", "expected a TITUS program")
+  app = checkSource(src, base, action == "self")
+  if action == "check" or action == "run"
+    capabilities(app, zHost())
+  if action == "check"
+    if jsonMode
+      print "{{""ok"":true,""diagnostics"":[]}}"
+      return true
+    ensure(len(args) == 3, "usage: titus check FILE.titus")
+    print "OK"
+    return true
+  if action == "run"
+    ensure(len(args) <= 3, "usage: titus run FILE.titus")
+    execute(app, app.procs[0], [blank()])
+    return true
+  if action == "emit"
+    return writeResult(args, 3, generate(app), "c")
+  if len(args) == 7 and args[3] == "--target" and args[5] == "-o"
+    ensure(action == "self" or action == "build", "unexpected target")
+    if args[4] == "c11"
+      return buildNative(app, args[6])
+    return direct(app, args[4], args[6])
+  ensure(len(args) == 5 and args[3] == "-o", "expected -o FILE; see titus --help")
+  if action == "build"
+    if zHost() == "c11"
+      return buildNative(app, args[4])
+    return direct(app, zHost(), args[4])
+  ensure(action == "self", "unknown command; see titus --help")
+  return zSave(args[4], generate(app))
+
+command(zArgs())

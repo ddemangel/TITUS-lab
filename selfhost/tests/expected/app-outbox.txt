@@ -1,0 +1,4 @@
+Envoi annulé
+Colis sans envoi = 0
+Colis après reprise = 1
+Envois planifiés = 1

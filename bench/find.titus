@@ -1,0 +1,13 @@
+allow database ":memory:"
+db = database(":memory:")
+db sql
+  CREATE TABLE products (id INTEGER PRIMARY KEY, price INTEGER)
+db sql
+  INSERT INTO products VALUES (7, 650)
+total = 0
+id = 7
+for each i in range(0, 50000)
+  rows = db sql
+    SELECT price FROM products WHERE id = {id}
+  total = total + rows[0].price
+print total

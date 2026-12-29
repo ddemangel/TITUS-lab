@@ -1,0 +1,12 @@
+allow network "http://127.0.0.1:8765"
+
+type Order
+  id: number
+  name: text
+
+origin = "http://127.0.0.1:8765"
+print post_json(origin + "/orders", Order(42, "Carnet"))
+health = get_json_async(origin + "/health")
+orders = get_json_async(origin + "/orders")
+print wait(health)
+print json_text(wait(orders))

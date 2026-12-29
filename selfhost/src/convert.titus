@@ -1,0 +1,336 @@
+# Portable source writer. Never evaluate code being converted.
+type Writer
+  rust: bool
+  out: list of text
+  uses: list of text
+  names: list of text
+  types: list of text
+  access: bool
+  level: number
+
+type Piece
+  code: text
+  tag: text
+
+function repeatText(s, n)
+  result = ""
+  for each i in range(0, n)
+    result = result + s
+  return result
+
+function indent(w)
+  return repeatText("    ", w.level)
+
+function use(w, what)
+  if locate(w.uses, what) < 0
+    append(w.uses, what)
+  return what
+
+function borrow(w, value)
+  if w.rust
+    return "&" + value
+  return value
+
+function fallible(w)
+  if w.rust
+    return "?"
+  return ""
+
+function portLine(w, s)
+  end = ""
+  if w.rust
+    end = ";"
+  append(w.out, indent(w) + s + end)
+  return true
+
+function portName(w, name, tag)
+  ensure(identifier(name) and zAt(name, 0) != "_" and locate(w.names, name) < 0, "use a fresh portable binding: " + name)
+  reserved = " for each in try except type else from import while class pass break continue fn impl var mut let struct enum pub as mod dyn match self Self return not and or if is None True False true false print text range len access field str count title val join characters sql statement once ensure signing_keys sign verify encryption_keys encrypt decrypt Access Result Box Ok async await unsafe crate super const move loop ref static global lambda del raise yield assert with def nonlocal finally elif "
+  ensure(not has(reserved, " " + name + " "), "reserved portable binding " + name)
+  append(w.names, name)
+  append(w.types, tag)
+  return true
+
+function bindName(w, name, tag)
+  portName(w, name, tag)
+  if w.rust
+    if tag == "number"
+      return "let " + name + ": i64 = "
+    return "let " + name + " = "
+  return name + " = "
+
+function parens(s)
+  if zAt(s, 0) == "(" and zAt(s, zSize(s) - 1) == ")"
+    return zSlice(s, 1, zSize(s) - 1)
+  return s
+
+function escaped(s)
+  out = """"
+  for each i in range(0, zSize(s))
+    ch = zAt(s, i)
+    if ch == """" or ch == "\"
+      out = out + "\"
+    out = out + ch
+  return out + """"
+
+function literalText(raw)
+  s = zSlice(raw, 1, zSize(raw) - 1)
+  out = ""
+  skip = 0
+  for each i in range(0, zSize(s))
+    if i >= skip
+      ch = zAt(s, i)
+      if ch == "{{" or ch == "}}"
+        ensure(ch == zAt(s, i + 1), "use explicit text concatenation for conversion")
+        skip = i + 2
+      out = out + ch
+  return escaped(out)
+
+function portValue(w, e, idx)
+  node = e.nodes[idx]
+  op = node.op
+  v = node.value
+  args = node.children
+  if op == "name"
+    pos = locate(w.names, v)
+    ensure(pos >= 0, "unknown portable name " + v)
+    return Piece(v, w.types[pos])
+  if op == "str"
+    return Piece(literalText(v), "text")
+  if op == "num"
+    value = text(zNum(v))
+    if w.rust
+      value = value + "i64"
+    return Piece(value, "number")
+  if op == "reserved"
+    if not w.rust
+      if v == "true"
+        return Piece("True", "bool")
+      return Piece("False", "bool")
+    return Piece(v, "bool")
+  if op == "invoke"
+    name = e.nodes[args[0]].value
+    vals = []
+    tag = "text"
+    for each i in range(1, len(args))
+      part = portValue(w, e, args[i])
+      tag = part.tag
+      if name == "database" or name == "file_sha256" or name == "ensure"
+        append(vals, part.code)
+      else
+        append(vals, borrow(w, part.code))
+    if name == "database" or name == "file_sha256"
+      ensure(w.access, "declare permissions first")
+      if name == "database"
+        tag = "db"
+      return Piece("access." + name + "(" + vals[0] + ")" + fallible(w), tag)
+    if name == "len" or name == "text"
+      fun = "len"
+      if name == "text"
+        fun = "str"
+        if w.rust
+          fun = use(w, "text")
+        ensure(tag == "number" or tag == "text", "portable text needs number or text")
+        return Piece(fun + "(" + vals[0] + ")", "text")
+      if w.rust
+        fun = use(w, "count")
+        if tag == "text"
+          fun = use(w, "characters")
+      return Piece(fun + "(" + vals[0] + ")", "number")
+    if name == "signing_keys" or name == "encryption_keys"
+      return Piece(use(w, name) + "()", "keys")
+    ensure(has(" sign verify encrypt decrypt ensure ", " " + name + " "), "unsupported portable call " + name)
+    tag = "text"
+    if name == "verify" or name == "ensure"
+      tag = "bool"
+    if name == "ensure"
+      ensure(e.nodes[args[2]].op == "str", "expected literal assertion message")
+      if w.rust
+        return Piece(use(w, name) + "(" + parens(vals[0]) + ", " + vals[1] + ")?", "void")
+      tag = "void"
+    return Piece(use(w, name) + "(" + zGlue(vals, ", ") + ")" + fallible(w), tag)
+  ensure(len(args) >= 1, "unsupported portable expression")
+  a = portValue(w, e, args[0])
+  if op == "un"
+    unary = v
+    if v == "not"
+      unary = "not "
+      if w.rust
+        unary = "!"
+    return Piece("(" + unary + "(" + a.code + "))", a.tag)
+  if op == "index"
+    child = e.nodes[args[1]]
+    ensure(child.op == "num" and a.tag == "rows", "use a constant row index")
+    return Piece(a.code + "[" + text(zNum(child.value)) + "]", "row")
+  if op == "field"
+    if a.tag == "row"
+      return Piece(use(w, "field") + "(" + borrow(w, a.code) + ", " + escaped(v) + ")" + fallible(w), "display")
+    ensure(a.tag == "keys", "expected keys or SQL row")
+    if v == "private"
+      return Piece(a.code + "." + v, "private")
+    return Piece(a.code + "." + v, "text")
+  ensure(op == "op", "unsupported portable operation")
+  b = portValue(w, e, args[1])
+  ensure(a.tag == b.tag and has(" text number bool ", " " + a.tag + " "), "unsupported portable operands")
+  resultType = "bool"
+  if v == "+" or v == "-" or v == "*"
+    resultType = a.tag
+  infix = v
+  if w.rust
+    if v == "+" and a.tag == "text"
+      return Piece(use(w, "join") + "(&" + a.code + ", &" + b.code + ")", "text")
+    if v == "and"
+      infix = "&&"
+    if v == "or"
+      infix = "||"
+  return Piece("(" + a.code + " " + infix + " " + b.code + ")", resultType)
+
+function portableExpr(w, t)
+  e = tree(t)
+  return portValue(w, e, len(e.nodes) - 1)
+
+function portSQL(w, s)
+  q = sqlParts(s)
+  ensure(not has(q.statement, zChar(10)) and len(zSplit(q.statement, "?")) == len(q.params) + 1, "portable SQL needs one line with unambiguous parameters")
+  args = []
+  for each n in q.params
+    ensure(identifier(n) and locate(w.names, n) >= 0, "bind named SQL variables")
+    if w.rust
+      append(args, "val(&" + n + ")")
+    else
+      append(args, n)
+  return escaped(q.statement) + ", " + borrow(w, "[" + zGlue(args, ", ") + "]")
+
+function portOnce(w, app, line, start)
+  t = line.parts
+  e = tree(subTokens(t, start, len(t.words)))
+  node = e.nodes[len(e.nodes) - 1]
+  params = []
+  for each j in range(1, 4)
+    append(params, borrow(w, portValue(w, e, node.children[j]).code))
+  prefix = ""
+  flag = "False"
+  if start == 2
+    prefix = bindName(w, t.words[0], "text")
+    flag = "True"
+  if w.rust
+    flag = zLower(flag)
+  append(w.out, indent(w) + prefix + use(w, "once") + "(" + zGlue(params, ", ") + ", " + borrow(w, "["))
+  return flag
+
+function portBlock(w, app, first, end)
+  if first >= end
+    return true
+  next = first
+  for each i in range(first, end)
+    if i == next
+      l = app.lines[i]
+      zLocation(l.n)
+      next = l.stop
+      t = l.parts
+      head = t.words[0]
+      start = 0
+      if wordAt(t, 1) == "="
+        start = 2
+      n = len(t.words)
+      if head == "allow"
+        if not w.access
+          w.access = true
+          use(w, "Access")
+          if w.rust
+            portLine(w, "let mut access = Access::default()")
+          else
+            portLine(w, "access = Access(__file__)")
+        portLine(w, "access.allow(" + escaped(t.words[1]) + ", " + escaped(plain(t.words[2])) + ")" + fallible(w))
+      else
+        if head == "for" or head == "if" or head == "else"
+          header = head
+          if head == "for"
+            e = tree(subTokens(t, 4, n))
+            node = e.nodes[len(e.nodes) - 1]
+            ensure(node.op == "invoke" and e.nodes[node.children[0]].value == "range", "portable loops use range")
+            lo = portValue(w, e, node.children[1]).code
+            hi = portValue(w, e, node.children[2]).code
+            portName(w, t.words[2], "number")
+            header = "for " + t.words[2] + " in "
+            if w.rust
+              header = header + lo + ".." + hi
+            else
+              header = header + "range(" + lo + ", " + hi + ")"
+          if head == "if"
+            cond = portableExpr(w, subTokens(t, 1, n)).code
+            if w.rust
+              cond = parens(cond)
+            header = "if " + cond
+          if w.rust
+            if head == "else"
+              header = "}} else"
+            append(w.out, indent(w) + header + " {{")
+          else
+            append(w.out, indent(w) + header + ":")
+          w.level = w.level + 1
+          portBlock(w, app, i + 1, l.stop)
+          w.level = w.level - 1
+          if w.rust and (l.stop >= end or app.lines[l.stop].parts.words[0] != "else")
+            append(w.out, indent(w) + "}}")
+        else
+          if wordAt(t, start) == "once"
+            flag = portOnce(w, app, l, start)
+            for each j in range(i + 1, l.stop)
+              append(w.out, indent(w) + "    " + use(w, "statement") + "(" + portSQL(w, app.lines[j].query) + "),")
+            portLine(w, "], " + flag + ")" + fallible(w))
+          else
+            if l.query != ""
+              prefix = ""
+              if start == 2
+                prefix = bindName(w, head, "rows")
+              portLine(w, prefix + use(w, "sql") + "(" + borrow(w, t.words[start]) + ", " + portSQL(w, l.query) + ")" + fallible(w))
+            else
+              if head == "print"
+                item = portableExpr(w, subTokens(t, 1, n))
+                ensure(has(" text number bool display ", " " + item.tag + " "), "only printable public scalar values")
+                if w.rust
+                  v = item.code
+                  if item.tag == "bool"
+                    v = use(w, "title") + "(" + parens(v) + ")"
+                  if item.tag == "number"
+                    v = parens(v)
+                  portLine(w, "println!(""{{}}"", " + v + ")")
+                else
+                  portLine(w, "print(" + item.code + ")")
+              else
+                ensure(start == 2 or head == "ensure", "unsupported portable statement " + head)
+                part = portableExpr(w, subTokens(t, start, n))
+                prefix = ""
+                if start == 2
+                  ensure(part.tag != "display" and part.tag != "private" and part.tag != "void", "unsupported portable binding")
+                  prefix = bindName(w, head, part.tag)
+                portLine(w, prefix + part.code)
+  return true
+
+function exportSource(app, rust)
+  w = Writer(rust, [], [], [], [], false, 0)
+  for each perm in app.allowed
+    ensure(perm == "database :memory:" or zFind(perm, "read ", 0) == 0, "portable access requires memory or named input")
+  if rust
+    w.level = 1
+  portBlock(w, app, 0, len(app.lines))
+  nl = zChar(10)
+  header = ""
+  if rust
+    if len(w.uses) > 0
+      header = "use titus_port::*;" + nl + nl + "fn main() -> Result<(), Box<dyn std::error::Error>> {{" + nl
+      append(w.out, "    Ok(())")
+    else
+      header = "fn main() {{" + nl
+    append(w.out, "}}")
+  else
+    if len(w.uses) > 0
+      libs = []
+      for each lib in zSplit("Access decrypt encrypt encryption_keys ensure field once sign signing_keys sql statement verify", " ")
+        if locate(w.uses, lib) >= 0
+          append(libs, lib)
+      header = "from titus.portable import " + zGlue(libs, ", ") + nl + nl
+    if w.access
+      append(w.out, "access.close()")
+  return header + zGlue(w.out, nl) + nl

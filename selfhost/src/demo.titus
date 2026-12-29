@@ -1,0 +1,35 @@
+# Bundled programs are read from the distribution next to this CLI.
+function sample(file, work)
+  source = zLoad(zAssets() + "/examples/" + file + ".titus")
+  app = checkSource(source, work, false)
+  capabilities(app, zHost())
+  execute(app, app.procs[0], [blank()])
+  return true
+
+function demonstration(name)
+  if name == "orders" or name == "batch" or name == "stock"
+    return sample(name, zAssets())
+  ensure(name == "shop" or name == "stream" or name == "api" or name == "database", "expected orders, stock, shop, stream, api, database or batch")
+  ensure(zFind(zHost(), "linux-", 0) == 0, "integrated demonstrations require the Linux distribution")
+  work = zPrivate()
+  base = zAssets() + "/examples/"
+  if name == "database"
+    zSave(work + "/items.csv", zLoad(base + "items.csv"))
+    sample("database-import", work)
+    return sample("database-list", work)
+  count = "3"
+  if name == "shop"
+    sample("shop-setup", work)
+    count = "7"
+  if zForkDemo()
+    server = zLoad(base + name + "-server.titus")
+    server = zGlue(zSplit(server, ":8765"), ":0")
+    server = zGlue(zSplit(server, "handle, 0)"), "handle, " + count + ")")
+    service = checkSource(server, work, false)
+    execute(service, service.procs[0], [blank()])
+    return true
+  port = zWaitPort()
+  src = zLoad(base + name + "-client.titus")
+  client = checkSource(zGlue(zSplit(src, ":8765"), ":" + text(port)), work, false)
+  execute(client, client.procs[0], [blank()])
+  return zEndDemo()

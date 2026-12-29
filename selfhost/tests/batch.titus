@@ -1,0 +1,17 @@
+author = signing_keys()
+recipient = encryption_keys()
+data = ["été", "東京", "hello", "A5", "", "7"]
+other = ["été", "Kyoto", "hello", "A5", "", "9"]
+for each workers in [1, 2, 4]
+  proofs = sign_many(data, author.private, workers)
+  ok = verify_many(data, proofs, author.public, workers)
+  partial = verify_many(other, proofs, author.public, workers)
+  envelopes = encrypt_many(data, recipient.public, workers)
+  decoded = decrypt_many(envelopes, recipient.private, workers)
+  for each i in range(0, len(data))
+    ensure(ok[i], "original refused")
+    ensure(partial[i] == (data[i] == other[i]), "wrong validation result")
+    ensure(decoded[i] == data[i], "incorrect plaintext")
+    ensure(verify(data[i], proofs[i], author.public), "single verification")
+    ensure(decrypt(envelopes[i], recipient.private) == data[i], "single decryption")
+print "batch passed"

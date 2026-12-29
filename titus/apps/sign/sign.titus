@@ -1,0 +1,11 @@
+allow key "signer.pem"
+allow read "document.txt"
+allow write "signer.pub"
+allow write "document.sig"
+
+author = signing_keys()
+proof = sign(read_base64("document.txt"), author.private)
+save_key("signer.pem", author.private)
+write_text("signer.pub", author.public)
+write_text("document.sig", proof)
+print "Sign • document.sig"

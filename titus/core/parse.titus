@@ -1,0 +1,99 @@
+# Precedence climbing for the native compiler. The result is a postfix
+# sequence of (operation, operand) pairs. The type checker consumes this form.
+type Cursor
+  kinds: list of text
+  tokens: list of text
+  pos: number
+  result: list of text
+
+function peek(p)
+  if p.pos == len(p.tokens)
+    return ""
+  return p.tokens[p.pos]
+
+function advance(p)
+  ensure(p.pos < len(p.tokens), "expected a value")
+  value = p.tokens[p.pos]
+  p.pos = p.pos + 1
+  return value
+
+function expect(p, symbol)
+  ensure(peek(p) == symbol, "expected " + symbol)
+  return advance(p)
+
+function output(p, op, value)
+  append(p.result, op)
+  append(p.result, value)
+  return true
+
+function priority(op)
+  if op == "or"
+    return 1
+  if op == "and"
+    return 2
+  if op == "==" or op == "!=" or op == "<" or op == ">" or op == "<=" or op == ">="
+    return 3
+  if op == "+" or op == "-"
+    return 4
+  if op == "*" or op == "/"
+    return 5
+  return 0
+
+function sequence(p, closing, op)
+  argc = 0
+  for each i in range(p.pos, len(p.tokens) + 1)
+    if peek(p) == closing
+      advance(p)
+      return output(p, op, text(argc))
+    parse_expr(p, 1)
+    argc = argc + 1
+    if peek(p) != closing
+      expect(p, ",")
+  return ensure(false, "expected " + closing)
+
+function parse_expr(p, minimum)
+  if p.pos >= len(p.tokens)
+    return ensure(false, "expected a value")
+  kind = p.kinds[p.pos]
+  first = advance(p)
+  if first == "-" or first == "not"
+    parse_expr(p, 6)
+    output(p, "un", first)
+  else
+    if first == "("
+      parse_expr(p, 1)
+      expect(p, ")")
+    if first == "["
+      sequence(p, "]", "list")
+    if first != "(" and first != "["
+      ensure(kind == "num" or kind == "str" or kind == "name" or first == "true" or first == "false", "unexpected '" + first + "'")
+      output(p, "atom", text(p.pos - 1))
+  for each i in range(p.pos, len(p.tokens))
+    op = peek(p)
+    if op == "."
+      advance(p)
+      ensure(p.pos < len(p.kinds), "expected a value")
+      ensure(p.kinds[p.pos] == "name" or p.kinds[p.pos] == "reserved", "expected a field name")
+      output(p, "field", advance(p))
+    if op == "["
+      advance(p)
+      parse_expr(p, 1)
+      expect(p, "]")
+      output(p, "index", "")
+    if op == "("
+      advance(p)
+      sequence(p, ")", "invoke")
+    if op != "." and op != "[" and op != "("
+      strength = priority(op)
+      if strength < minimum
+        return true
+      advance(p)
+      parse_expr(p, strength + 1)
+      output(p, "op", op)
+  return true
+
+function parse_tokens(kinds, tokens)
+  p = Cursor(kinds, tokens, 0, [])
+  parse_expr(p, 1)
+  ensure(p.pos == len(tokens), "unexpected '" + peek(p) + "'")
+  return p.result

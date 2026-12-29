@@ -1,0 +1,548 @@
+# Relocations reference instruction indices inside a procedure or procedure IDs.
+type Fixup
+  at: number
+  dest: number
+  link: bool
+
+type Machine
+  arm: bool
+  win: bool
+  code: opaque
+  calls: list of Fixup
+  jumps: list of Fixup
+  addresses: list of number
+  labels: list of number
+  scratch: number
+  compact: bool
+
+function word(m, x)
+  return zPut(m.code, x, 4)
+
+function fix(m, at, dest, link)
+  if m.arm
+    # 0x14000000
+    opcode = 335544320
+    if link
+      # 0x94000000
+      opcode = 2483027968
+    ensure(zBits(dest - at, 0, 3) == 0, "misaligned native label")
+    return zPatch(m.code, at, opcode + zBits(dest - at, 2, 67108863))
+  return zPatch(m.code, at, dest - at - 4)
+
+function jumpTo(m, dest, link)
+  if not m.arm
+    if link
+      zPut(m.code, 232, 1)
+    else
+      zPut(m.code, 233, 1)
+  ref = Fixup(word(m, 0), dest, link)
+  if link
+    append(m.calls, ref)
+  else
+    append(m.jumps, ref)
+  return true
+
+# Skip the next unconditional branch when the value has the opposite truth.
+function whenResult(m, positive)
+  if m.arm
+    if positive
+      # 0xb4000040
+      word(m, 3019898944)
+    else
+      # 0xb5000040
+      word(m, 3036676160)
+  else
+    # 0xc08548
+    zPut(m.code, 12617032, 3)
+    if positive
+      # 0x0574
+      zPut(m.code, 1396, 2)
+    else
+      # 0x0575
+      zPut(m.code, 1397, 2)
+  return true
+
+# ABI argument registers. Index five denotes the result register.
+function armReg(i)
+  if i == 5
+    return 0
+  return i
+
+function modRM(i)
+  return [188, 180, 148, 140, 132, 132][i]
+
+function rex(m, i)
+  if i == 4
+    return zPut(m.code, 77, 1)
+  return zPut(m.code, 73, 1)
+
+function immediate(m, i, v)
+  if m.arm
+    regNo = armReg(i)
+    # 0xd2800000
+    word(m, 3531603968 + zBits(v, 0, 65535) * 32 + regNo)
+    for each n in range(1, 4)
+      part = zBits(v, n * 16, 65535)
+      if part != 0
+        # 0xf2800000
+        word(m, 4068474880 + n * 2097152 + part * 32 + regNo)
+  else
+    # 0xbf48 0xbe48 0xba48 0xb948 0xb849 0xb848
+    zPut(m.code, [48968, 48712, 47688, 47432, 47177, 47176][i], 2)
+    zPut(m.code, v, 8)
+  return true
+
+function address(m, i, slotNo)
+  if m.arm
+    immediate(m, i, slotNo)
+    # 0x8b000e60
+    word(m, 2332036704 + i * 65536 + i)
+  else
+    rex(m, i)
+    zPut(m.code, 141, 1)
+    zPut(m.code, modRM(i), 1)
+    zPut(m.code, 36, 1)
+    word(m, slotNo * 8)
+  return true
+
+function loadReg(m, i, x)
+  if m.arm
+    if x < 4096
+      # 0xf9400260
+      word(m, 4181721696 + x * 1024 + armReg(i))
+    else
+      address(m, armReg(i), x)
+      # 0xf9400000
+      word(m, 4181721088 + armReg(i) * 33)
+  else
+    rex(m, i)
+    zPut(m.code, 139, 1)
+    zPut(m.code, modRM(i), 1)
+    zPut(m.code, 36, 1)
+    word(m, x * 8)
+  return true
+
+function saveRaw(m, x)
+  if m.arm
+    if x < 4096
+      # 0xf9000260
+      word(m, 4177527392 + x * 1024)
+    else
+      address(m, 1, x)
+      # 0xf9000020
+      word(m, 4177526816)
+  else
+    # 0x24848949
+    word(m, 612665673)
+    word(m, x * 8)
+  return true
+
+function external(m, name)
+  index = zSymbol(name)
+  if index < 0
+    m.compact = false
+    index = 0 - index - 1
+  if m.arm
+    # 0xf9400290
+    word(m, 4181721744 + index * 1024)
+    # 0xd63f0200
+    word(m, 3594453504)
+  else
+    if m.win
+      # Translate the internal SysV argument registers to the Windows ABI.
+      # Provide 32 bytes of home space and a fifth argument if needed.
+      # 0x30ec8348
+      word(m, 820806472)
+      # 0x202444894c
+      zPut(m.code, 138047424844, 5)
+      # 0xc98949
+      zPut(m.code, 13207881, 3)
+      # 0xd08949
+      zPut(m.code, 13666633, 3)
+      # 0xf28948
+      zPut(m.code, 15894856, 3)
+      # 0xf98948
+      zPut(m.code, 16353608, 3)
+    # 0x95ff41
+    zPut(m.code, 9830209, 3)
+    word(m, index * 8)
+    if m.win
+      # 0x30c48348
+      word(m, 818185032)
+  return true
+
+function saveReg(m, f, x)
+  if x < 0 or f.regs[x].name == "void"
+    return true
+  if not objectType(f.regs[x])
+    return saveRaw(m, x)
+  if m.arm
+    # 0xaa0003e1
+    word(m, 2852127713)
+  else
+    # 0xc68948
+    zPut(m.code, 13011272, 3)
+  address(m, 0, x)
+  return external(m, "rt_put")
+
+# PC-relative read-only literal followed by an aligned continuation.
+function stringArg(m, i, value)
+  if m.arm
+    # 0x10000040
+    word(m, 268435520 + i)
+  else
+    # 0x8d48
+    zPut(m.code, 36168, 2)
+    zPut(m.code, [61, 53, 21][i], 1)
+    word(m, 5)
+    zPut(m.code, 233, 1)
+  at = word(m, 0)
+  after = zStringZ(m.code, value)
+  if m.arm
+    pad = zBits(0 - after, 0, 3)
+    if pad > 0
+      zPut(m.code, 0, pad)
+  return fix(m, at, zPosition(m.code), false)
+
+function enterFrame(m, f)
+  m.scratch = len(f.regs)
+  extra = 0
+  for each op in f.ops
+    if op.name == "call" and len(op.args) > extra
+      extra = len(op.args)
+  if m.arm
+    # Save the slot base, ABI table, parameters and link register.
+    # 0xa9be53f3
+    word(m, 2847822835)
+    # 0xa9017bf5
+    word(m, 2835446773)
+    # 0xaa0003f4
+    word(m, 2852127732)
+    # 0xaa0103f5
+    word(m, 2852193269)
+  else
+    # 0x564155415441
+    zPut(m.code, 94838603207745, 6)
+    # 0xfd8949
+    zPut(m.code, 16615753, 3)
+    # 0xf68949
+    zPut(m.code, 16157001, 3)
+  immediate(m, 0, m.scratch + extra)
+  external(m, "rt_frame")
+  if m.arm
+    # 0xaa0003f3
+    word(m, 2852127731)
+  else
+    # 0xc48949
+    zPut(m.code, 12880201, 3)
+  for each i in range(0, f.argc)
+    if m.arm
+      # 0xf94002a0
+      word(m, 4181721760 + i * 1024)
+    else
+      # 0x868b49
+      zPut(m.code, 8817481, 3)
+      word(m, i * 8)
+      if objectType(f.regs[i])
+        # 0xc78948
+        zPut(m.code, 13076808, 3)
+    if objectType(f.regs[i])
+      external(m, "rt_copy")
+    saveRaw(m, i)
+  return true
+
+function leaveFrame(m, f)
+  kinds = []
+  for each k in f.regs
+    if objectType(k)
+      append(kinds, "o")
+    else
+      append(kinds, "i")
+  if m.arm
+    # 0xaa0003e2
+    word(m, 2852127714)
+    # 0xaa1303e0
+    word(m, 2853372896)
+  else
+    # 0xc28948
+    zPut(m.code, 12749128, 3)
+    # 0xe7894c
+    zPut(m.code, 15173964, 3)
+  stringArg(m, 1, zGlue(kinds, ""))
+  external(m, "rt_finish")
+  if m.arm
+    # 0xa9417bf5
+    word(m, 2839641077)
+    # 0xa8c253f3
+    word(m, 2831307763)
+    # 0xd65f03c0
+    word(m, 3596551104)
+  else
+    # 0xc35c415d415e41
+    zPut(m.code, 54989056265772609, 7)
+  return true
+
+function invokeNative(m, op)
+  for each i in range(0, len(op.args))
+    loadReg(m, 5, op.args[i])
+    saveRaw(m, m.scratch + i)
+  if m.arm
+    # 0xaa1403e0
+    word(m, 2853438432)
+  else
+    # 0xef894c
+    zPut(m.code, 15698252, 3)
+  address(m, 1, m.scratch)
+  return jumpTo(m, zNum(op.data), true)
+
+function invert(m)
+  if m.arm
+    # 0xd2400000
+    word(m, 3527409664)
+  else
+    # 0x01f08348
+    zPut(m.code, 32539464, 4)
+  return true
+
+function compareNative(m, op, isText)
+  if isText
+    external(m, "rt_equal")
+    if op == "!="
+      invert(m)
+    return true
+  k = locate(["==", "!=", "<", ">", "<=", ">="], op)
+  ensure(k >= 0, "unknown comparison")
+  if m.arm
+    # 0xeb01001f
+    word(m, 3942711327)
+    # 0x9a9f07e0
+    word(m, 2594113504 + [1, 0, 10, 13, 12, 11][k] * 4096)
+  else
+    # 0xf73948
+    zPut(m.code, 16202056, 3)
+    zPut(m.code, 15, 1)
+    zPut(m.code, [148, 149, 156, 159, 158, 157][k], 1)
+    # 0xc0b60fc0
+    word(m, 3233157056)
+  return true
+
+function nativeQuery(m, f, op)
+  hashed = op.name == "hash"
+  if hashed
+    stringArg(m, 0, op.data)
+    external(m, "rt_query")
+  else
+    loadReg(m, 0, op.args[0])
+    stringArg(m, 1, op.data)
+    external(m, "rt_stmt")
+  stop = len(op.args)
+  if op.name == "first"
+    stop = stop - 1
+  for each i in range(1, stop)
+    x = op.args[i]
+    if hashed
+      loadReg(m, 0, x)
+      external(m, "rt_hash_" + suffix(f, x))
+    else
+      immediate(m, 0, i)
+      loadReg(m, 1, x)
+      external(m, "rt_bind_" + suffix(f, x))
+  if not hashed
+    loadReg(m, 0, op.args[0])
+    if op.out < 0
+      return external(m, "rt_execute")
+    if op.name == "first" or op.name == "count"
+      stringArg(m, 1, f.regs[op.target].item)
+      if op.name == "first"
+        immediate(m, 2, op.args[stop])
+        external(m, "rt_first_" + suffix(f, op.out))
+      else
+        external(m, "rt_count")
+      return saveReg(m, f, op.out)
+    stringArg(m, 1, f.regs[op.out].item)
+    reader = "rt_rows"
+    if op.name == "column"
+      reader = "rt_column"
+    if op.name == "columns"
+      reader = "rt_columns"
+    external(m, reader)
+    saveReg(m, f, op.out)
+  return true
+
+function calculation(m, operator, line)
+  immediate(m, 2, line)
+  if operator == "+"
+    return external(m, "rt_add_num")
+  if operator == "-"
+    return external(m, "rt_sub_num")
+  ensure(operator == "*", "unknown integer operation")
+  return external(m, "rt_product")
+
+function instruction(m, f, op, line)
+  k = op.name
+  d = op.data
+  x = op.out
+  a = op.args
+  if k == "skip"
+    return true
+  if k == "query" or k == "column" or k == "columns" or k == "hash" or k == "first" or k == "count"
+    return nativeQuery(m, f, op)
+  if k == "jump"
+    return jumpTo(m, op.target, false)
+  if k == "next"
+    loadReg(m, 0, a[0])
+    immediate(m, 1, 1)
+    calculation(m, "+", line)
+    saveRaw(m, a[0])
+    return jumpTo(m, op.target, false)
+  if k == "branch"
+    loadReg(m, 5, a[0])
+    whenResult(m, d != "and")
+    return jumpTo(m, op.target, false)
+  if k == "return"
+    if len(a) == 0
+      immediate(m, 5, 0)
+    else
+      if objectType(f.result)
+        loadReg(m, 0, a[0])
+        external(m, "rt_copy")
+      else
+        loadReg(m, 5, a[0])
+    return jumpTo(m, len(f.ops) + 1, false)
+  if k == "call"
+    invokeNative(m, op)
+    return saveReg(m, f, x)
+  if k == "record"
+    external(m, "rt_record")
+    saveReg(m, f, x)
+    for each member in a
+      loadReg(m, 0, x)
+      loadReg(m, 1, member)
+      external(m, "rt_add_" + suffix(f, member))
+    return true
+  if k == "number"
+    immediate(m, 5, zNum(d))
+    return saveRaw(m, x)
+  if k == "boolean"
+    immediate(m, 5, truth(d == "true"))
+    return saveRaw(m, x)
+  if k == "text"
+    stringArg(m, 0, d)
+    external(m, "rt_literal")
+    return saveReg(m, f, x)
+  if k == "copy" and not objectType(f.regs[x])
+    loadReg(m, 5, a[0])
+    return saveRaw(m, x)
+  if k == "not"
+    loadReg(m, 5, a[0])
+    invert(m)
+    return saveRaw(m, x)
+  if k == "set"
+    loadReg(m, 0, a[0])
+    immediate(m, 1, zNum(d))
+    loadReg(m, 2, a[1])
+    return external(m, "rt_set_" + suffix(f, a[1]))
+  ensure(len(a) <= 5, "native service argument limit")
+  for each i in range(0, len(a))
+    loadReg(m, i, a[i])
+  if k == "math"
+    calculation(m, d, line)
+    return saveRaw(m, x)
+  if k == "compare"
+    compareNative(m, d, f.regs[a[0]].name == "text")
+    return saveRaw(m, x)
+  if k == "append"
+    return external(m, "rt_push_" + suffix(f, a[1]))
+  if k == "print" or k == "one" or k == "commit" or k == "digest"
+    return external(m, "rt_" + k)
+  if k == "begin"
+    external(m, "rt_begin")
+    whenResult(m, false)
+    return jumpTo(m, op.target, false)
+  if k == "changed"
+    external(m, "rt_changed")
+    whenResult(m, true)
+    if not m.arm
+      zPut(m.code, 233, 1)
+    ok = word(m, 0)
+    stringArg(m, 0, "rejected")
+    external(m, "rt_literal")
+    saveReg(m, f, x)
+    jumpTo(m, op.target, false)
+    return fix(m, ok, zPosition(m.code), false)
+  service = ""
+  if has(" length range sum series list copy ", " " + k + " ")
+    service = "rt_" + k
+  if k == "concat"
+    service = "rt_join"
+  if k == "builtin"
+    service = "r_" + d
+  if k == "format"
+    service = "rt_" + d
+    if d == "list"
+      service = "rt_show_list"
+  if k == "assert"
+    service = "rt_ensure"
+  if k == "field" or k == "index"
+    if k == "field"
+      immediate(m, 1, zNum(d))
+    service = "rt_get_" + suffix(f, x)
+  ensure(service != "", "unhandled native opcode " + k)
+  external(m, service)
+  return saveReg(m, f, x)
+
+function capabilities(app, target)
+  if app.tool or zFind(target, "linux-", 0) == 0 or target == "c11"
+    return true
+  for each grant in app.allowed
+    if zFind(grant, "database ", 0) == 0
+      ensure(grant == "database :memory:", "desktop preview requires an in-memory database")
+  for each fun in app.procs
+    for each op in fun.ops
+      if op.name == "builtin"
+        zLocation(op.line)
+        ensure(not has(" zSignBatch zCheckBatch zOpenBatch zSealBatch ", " " + op.data + " "), "batch operations require full OpenSSL")
+        if target == "windows-x86_64"
+          ensure(not has(" zGet zStart zListen zStream zMany zWaitAny zAwait zCancel ", " " + op.data + " "), "local HTTP requires POSIX")
+        ensure(not has(" signing_keys encryption_keys load_signing_keys load_encryption_keys save_key sign verify encrypt decrypt read_base64 write_base64 ", " " + op.data + " "), "operation requires the full OpenSSL runtime")
+        if target == "windows-x86_64"
+          ensure(op.data != "pack_text" and op.data != "unpack_text", "Windows preview has no zlib")
+  return true
+
+function direct(app, target, dest)
+  capabilities(app, target)
+  ensure(has(" linux-x86_64 linux-arm64 macos-arm64 macos-x86_64 windows-x86_64 ", " " + target + " "), "unknown machine target")
+  m = Machine(target == "linux-arm64" or target == "macos-arm64", target == "windows-x86_64", zBuffer(), [], [], [], [], 0, not app.tool and zFind(target, "linux-", 0) == 0)
+  for each f in app.procs
+    if not app.tool
+      for each j in range(0, len(f.ops))
+        if f.ops[j].name == "query" and f.ops[j].out >= 0
+          projectColumn(f, j)
+    append(m.addresses, zPosition(m.code))
+    m.jumps = []
+    m.labels = []
+    enterFrame(m, f)
+    prev = -1
+    for each op in f.ops
+      append(m.labels, zPosition(m.code))
+      line = op.line
+      if app.tool
+        line = 0
+      if not app.tool and prev != line
+        immediate(m, 0, line)
+        external(m, "r_zLocation")
+        prev = line
+      if op.name == "call" or op.name == "jump" or op.name == "branch"
+        prev = -1
+      instruction(m, f, op, line)
+    append(m.labels, zPosition(m.code))
+    immediate(m, 5, 0)
+    append(m.labels, zPosition(m.code))
+    leaveFrame(m, f)
+    for each branchFix in m.jumps
+      fix(m, branchFix.at, m.labels[branchFix.dest], false)
+  for each c in m.calls
+    fix(m, c.at, m.addresses[c.dest], true)
+  if m.compact
+    return zImage(m.code, dest, target + "-small")
+  return zImage(m.code, dest, target)

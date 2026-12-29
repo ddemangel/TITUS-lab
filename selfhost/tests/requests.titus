@@ -1,0 +1,27 @@
+allow network "http://127.0.0.1:8765"
+base = "http://127.0.0.1:8765"
+type Order
+  id: number
+  name: text
+created = post_json_async(base + "/orders", Order(12, "A5"))
+print wait(created)
+jobs = [get_json_async(base + "/health")]
+index = wait_any(jobs)
+print wait(jobs[index])
+try
+  print wait(jobs[index])
+catch error
+  print "consumed"
+try
+  forbidden = get_json_many([base + "/health", "http://127.0.0.1:1/other"])
+catch error
+  print "denied"
+responses = get_json_many([base + "/health", base + "/orders"])
+print responses[0]
+print json_text(responses[1])
+pending = get_json_async(base + "/health")
+print cancel(pending)
+try
+  print wait(pending)
+catch error
+  print "cancelled"

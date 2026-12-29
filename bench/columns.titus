@@ -1,0 +1,15 @@
+allow database ":memory:"
+db = database(":memory:")
+db sql
+  CREATE TABLE prices (units INTEGER, cents INTEGER)
+db sql
+  INSERT INTO prices WITH RECURSIVE seq(id) AS (SELECT 1 UNION ALL SELECT id+1 FROM seq WHERE id < 16384) SELECT id%8 + 1, id%4000 + 1 FROM seq
+sales = db sql
+  SELECT units, cents FROM prices
+answer = 0
+for each pass in range(0, 64)
+  total = 0
+  for each item in sales
+    total = total + item.units * item.cents
+  answer = answer + total
+print answer

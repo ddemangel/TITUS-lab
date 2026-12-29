@@ -1,0 +1,9 @@
+keys = signing_keys()
+order = "Pay 10 euros to Alice"
+signature = sign(order, keys.private)
+
+print "Original order accepted:"
+print verify(order, signature, keys.public)
+print "Modified order accepted:"
+print verify("Pay 1000 euros to Alice", signature, keys.public)
+print "Private key: {keys.private}"

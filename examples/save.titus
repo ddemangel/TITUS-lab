@@ -1,0 +1,7 @@
+allow key "identity.pem"
+allow key "recipient.pem"
+identity = signing_keys()
+recipient = encryption_keys()
+save_key("identity.pem", identity.private)
+save_key("recipient.pem", recipient.private)
+print "Saved encrypted keys"

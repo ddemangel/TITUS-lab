@@ -1,0 +1,50 @@
+# A fresh in-memory checkout. Only the inputs in this section change.
+sku = "A5"
+quantity = 2
+actions = ["send", "send", "send", "edit"]
+
+allow database ":memory:"
+db = database(":memory:")
+db sql
+  CREATE TABLE products (sku TEXT PRIMARY KEY, cents INTEGER, units INTEGER)
+db sql
+  INSERT INTO products VALUES ('A5', 650, 10)
+db sql
+  INSERT INTO products VALUES ('B2', 180, 15)
+db sql
+  CREATE TABLE orders (id TEXT PRIMARY KEY, sku TEXT, qty INTEGER, total INTEGER)
+
+# Sign the exact ID, SKU and quantity. A retry reuses this payload and proof.
+buyer = signing_keys()
+id = "WEB-42"
+message = "{id}|{sku}|{quantity}"
+proof = sign(message, buyer.private)
+
+for each action in actions
+  received = quantity
+  if action == "edit"
+    received = quantity + 1
+  candidate = "{id}|{sku}|{received}"
+  if verify(candidate, proof, buyer.public)
+    result = once(db, "web/checkout", id)
+      db sql
+        UPDATE products SET units = units - {received}
+        WHERE sku = {sku} AND {received} > 0 AND units >= {received}
+      db sql
+        INSERT INTO orders SELECT {id}, sku, {received}, cents * {received}
+        FROM products WHERE sku = {sku}
+    print result
+  else
+    print "invalid"
+
+stock = db sql
+  SELECT sku, units FROM products ORDER BY sku
+sales = db sql
+  SELECT total FROM orders
+print stock[0].units
+print stock[1].units
+print len(sales)
+if len(sales) > 0
+  print sales[0].total
+else
+  print 0

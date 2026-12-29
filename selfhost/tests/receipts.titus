@@ -1,0 +1,51 @@
+allow database ":memory:"
+db = database(":memory:")
+db sql
+  CREATE TABLE stock (units INTEGER)
+db sql
+  INSERT INTO stock VALUES (100)
+db sql
+  CREATE TABLE orders (id TEXT PRIMARY KEY, code TEXT UNIQUE)
+db sql
+  INSERT INTO orders VALUES ('initial', 'taken')
+for each n in range(0, 50)
+  request = text(n)
+  try
+    bad = once(db, "web", request)
+      db sql
+        UPDATE stock SET units = units - 1
+      db sql
+        INSERT INTO orders VALUES ({request}, 'taken')
+  catch error
+    ensure(len(error) > 0, "rollback")
+  for each attempt in range(0, 2)
+    result = once(db, "web", request)
+      db sql
+        UPDATE stock SET units = units - 2 WHERE units >= 2
+      db sql
+        INSERT INTO orders VALUES ({request}, {request})
+    if attempt == 0
+      ensure(result == "applied", "lost order")
+    else
+      ensure(result == "replay", "duplicate order")
+  try
+    conflict = once(db, "web", request)
+      db sql
+        UPDATE stock SET units = units - 3
+    print "unexpected conflict acceptance"
+  catch error
+    ensure(len(error) > 0, "conflict")
+db sql
+  CREATE TABLE changed (value INTEGER)
+db sql
+  DROP TABLE changed
+last = once(db, "web", "absent")
+  db sql
+    UPDATE stock SET units = units - 2 WHERE units >= 2
+print last
+rows = db sql
+  SELECT units FROM stock
+print rows[0].units
+sales = db sql
+  SELECT id FROM orders
+print len(sales)

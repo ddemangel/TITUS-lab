@@ -1,0 +1,5 @@
+answer = 0
+for each pass in range(0, 64)
+  xs = range(-32768, 32768)
+  answer = answer + sum(xs)
+print answer

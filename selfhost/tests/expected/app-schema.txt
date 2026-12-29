@@ -1,0 +1,2 @@
+Livraison = Nice
+Facturation = Paris

@@ -1,0 +1,8 @@
+created
+ready
+consumed
+denied
+ready
+[{"id":12,"name":"A5"}]
+True
+cancelled

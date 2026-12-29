@@ -1,0 +1,332 @@
+# Object registers own one reference. Each function has one cleanup path.
+function suffix(f, i)
+  if objectType(f.regs[i])
+    return "o"
+  return "i"
+
+function slot(f, i)
+  if objectType(f.regs[i])
+    return "p[" + text(i) + "]"
+  return "v" + text(i)
+
+function cType(k)
+  if objectType(k)
+    return "Obj *"
+  return "N "
+
+function signature(f)
+  params = []
+  for each i in range(0, f.argc)
+    append(params, cType(f.regs[i]) + "a" + text(i))
+  if len(params) == 0
+    append(params, "void")
+  return "static " + cType(f.result) + "fn" + text(f.id) + "(" + zGlue(params, ",") + ")"
+
+function storeC(f, i, value)
+  if objectType(f.regs[i])
+    return "rt_put(&" + slot(f, i) + "," + value + ");"
+  return slot(f, i) + "=" + value + ";"
+
+function commaArgs(f, indices)
+  args = []
+  for each i in indices
+    append(args, slot(f, i))
+  return zGlue(args, ",")
+
+function valueC(f, op, a, b, lineNo)
+  name = op.name
+  d = op.data
+  if name == "number"
+    return d + "LL"
+  if name == "boolean"
+    return d
+  if name == "text"
+    return "rt_literal(" + zQuote(d) + ")"
+  if name == "copy"
+    if objectType(f.regs[op.out])
+      return "rt_copy(" + a + ")"
+    return a
+  if name == "math"
+    fn = "rt_times"
+    if d == "+"
+      fn = "rt_plus"
+    if d == "-"
+      fn = "rt_minus"
+    return fn + "(" + a + "," + b + "," + text(lineNo) + ")"
+  if name == "compare"
+    if f.regs[op.args[0]].name == "text"
+      neg = ""
+      if d == "!="
+        neg = "!"
+      return neg + "rt_equal(" + a + "," + b + ")"
+    return a + d + b
+  if name == "not"
+    return "!" + a
+  if name == "concat"
+    return "rt_join(" + a + "," + b + ")"
+  if name == "format"
+    if d == "list"
+      return "rt_show_list(" + a + ")"
+    return "rt_" + d + "(" + a + ")"
+  if name == "field" or name == "index"
+    key = b
+    if name == "field"
+      key = d
+    return "rt_get_" + suffix(f, op.out) + "(" + a + "," + key + ")"
+  if name == "list"
+    return "rt_list()"
+  if name == "builtin"
+    return "r_" + d + "(" + commaArgs(f, op.args) + ")"
+  if name == "call"
+    return "fn" + d + "(" + commaArgs(f, op.args) + ")"
+  if name == "assert"
+    return "rt_ensure(" + a + "," + b + ")"
+  ensure(name == "length" or name == "range" or name == "sum" or name == "series", "unhandled opcode " + name)
+  return "rt_" + name + "(" + commaArgs(f, op.args) + ")"
+
+# Use scalar vectors for single columns when the only consumers read a
+# field or count rows. Retain the full layout if the list escapes.
+# Choose column storage only for integer queries whose complete use set
+# reads lengths, integer snapshots or row products. A copy, mutation, call,
+# return, display, second assignment or ordinary index retains row objects.
+function projectNumbers(f, i)
+  q = f.ops[i]
+  if i + 1 >= len(f.ops)
+    return false
+  binding = f.ops[i + 1]
+  if binding.name != "copy" or binding.args[0] != q.out or binding.out < f.argc
+    return false
+  layout = f.regs[q.out].item
+  for each descriptor in zSplit(zSlice(layout, 1, zSize(layout)), ";")
+    if descriptor != "" and zFind(descriptor, "number:", 0) != 0
+      return false
+  value = binding.out
+  used = false
+  for each j in range(0, len(f.ops))
+    op = f.ops[j]
+    if op.out == value and j != i + 1
+      return false
+    for each arg in op.args
+      if arg == q.out and j != i + 1
+        return false
+      if arg == value and op.name != "length"
+        if op.name != "builtin" or (op.data != "zSafeRowDot" and op.data != "zColumnI") or op.args[0] != value
+          return false
+        used = true
+  if used
+    q.name = "columns"
+  return used
+
+function projectColumn(f, i)
+  if projectNumbers(f, i)
+    return true
+  q = f.ops[i]
+  layout = f.regs[q.out].item
+  if has(layout, "atom:") or len(zSplit(layout, ";")) != 2 or i + 1 >= len(f.ops)
+    return false
+  binding = f.ops[i + 1]
+  if binding.name != "copy" or binding.args[0] != q.out or binding.out < f.argc
+    return false
+  value = binding.out
+  reads = []
+  lengths = []
+  for each j in range(0, len(f.ops))
+    op = f.ops[j]
+    if op.out == value and j != i + 1
+      return false
+    for each arg in op.args
+      if arg == value and op.name == "length"
+        append(lengths, j)
+      if arg == value and op.name != "length"
+        if op.name != "index" or j + 1 >= len(f.ops)
+          return false
+        get = f.ops[j + 1]
+        if get.name != "field" or get.args[0] != op.out or get.data != "0"
+          return false
+        append(reads, j)
+  # Fuse only an adjacent, unconditional, single use. Keep the original
+  # layout ID for schema checks and propagate the original index error line.
+  if len(reads) == 1 and len(lengths) == 0 and reads[0] == i + 3
+    zero = f.ops[i + 2]
+    at = f.ops[i + 3]
+    getFirst = f.ops[i + 4]
+    if zero.name == "number" and zero.data == "0" and zero.out == at.args[1]
+      q.name = "first"
+      q.target = q.out
+      q.out = getFirst.out
+      append(q.args, getFirst.line)
+      binding.name = "skip"
+      zero.name = "skip"
+      at.name = "skip"
+      getFirst.name = "skip"
+      return true
+  if len(lengths) == 1 and len(reads) == 0 and lengths[0] == i + 2
+    size = f.ops[i + 2]
+    q.name = "count"
+    q.target = q.out
+    q.out = size.out
+    binding.name = "skip"
+    size.name = "skip"
+    return true
+  q.name = "column"
+  for each j in reads
+    accessOp = f.ops[j]
+    get = f.ops[j + 1]
+    get.name = "index"
+    get.args = accessOp.args
+    accessOp.name = "skip"
+  return true
+
+function queryC(out, f, op, a)
+  if op.name == "hash"
+    append(out, "rt_query(" + zQuote(op.data) + ");")
+  else
+    append(out, "rt_stmt(" + a + "," + zQuote(op.data) + ");")
+  stop = len(op.args)
+  if op.name == "first"
+    stop = stop - 1
+  for each i in range(1, stop)
+    x = op.args[i]
+    if op.name == "hash"
+      append(out, "rt_hash_" + suffix(f, x) + "(" + slot(f, x) + ");")
+    else
+      append(out, "rt_bind_" + suffix(f, x) + "(" + text(i) + "," + slot(f, x) + ");")
+  if op.name == "count"
+    append(out, storeC(f, op.out, "rt_count(" + a + "," + zQuote(f.regs[op.target].item) + ")"))
+  if op.name == "first"
+    append(out, storeC(f, op.out, "rt_first_" + suffix(f, op.out) + "(" + a + "," + zQuote(f.regs[op.target].item) + "," + text(op.args[stop]) + ")"))
+  if op.name == "query" or op.name == "column" or op.name == "columns"
+    if op.out < 0
+      append(out, "rt_execute(" + a + ");")
+    else
+      reader = "rt_rows("
+      if op.name == "column"
+        reader = "rt_column("
+      if op.name == "columns"
+        reader = "rt_columns("
+      append(out, storeC(f, op.out, reader + a + "," + zQuote(f.regs[op.out].item) + ")"))
+  return true
+
+function statementC(out, f, op, lineNo)
+  name = op.name
+  a = ""
+  b = ""
+  if len(op.args) >= 1
+    a = slot(f, op.args[0])
+  if len(op.args) >= 2
+    b = slot(f, op.args[1])
+  jump = "goto L" + text(op.target) + ";"
+  if name == "jump"
+    append(out, jump)
+    return true
+  if name == "branch"
+    if op.data == "and"
+      a = "!" + a
+    append(out, "if(" + a + ")" + jump)
+    return true
+  if name == "next"
+    append(out, a + "=rt_plus(" + a + ",1," + text(lineNo) + ");" + jump)
+    return true
+  if name == "return"
+    if a != ""
+      if objectType(f.result)
+        a = "rt_copy(" + a + ")"
+      append(out, "answer=" + a + ";")
+    append(out, "goto leave;")
+    return true
+  if name == "record"
+    append(out, storeC(f, op.out, "rt_record()"))
+    for each x in op.args
+      append(out, "rt_add_" + suffix(f, x) + "(" + slot(f, op.out) + "," + slot(f, x) + ");")
+    return true
+  if name == "set"
+    append(out, "rt_set_" + suffix(f, op.args[1]) + "(" + a + "," + op.data + "," + b + ");")
+    return true
+  if name == "append"
+    append(out, "rt_push_" + suffix(f, op.args[1]) + "(" + a + "," + b + ");")
+    return true
+  if name == "print"
+    append(out, "rt_print(" + a + ");")
+    return true
+  if name == "skip"
+    append(out, ";")
+    return true
+  if name == "query" or name == "hash" or name == "column" or name == "columns" or name == "first" or name == "count"
+    return queryC(out, f, op, a)
+  if name == "digest" or name == "commit" or name == "one"
+    append(out, "rt_" + name + "(" + a + ");")
+    return true
+  if name == "begin"
+    append(out, "if(!rt_begin(" + commaArgs(f, op.args) + "))" + jump)
+    return true
+  if name == "changed"
+    append(out, "if(!rt_changed(" + a + ")){{" + storeC(f, op.out, "rt_string(""rejected"")") + jump + "}}")
+    return true
+  append(out, storeC(f, op.out, valueC(f, op, a, b, lineNo)))
+  return true
+
+# Query projection also uses target as a register. Only control-flow
+# instructions name labels, including the exit immediately after the last op.
+type Destination
+  used: bool
+
+function generate(app)
+  out = ["/* Generated by the TITUS 0.12.0-dev compiler. Rebuild from source. */", "#include ""rt.h"""]
+  for each f in app.procs
+    append(out, signature(f) + ";")
+  for each f in app.procs
+    if not app.tool
+      for each j in range(0, len(f.ops))
+        if f.ops[j].name == "query" and f.ops[j].out >= 0
+          projectColumn(f, j)
+    append(out, signature(f) + "{{")
+    append(out, "rt_enter();")
+    append(out, cType(f.result) + "answer=0;")
+    capacity = 0
+    for each j in range(0, len(f.regs))
+      if objectType(f.regs[j])
+        capacity = j + 1
+    if capacity > 0
+      append(out, "Obj *p[" + text(capacity) + "]={{0}};")
+    else
+      append(out, "Obj **p=NULL;")
+    for each i in range(0, len(f.regs))
+      if not objectType(f.regs[i])
+        append(out, "N " + slot(f, i) + "=0;")
+      if i < f.argc
+        value = "a" + text(i)
+        if objectType(f.regs[i])
+          value = "rt_copy(" + value + ")"
+        append(out, storeC(f, i, value))
+    labels = []
+    for each j in range(0, len(f.ops) + 1)
+      append(labels, Destination(false))
+    returns = false
+    for each edge in f.ops
+      if edge.name == "return"
+        returns = true
+      if has(" branch jump next begin changed ", " " + edge.name + " ")
+        destination = labels[edge.target]
+        destination.used = true
+    prev = -1
+    for each i in range(0, len(f.ops))
+      op = f.ops[i]
+      lineNo = op.line
+      if app.tool
+        lineNo = 0
+      if labels[i].used
+        append(out, "L" + text(i) + ":")
+      if not app.tool and prev != op.line and not has(" copy number boolean math compare not next branch jump return ", " " + op.name + " ")
+        append(out, "r_zLocation(" + text(lineNo) + ");")
+        prev = op.line
+      if op.name == "call" or op.name == "jump" or op.name == "branch"
+        prev = -1
+      statementC(out, f, op, lineNo)
+    if labels[len(f.ops)].used
+      append(out, "L" + text(len(f.ops)) + ":")
+    if returns
+      append(out, "leave:")
+    append(out, "rt_leave(p," + text(capacity) + ");")
+    append(out, "return answer;}}")
+  append(out, "int main(int argc,char **argv){{rt_start(argc,argv);fn0();rt_close();return 0;}}")
+  return zGlue(out, zChar(10)) + zChar(10)

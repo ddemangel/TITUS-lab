@@ -1,0 +1,25 @@
+# A synthetic order. Sign the envelope and verify it before opening it.
+allow database ":memory:"
+db = database(":memory:")
+db sql
+  CREATE TABLE orders (id INTEGER PRIMARY KEY, envelope TEXT NOT NULL, proof TEXT NOT NULL)
+
+author = signing_keys()
+recipient = encryption_keys()
+order = "Order 42 / 2 notebooks"
+envelope = encrypt(order, recipient.public)
+proof = sign(envelope, author.private)
+order_id = 42
+
+db sql
+  INSERT INTO orders VALUES ({order_id}, {envelope}, {proof})
+rows = db sql
+  SELECT envelope, proof FROM orders WHERE id = {order_id}
+
+for each row in rows
+  if verify(row.envelope, row.proof, author.public)
+    print decrypt(row.envelope, recipient.private)
+  else
+    print "Rejected"
+  print "Modified envelope accepted:"
+  print verify(row.envelope + "00", row.proof, author.public)

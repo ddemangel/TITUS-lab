@@ -1,0 +1,30 @@
+allow database ":memory:"
+db = database(":memory:")
+db sql
+  CREATE TABLE budget (team TEXT PRIMARY KEY, available INTEGER)
+db sql
+  INSERT INTO budget VALUES ('demo', 100)
+db sql
+  CREATE TABLE jobs (id TEXT, cost INTEGER)
+
+# Deux tâches distinctes et une relance de la première.
+cost = 70
+for each job in ["A", "B", "A"]
+  result = once(db, "demo/reserve", job)
+    db sql
+      UPDATE budget SET available = available - {cost}
+      WHERE team = 'demo' AND {cost} > 0 AND available >= {cost}
+    db sql
+      INSERT INTO jobs VALUES ({job}, {cost})
+  if result == "rejected"
+    print "Réservation refusée pour {job}"
+  if result == "replay"
+    print "Relance ignorée pour {job}"
+
+rows = db sql
+  SELECT available FROM budget WHERE team = 'demo'
+jobs = db sql
+  SELECT id FROM jobs
+print "Tâches réservées = " + text(len(jobs))
+print "Coût des tâches = " + text(len(jobs) * cost)
+print "Crédits restants = " + text(rows[0].available)

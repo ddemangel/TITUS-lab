@@ -1,0 +1,8 @@
+allow key "vault.pem"
+allow read "sample.titusbox"
+allow write "recovered.bin"
+
+key = load_encryption_keys("vault.pem")
+data = decrypt(read_text("sample.titusbox"), key.private)
+write_base64("recovered.bin", data)
+print "Vault • recovered.bin"

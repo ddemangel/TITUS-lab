@@ -1,0 +1,8 @@
+# Sign the approval. Keep the private key in memory.
+author = signing_keys()
+message = "Approve 2 notebooks"
+proof = sign(message, author.private)
+
+# The same proof must fail on an edited message.
+print verify(message, proof, author.public)
+print verify("Approve 20 notebooks", proof, author.public)

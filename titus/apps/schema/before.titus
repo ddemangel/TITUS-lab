@@ -1,0 +1,12 @@
+allow database "orders.db"
+db = database("orders.db")
+db sql
+  CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY, delivery TEXT, billing TEXT)
+delivery = "Nice"
+billing = "Paris"
+db sql
+  INSERT INTO orders VALUES (1, {delivery}, {billing})
+rows = db sql
+  SELECT delivery, billing FROM orders WHERE id = 1
+print "Livraison = " + rows[0].delivery
+print "Facturation = " + rows[0].billing

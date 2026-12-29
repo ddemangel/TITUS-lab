@@ -1,0 +1,9 @@
+left = range(-16384, 16384)
+right = range(-8192, 24576)
+answer = 0
+for each pass in range(0, 128)
+  total = 0
+  for each i in range(0, len(left))
+    total = total + left[i] * right[i]
+  answer = answer + total
+print answer

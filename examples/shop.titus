@@ -1,0 +1,29 @@
+allow database ":memory:"
+
+function setup(db)
+  db sql
+    DROP TABLE IF EXISTS users
+  db sql
+    CREATE TABLE users (name TEXT NOT NULL, age INTEGER NOT NULL)
+  return 0
+
+function add(db, name, age)
+  db sql
+    INSERT INTO users (name, age) VALUES ({name}, {age})
+  return 0
+
+function search(db, name)
+  return db sql
+    SELECT name, age FROM users WHERE name = {name}
+
+db = database(":memory:")
+setup(db)
+add(db, "Alice", 34)
+add(db, "Bob", 15)
+
+for each u in search(db, "Alice")
+  print "{u.name} is {u.age}"
+
+found = search(db, "' OR '1'='1")
+print "Rows leaked by the attack:"
+print len(found)

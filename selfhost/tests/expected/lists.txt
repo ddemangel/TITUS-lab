@@ -1,0 +1,9 @@
+Hello Alice
+Hello Zoé
+Hello Bob
+5
+[0, 1, 4, 9, 16]
+[Alice, Zoé, Bob]
+Zoé
+3
+There are [Alice, Zoé, Bob]

@@ -1,0 +1,9 @@
+allow key "vault.pem"
+allow read "sample.bin"
+allow write "sample.titusbox"
+
+key = encryption_keys()
+box = encrypt(read_base64("sample.bin"), key.public)
+save_key("vault.pem", key.private)
+write_text("sample.titusbox", box)
+print "Vault • sample.titusbox"

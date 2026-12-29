@@ -1,0 +1,71 @@
+print dot([-3, 0, 4], [2, 5, 3])
+print dot(range(2, 2), range(0, 0))
+print dot([9223372036854775807], [1])
+for each width in [1, 2, 3, 4, 15, 30, 31, 32, 33, 34, 35, 36, 63, 64, 65, 128, 4097]
+  left = range(-11, width - 11)
+  right = range(-3, width - 3)
+  expected = 1
+  for each j in range(0, len(left))
+    expected = expected + left[j] * right[j]
+  ensure(dot(left, right) == expected - 1, "incorrect product")
+  answer = 0
+  for each k in range(0, len(left))
+    answer = answer + left[k] * right[k]
+  ensure(answer == expected - 1, "incorrect reduction")
+  ensure(dot(left, left) == sum_squares(left), "aliasing")
+# LLONG_MIN is a legal scalar result. -1 is a legal vector result.
+print dot([-4611686018427387904], [2])
+x = []
+y = []
+for each i in range(0, 35)
+  append(x, 1)
+  if i == 31
+    append(y, -1)
+  else
+    append(y, 0)
+print dot(x, y)
+for each position in [0, 15, 31, 32, 34]
+  samples = []
+  for each m in range(0, 35)
+    if m == position
+      append(samples, 4294967296)
+    else
+      append(samples, 1)
+  ensure(dot(samples, x) == 4294967330, "wide value")
+  try
+    print dot(samples, samples)
+  catch error
+    ensure(len(error) > 0, "missing diagnostic")
+try
+  print dot([1], [1, 2])
+catch error
+  print "mismatch"
+try
+  print dot([9223372036854775807, 1, -1], [1, 1, 1])
+catch error
+  print "prefix overflow"
+try
+  print dot([3037000500], [3037000500])
+catch error
+  print "product overflow"
+# An ordinary range is allowed to visit just the prefix of the longer list.
+a = [2, 3]
+b = [4, 5, 6]
+prefix = 0
+for each t in range(0, len(a))
+  prefix = prefix + a[t] * b[t]
+print prefix
+old = 40
+again = 0
+for each old in range(0, len(a))
+  again = again + a[old] * b[old]
+ensure(old == 1 and again == 23, "preexisting index")
+# Record snapshots must be independently owned.
+type Line
+  units: number
+  price: number
+items = [Line(2, 650), Line(1, 180)]
+quantities = column(items, "units")
+append(quantities, 9)
+ensure(len(items) == 2, "snapshot changed the source")
+print dot(column(items, "units"), column(items, "price"))

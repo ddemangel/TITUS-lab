@@ -1,0 +1,9 @@
+# Repeated reads of a single, contiguous integer list. No I/O inside the loop.
+values = range(40000, 72768)
+answer = 0
+for each pass in range(0, 256)
+  squares = 0
+  for each sample in values
+    squares = squares + sample * sample
+  answer = answer + squares
+print answer

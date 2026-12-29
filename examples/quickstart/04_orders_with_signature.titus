@@ -1,0 +1,44 @@
+# One signed instruction, three deliveries. Prices come from the catalog.
+allow database ":memory:"
+db = database(":memory:")
+db sql
+  CREATE TABLE stock (sku TEXT PRIMARY KEY, units INTEGER, cents INTEGER)
+db sql
+  INSERT INTO stock VALUES ('A5', 10, 650)
+db sql
+  CREATE TABLE orders (id TEXT PRIMARY KEY, units INTEGER, total INTEGER)
+
+buyer = signing_keys()
+request = "WEB-42"
+quantity = 2
+message = request + "|A5|" + text(quantity)
+proof = sign(message, buyer.private)
+
+# The same ID and exact values must be reused for a retry.
+for each attempt in range(1, 4)
+  print attempt
+  if verify(message, proof, buyer.public)
+    result = once(db, "web/stock", request)
+      db sql
+        UPDATE stock SET units = units - {quantity} WHERE sku = 'A5' AND {quantity} > 0 AND units >= {quantity}
+      db sql
+        INSERT INTO orders SELECT {request}, {quantity}, cents * {quantity} FROM stock WHERE sku = 'A5'
+    print result
+
+items = db sql
+  SELECT units FROM stock WHERE sku = 'A5'
+sales = db sql
+  SELECT total FROM orders
+# Check the business rule, including the out-of-stock case.
+ensure(len(items) == 1, "Missing product")
+if quantity > 0 and quantity <= 10
+  ensure(len(sales) == 1, "Expected exactly one order after all retries")
+else
+  ensure(len(sales) == 0, "Invalid quantity must not create an order")
+
+print items[0].units
+print len(sales)
+if len(sales) > 0
+  print sales[0].total
+else
+  print 0

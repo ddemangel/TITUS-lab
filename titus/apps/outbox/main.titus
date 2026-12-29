@@ -1,0 +1,35 @@
+allow database ":memory:"
+db = database(":memory:")
+db sql
+  CREATE TABLE parcels (ref TEXT)
+db sql
+  CREATE TABLE routes (name TEXT)
+db sql
+  CREATE TABLE outbox (ref TEXT, route TEXT)
+
+function schedule(db, ref)
+  result = once(db, "warehouse/dispatch", ref)
+    db sql
+      INSERT INTO parcels VALUES ({ref})
+    db sql
+      INSERT INTO outbox SELECT {ref}, name FROM routes WHERE name = 'Nice'
+  return result
+
+# Première tentative, la route est indisponible.
+first = schedule(db, "P-8")
+if first == "rejected"
+  print "Envoi annulé"
+pending = db sql
+  SELECT ref FROM parcels
+print "Colis sans envoi = " + text(len(pending))
+
+db sql
+  INSERT INTO routes VALUES ('Nice')
+schedule(db, "P-8")
+schedule(db, "P-8")
+parcels = db sql
+  SELECT ref FROM parcels
+queue = db sql
+  SELECT ref FROM outbox
+print "Colis après reprise = " + text(len(parcels))
+print "Envois planifiés = " + text(len(queue))

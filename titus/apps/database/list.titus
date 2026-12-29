@@ -1,0 +1,7 @@
+allow database "stock.db"
+
+db = database("stock.db")
+rows = db sql
+  SELECT id, name, quantity FROM items ORDER BY id
+for each row in rows
+  print "{row.id} | {row.name} × {row.quantity}"

@@ -1,0 +1,8 @@
+allow key "identity.pem"
+allow key "recipient.pem"
+identity = load_signing_keys("identity.pem")
+recipient = load_encryption_keys("recipient.pem")
+message = "A persistent identity"
+signature = sign(message, identity.private)
+box = encrypt(message, recipient.public)
+print verify(decrypt(box, recipient.private), signature, identity.public)

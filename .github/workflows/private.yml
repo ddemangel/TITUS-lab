@@ -1,0 +1,107 @@
+name: TITUS private validation
+on:
+  workflow_dispatch:
+  push:
+    branches: ['validate-012']
+permissions:
+  contents: read
+concurrency:
+  group: titus-lab
+  cancel-in-progress: false
+
+jobs:
+  desktop:
+    if: github.event.repository.private == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build reduced desktop profile from the checked seed
+        working-directory: selfhost
+        run: |
+          set -eu
+          sha256sum --quiet -c seed.sha256
+          mkdir -p build
+          cp seed.c build/
+          curl --retry 2 -fsSL https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz -o build/zig.tar.xz
+          echo '3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a  build/zig.tar.xz' | sha256sum -c -
+          tar -C build -xJf build/zig.tar.xz
+          ZIG="$PWD/build/zig-x86_64-linux-0.17.1/zig" sh desktop/build.sh
+          tar -C build/desktop -cf ../desktop.tar macos-arm64 windows-x86_64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: desktop
+          path: desktop.tar
+          retention-days: 1
+          if-no-files-found: error
+  mac:
+    if: github.event.repository.private == true
+    needs: desktop
+    runs-on: macos-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: desktop
+      - run: |
+          set -eu
+          test "$(uname -m)" = arm64
+          mkdir -p platforms
+          tar -C platforms -xf desktop.tar macos-arm64
+          sh selfhost/tests/desktop.sh
+  windows:
+    if: github.event.repository.private == true
+    needs: desktop
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: desktop
+      - run: |
+          New-Item -ItemType Directory -Path platforms -Force
+          tar -C platforms -xf desktop.tar windows-x86_64
+          if ($LASTEXITCODE -ne 0) { throw 'Archive extraction failed' }
+          ./selfhost/tests/desktop.ps1
+        shell: pwsh
+  linux:
+    if: github.event.repository.private == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify the bootstrap and test the packed compiler
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src debian:trixie sh -ec '
+            apt-get update -qq
+            apt-get install -y --no-install-recommends build-essential libssl-dev openssl libsqlite3-dev zlib1g-dev libzstd-dev libllvm19 ca-certificates curl unzip
+            sh vendor/get.sh
+            make -s LLVM=1 -C selfhost test packed
+            cp -R selfhost/build/packed/* .
+            export TITUS_TEST_CLI="$PWD/bin/titus"
+            make -s docs-test vector-test
+            sh selfhost/tests/reduction.sh
+            sh selfhost/tests/performance.sh
+            for m in run direct c11; do sh selfhost/tests/parity.sh "$m" > /tmp/checked;tail -1 /tmp/checked;done
+            sh selfhost/tests/corpus.sh > /tmp/actual
+            cmp selfhost/results/programmes.tsv /tmp/actual
+            PATH=/no-tools ./bin/titus demo shop
+          '
+      - name: Compare checked and optimised Rust, Python and TITUS with the same timed runner
+        run: |
+          set -eu
+          python3 -m venv "$RUNNER_TEMP/venv"
+          . "$RUNNER_TEMP/venv/bin/activate"
+          python -m pip install --only-binary=:all: cryptography==50.0.0
+          export RESULTS_DIR="$RUNNER_TEMP/private-samples"
+          sh comparison/compare.sh

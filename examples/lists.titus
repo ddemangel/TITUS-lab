@@ -1,0 +1,26 @@
+function greet(name)
+  return "Hello " + name
+
+function fill(list, n)
+  for each i in range(0, n)
+    append(list, i * i)
+  return len(list)
+
+names = []
+append(names, "Alice")
+append(names, "Zoé")
+alias = names
+append(alias, "Bob")
+
+for each n in names
+  print greet(n)
+
+squares = []
+print fill(squares, 5)
+print squares
+print names
+print names[1]
+print len("Zoé")
+message = "There are {names}"
+if names[0] == "Alice"
+  print message

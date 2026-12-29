@@ -1,0 +1,7 @@
+# The client owns the encrypted private key. The server pins only the public key.
+allow key "buyer.pem"
+allow write "buyer.pub"
+buyer = signing_keys()
+save_key("buyer.pem", buyer.private)
+write_text("buyer.pub", buyer.public)
+print "Buyer registered"

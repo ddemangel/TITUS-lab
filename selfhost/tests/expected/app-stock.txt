@@ -1,0 +1,3 @@
+Stock initial = 10
+Unités réservées = 2
+Stock restant = 8

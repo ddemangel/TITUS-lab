@@ -1,2 +1,227 @@
-# TITUS-lab
-TITUS · Private compiler development and native benchmarks / Développement privé du compilateur et tests de performance
+# TITUS 0.12.0-dev
+
+**[English](#english) · [Français](#français)**
+
+## English
+
+**Private source tree.** The product archive is built separately. This tree keeps external baselines in [comparison](comparison/). Only the isolated test runner uses Rust and Python. To prepare a Linux working copy, run the following commands at the repository root. The remaining tutorials describe the built kit. Check the available GitHub Actions allowance before dispatching the [private tests](.github/workflows/private.yml).
+
+```sh
+sh vendor/get.sh
+make LLVM=1 packed
+cp -R selfhost/build/packed/* .
+```
+
+
+**Private development build for Linux x86-64.** The [public release](https://github.com/ddemangel/TITUS/releases/tag/v0.10.1) remains 0.10.1. Use a separate directory for this experiment. Keep `bin/` and `lib/` together. The native runtime format changed, so rebuild applications from source. Earlier executables keep their original runtime. Keep private measurements out of public releases.
+
+### A shop in five lines
+
+Save this as `shop.titus`. A customer takes two of ten notebooks. Each costs €6.50. Store money in cents.
+
+```titus
+stock = 10
+quantity = 2
+cents = 650
+print quantity * cents
+print stock - quantity
+```
+
+From the extracted directory, run the following commands. The first example prints `1300` and `8`. Try quantity 3 to get `1950` and `7`.
+
+```sh
+./bin/titus --version
+./bin/titus run shop.titus
+./bin/titus run examples/quickstart/03_simple_shop.titus
+./bin/titus run examples/quickstart/04_orders_with_signature.titus
+./bin/titus demo shop
+```
+
+The [catalog](examples/quickstart/03_simple_shop.titus) handles an apostrophe in the product name. In the [signed order](examples/quickstart/04_orders_with_signature.titus), three delivery attempts create one sale. The [shop](titus/apps/shop/) runs a local client and server with disposable keys. Expect `applied`, two `replay` messages, HTTP 403 for a modified message, 409 for conflicting use of an order ID, then `8` items left. It demonstrates local ordering. Real payments and deployment require separate work.
+
+### Add a shopping cart
+
+Two notebooks and one pen cost 1,480 cents. Both lists use the same product order. Save these lines in a file and run it with `./bin/titus run`.
+
+```titus
+quantities = [2, 1]
+cents = [650, 180]
+print dot(quantities, cents)
+```
+
+For records, read the quantities and prices by name. Try `./bin/titus run examples/invoice.titus`.
+
+```titus
+type Line
+  units: number
+  cents: number
+cart = [Line(2, 650), Line(1, 180)]
+print dot(column(cart, "units"), column(cart, "cents"))
+```
+
+The second program also gives `1480`. The `column` function returns an independent snapshot of an integer field. The `dot` function adds the pairwise products. It checks lengths, multiplications and every intermediate sum. On a type error, a missing field or mismatched lengths, TITUS reports an error.
+
+### Changes in this experiment
+
+- Repeated orders reuse private SQLite statements per connection. The [shop test](bench/shop.titus) sends each of 5,000 orders twice. The stock update and receipt remain in the same transaction.
+- Eligible integer queries use a separate contiguous array for each column. The compiler keeps ordinary records for code that can share, mutate, return or index the result.
+- Native calls reuse register slots in a 32 KiB arena per thread. Larger frames use the heap. Objects returned to the caller retain their independent reference counts.
+- A new LLVM kernel processes integer dot products on AVX2. Scalar C checks values outside the vector bounds. The build remains usable without LLVM.
+
+### Analyse measurements
+
+Save this as `energy.titus`. Squaring each signed reading and adding the results gives 25.
+
+```titus
+samples = [-3, 0, 4]
+print sum_squares(samples)
+```
+
+```sh
+./bin/titus build energy.titus -o energy
+./energy
+./bin/titus run selfhost/tests/numeric.titus
+```
+
+Use a new path for each output. The last program uses the familiar loop below and prints `750599939293184` over a larger input. This smaller version prints `25`.
+
+```titus
+samples = [-3, 0, 4]
+total = 0
+for each sample in samples
+  total = total + sample * sample
+print total
+```
+
+The compiler recognises a zero-initialised accumulator followed immediately by a single addition of the new loop variable or its square over an integer list. It keeps general loops for other bodies, previously bound loop variables and guarded blocks. The specialised operation reads the original list once on the fast path. It allocates no list of products. Integer overflow raises an error. A typed empty list gives zero.
+
+### Build and test
+
+The supplied compiler and native Linux programs need a compatible glibc. They were tested on Debian 13 x86-64. The optional AVX2 kernel is compiled ahead of time. The program checks the CPU and uses checked scalar C when necessary. LLVM only builds the two arithmetic kernels. The compiler still has the direct native generator, the C11 target and the interpreter.
+
+For a source build, use GNU Make, GCC, binutils, a POSIX shell and standard utilities, OpenSSL 3 with development headers, zlib, and SQLite 3. The packed configuration also uses static OpenSSL, zlib and Zstandard libraries. LLVM builds use `libLLVM.so.19.1`. The basic compiler, the tests and the demos need neither Python nor Rust. Language conversion remains in TITUS. Project export templates, editors and the 0.7 web studio are outside this archive.
+
+```sh
+make test
+make isolated
+make LLVM=1 test
+make LLVM=1 parity
+make LLVM=1 packed
+make vector-test
+make frame-test
+make docs-test
+```
+
+Portable builds use system SQLite. The packed build uses the verified SQLite 3.55.0 C source in [vendor](vendor/), matching the public Linux x86-64 configuration. The new tools are in `selfhost/build/bin/` or `selfhost/build/packed/bin/`. These targets preserve the supplied compiler. See [measurements](bench/README.md), [compiler sources](selfhost/src/), [C runtime](selfhost/runtime/), [specification](selfhost/spec.json), [MIT licence](LICENSE) and [third-party notices](licenses/).
+
+## Français
+
+**Dépôt privé de sources.** Les témoins externes se trouvent dans [comparison](comparison/), à l’écart du langage distribué. Seul le banc de comparaison utilise Rust et Python. Pour préparer la copie de travail Linux, exécute les commandes suivantes à la racine. Les tutoriels s’appliquent au kit construit. Vérifie le crédit GitHub Actions disponible avant de lancer les [tests privés](.github/workflows/private.yml).
+
+```sh
+sh vendor/get.sh
+make LLVM=1 packed
+cp -R selfhost/build/packed/* .
+```
+
+
+**Version de développement privée pour Linux x86-64.** La [version publique](https://github.com/ddemangel/TITUS/releases/tag/v0.10.1) reste la 0.10.1. Décompresse cette archive dans un dossier séparé. Conserve `bin/` et `lib/` ensemble. Le format du moteur natif a changé. Recompile tes applications depuis leurs sources. Les anciens exécutables conservent le moteur qu’ils embarquent. Les mesures comparatives restent privées.
+
+### Une boutique en cinq lignes
+
+Enregistre ce programme sous le nom `shop.titus`. Un client prend deux carnets sur dix. Chaque carnet coûte 6,50 €. Les montants sont en centimes.
+
+```titus
+stock = 10
+quantity = 2
+cents = 650
+print quantity * cents
+print stock - quantity
+```
+
+Lance les commandes suivantes depuis le dossier décompressé. Le premier exemple affiche `1300` puis `8`. Remplace la quantité par 3 pour obtenir `1950` puis `7`.
+
+```sh
+./bin/titus --version
+./bin/titus run shop.titus
+./bin/titus run examples/quickstart/03_simple_shop.titus
+./bin/titus run examples/quickstart/04_orders_with_signature.titus
+./bin/titus demo shop
+```
+
+Le [catalogue](examples/quickstart/03_simple_shop.titus) traite un nom de produit avec une apostrophe. Dans la [commande signée](examples/quickstart/04_orders_with_signature.titus), trois tentatives aboutissent à une seule vente. La [boutique](titus/apps/shop/) utilise un client et un serveur locaux avec des clés temporaires. Tu dois voir `applied`, deux fois `replay`, HTTP 403 pour le message modifié, HTTP 409 pour la réutilisation conflictuelle du numéro de commande, puis `8` carnets restants. Les paiements réels et le déploiement restent à traiter séparément.
+
+### Ajouter un panier
+
+Deux carnets et un stylo coûtent 1 480 centimes. Les deux listes suivent le même ordre de produits. Enregistre ces lignes dans un fichier et lance-le avec `./bin/titus run`.
+
+```titus
+quantities = [2, 1]
+cents = [650, 180]
+print dot(quantities, cents)
+```
+
+Pour un panier structuré, lis les quantités et les prix par leur nom. Essaie `./bin/titus run examples/invoice.titus`.
+
+```titus
+type Line
+  units: number
+  cents: number
+cart = [Line(2, 650), Line(1, 180)]
+print dot(column(cart, "units"), column(cart, "cents"))
+```
+
+Ce second programme donne aussi `1480`. La fonction `column` fournit une copie indépendante d’une colonne d’entiers. La fonction `dot` additionne les produits des valeurs de même position. Elle contrôle les longueurs, les multiplications et chaque somme intermédiaire. TITUS signale les erreurs de type, les champs inconnus et les différences de longueur.
+
+### Nouveautés de cette version expérimentale
+
+- La boutique réutilise les requêtes SQLite privées sur chaque connexion. Le [test de boutique](bench/shop.titus) livre chaque commande deux fois pour 5 000 commandes distinctes. Le stock et le reçu restent dans la même transaction.
+- Pour les requêtes entières admissibles, chaque colonne dispose de son propre tableau contigu. Le compilateur conserve les enregistrements ordinaires quand le programme peut partager, modifier, retourner ou indexer le résultat.
+- Les appels natifs réutilisent une zone de 32 Kio par fil pour les registres. Les appels trop volumineux passent sur le tas. Les objets retournés conservent leurs propres références.
+- Un nouveau noyau LLVM traite les produits scalaires entiers sur AVX2. Le calcul contrôlé en C prend le relais pour les valeurs hors limites. La compilation reste possible sans LLVM.
+
+### Analyser des mesures
+
+Enregistre ce programme dans `energy.titus`. La somme des carrés de ces mesures signées vaut 25.
+
+```titus
+samples = [-3, 0, 4]
+print sum_squares(samples)
+```
+
+```sh
+./bin/titus build energy.titus -o energy
+./energy
+./bin/titus run selfhost/tests/numeric.titus
+```
+
+Choisis un nouveau chemin pour chaque exécutable. Le dernier programme utilise la boucle ci-dessous sur une série plus longue et affiche `750599939293184`. Cette version courte donne `25`.
+
+```titus
+samples = [-3, 0, 4]
+total = 0
+for each sample in samples
+  total = total + sample * sample
+print total
+```
+
+Le compilateur reconnaît un total initialisé à zéro, suivi immédiatement d’une boucle sur une liste d’entiers. Son unique instruction ajoute la nouvelle variable d’itération ou son carré. Les autres corps de boucle, les variables déjà liées et les blocs protégés gardent le traitement général. Le chemin rapide parcourt la liste initiale une seule fois, sans créer de liste intermédiaire de produits. Un dépassement d’entier provoque une erreur. Une liste d’entiers vide donne zéro.
+
+### Reconstruire et tester
+
+Le compilateur fourni et les programmes Linux natifs demandent une glibc compatible. Les essais ont été réalisés sur Debian 13 x86-64. Le noyau AVX2 est précompilé. Le programme vérifie le processeur et revient au calcul scalaire contrôlé en C si nécessaire. LLVM sert uniquement à compiler les deux noyaux arithmétiques. Le générateur natif direct, la cible C11 et l’interpréteur restent disponibles.
+
+Pour reconstruire depuis les sources, prévois GNU Make, GCC, binutils, un shell POSIX et ses utilitaires, OpenSSL 3 avec les en-têtes de développement, zlib et SQLite 3. La distribution autonome utilise aussi les bibliothèques statiques OpenSSL, zlib et Zstandard. La construction avec LLVM utilise `libLLVM.so.19.1`. Le compilateur, les essais et les démos fonctionnent sans Python ni Rust. La conversion reste écrite en TITUS. Les modèles d’export de projets, les éditeurs et le studio web 0.7 sont hors de cette archive.
+
+```sh
+make test
+make isolated
+make LLVM=1 test
+make LLVM=1 parity
+make LLVM=1 packed
+make vector-test
+make frame-test
+make docs-test
+```
+
+La reconstruction portable utilise le SQLite du système. La distribution autonome reprend le [code C vérifié](vendor/) de SQLite 3.55.0 et les options de la version publique Linux x86-64. Les outils reconstruits se trouvent dans `selfhost/build/bin/` ou `selfhost/build/packed/bin/`. Le compilateur fourni est conservé. Voir les [mesures](bench/README.md), les [sources du compilateur](selfhost/src/), le [moteur C](selfhost/runtime/), la [spécification](selfhost/spec.json), la [licence MIT](LICENSE) et les [notices des dépendances](licenses/).
