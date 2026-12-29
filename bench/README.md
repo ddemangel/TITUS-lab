@@ -8,19 +8,19 @@ The same TITUS sources ran on each compiler. Identical outputs and successful ex
 
 | Program | 0.11 LLVM | 0.12 C | 0.12 LLVM | Speed |
 | --- | ---: | ---: | ---: | ---: |
-| numeric | 4.826 / 9.825 | 11.423 / 18.251 | 5.030 / 11.908 | 0.96× |
-| wide | 13.218 / 27.279 | 11.175 / 18.725 | 12.566 / 25.668 | 1.05× |
-| orders | 12.246 / 25.840 | 12.037 / 24.817 | 13.532 / 25.457 | 0.90× |
-| find | 22.908 / 48.132 | 27.176 / 50.173 | 23.056 / 52.277 | 0.99× |
-| shop | 205.532 / 294.338 | 77.501 / 142.742 | 78.954 / 157.264 | 2.60× |
-| dot | 75.361 / 116.661 | 6.025 / 11.741 | 3.766 / 11.195 | 20.01× |
-| range | 11.043 / 17.964 | 8.050 / 17.279 | 8.731 / 14.353 | 1.26× |
-| columns | 53.841 / 105.906 | 12.701 / 27.776 | 12.289 / 27.381 | 4.38× |
-| frames | 17.237 / 37.789 | 14.239 / 27.811 | 14.075 / 28.434 | 1.22× |
+| numeric | 3.433 / 5.555 | 8.146 / 14.799 | 3.545 / 7.900 | 0.97× |
+| wide | 9.761 / 17.114 | 8.551 / 15.096 | 3.700 / 6.906 | 2.64× |
+| orders | 9.747 / 17.645 | 9.205 / 17.535 | 9.310 / 17.621 | 1.05× |
+| find | 18.173 / 29.280 | 18.631 / 29.542 | 18.433 / 30.381 | 0.99× |
+| shop | 154.664 / 232.513 | 61.515 / 93.202 | 62.838 / 112.086 | 2.46× |
+| dot | 68.049 / 99.794 | 5.687 / 14.571 | 3.556 / 10.948 | 19.13× |
+| range | 8.408 / 18.102 | 6.413 / 12.823 | 6.306 / 11.923 | 1.33× |
+| columns | 37.784 / 58.731 | 8.759 / 14.498 | 8.518 / 14.880 | 4.44× |
+| frames | 7.653 / 13.014 | 6.719 / 11.747 | 6.847 / 11.715 | 1.12× |
 
 - [shop](shop.titus) runs 5,000 purchases, each delivered twice to an in-memory SQLite database. This measures receipt and stock updates. It excludes signing, disk latency and network activity. [orders](orders.titus) measures one signed, verified, encrypted and stored message with a rejected modification.
 - [dot](dot.titus) repeats 128 dot products of 32,768 signed integers. [columns](columns.titus) creates 16,384 integer price rows, then sums units times price 64 times. [range](range.titus) builds and adds 64 lists. [frames](frames.titus) makes 200,000 native function calls.
-- [numeric](../selfhost/tests/numeric.titus) and [wide](wide.titus) are the original 0.11 short and wide square reductions. [find](find.titus) reads 50,000 prices by key. We saw no reliable speedup on these controls or on a single signed order. Do not extrapolate the loop results to whole applications.
+- [numeric](../selfhost/tests/numeric.titus) and [wide](wide.titus) are the original 0.11 short and wide square reductions. [find](find.titus) reads 50,000 prices by key. The length-dependent bound speeds up wide inputs. The small squares, lookup and single signed order show no clear change. Do not extrapolate the loop results to whole applications.
 - Each compiler was built using the same SQLite object. [measure.c](measure.c) measures elapsed time using the monotonic clock, including process startup and output verification through the child process exit. Compilation and post-run checks are outside the timer. The order of the three variants changes within each round. Two warm-ups per variant precede 31 rounds in each series. The 89th sorted time of 93 is the 95th percentile.
 - [Before](counters-011.tsv) and [after](counters-012.tsv) count selected calls from the C11 program and runtime, including heap entry points, SQLite prepare, exec and step. Calls inside shared libraries are outside these counters. Prepared control statements move work from exec to step. The number of steps alone is not a performance score.
 
@@ -30,7 +30,7 @@ Chaque compilateur exécute les mêmes fichiers TITUS. Les 2 511 lancements chro
 
 - [shop](shop.titus) livre chaque commande deux fois pour 5 000 achats dans SQLite en mémoire. Ce test isole les reçus et le stock. La signature, le disque et le réseau sont exclus. [orders](orders.titus) vérifie séparément une commande signée, chiffrée et enregistrée avec refus du message modifié.
 - [dot](dot.titus) répète 128 fois un produit scalaire de 32 768 entiers. [columns](columns.titus) crée 16 384 lignes puis additionne les produits quantité × prix 64 fois. [range](range.titus) construit et additionne 64 listes. [frames](frames.titus) effectue 200 000 appels natifs.
-- [numeric](../selfhost/tests/numeric.titus) et [wide](wide.titus) reprennent les sommes de carrés de la 0.11. [find](find.titus) lit 50 000 prix par clé. Aucun gain net sur ces témoins ou la commande signée isolée. Les temps dépendent du processeur, des bibliothèques et de la charge de la machine.
+- [numeric](../selfhost/tests/numeric.titus) et [wide](wide.titus) reprennent les sommes de carrés de la 0.11. [find](find.titus) lit 50 000 prix par clé. La borne adaptée au nombre d’éléments accélère la série de grands entiers. Les petits carrés, les lectures et la commande signée isolée restent proches de la 0.11. Les temps dépendent du processeur, des bibliothèques et de la charge de la machine.
 - Les variantes utilisent le même objet SQLite. L’horloge monotone mesure le temps depuis la création du processus jusqu’à sa fin, chargement et sortie compris. La compilation et le contrôle de sortie sont exclus. Deux passages de chauffe par variante précèdent 31 tours mélangés par série. Le 95ᵉ centile est la 89ᵉ valeur sur 93.
 - Les compteurs [avant](counters-011.tsv) et [après](counters-012.tsv) mesurent les appels explicites depuis les programmes C11 et le moteur. Ils excluent les appels internes aux bibliothèques partagées. La réutilisation des requêtes remplace des appels exec par des appels step.
 

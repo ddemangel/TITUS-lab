@@ -97,6 +97,8 @@ for app in api shop stream requests;do
         sed -e 's/:8765/:0/g' -e "s/handle, 0)/handle, $count)/" "$handler" >server.titus
     fi
     build_case ./server
+    # Create the readiness file before the parent starts polling it.
+    : >ready
     (
         case "$mode" in
            run) PATH=/no-tools exec "$T" run server.titus ;;

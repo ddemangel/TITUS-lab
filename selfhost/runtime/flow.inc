@@ -91,8 +91,14 @@ static inline N reduce_prefix(const Item *x, const Item *y, N len, N *consumed) 
     if (!__builtin_cpu_supports("avx2")) return 0;
     N result = x == y ? tt_squares_avx2(x,count,b) : tt_dot_avx2(x,y,count,b);
 #else
-    N result = x == y ? tt_portable_product(x,x,count,b,-1)
-                      : tt_portable_product(x,y,count,b,LLONG_MIN);
+    N result;
+#if defined(_WIN32) && defined(__x86_64__)
+    extern int win_has_avx2(void);
+    if (win_has_avx2()) result = tt_x64_product(x,y,count,b);
+    else
+#endif
+    result = x == y ? tt_portable_product(x,x,count,b,-1)
+                    : tt_portable_product(x,y,count,b,LLONG_MIN);
 #endif
     if (result == invalid) return 0;
     *consumed = count;

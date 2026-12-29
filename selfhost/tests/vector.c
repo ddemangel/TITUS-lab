@@ -53,6 +53,8 @@ int main(void) {
         if(tt_portable_product(x,x,n,b,-1)!=square ||
             tt_portable_product(x,y,n,b,LLONG_MIN)!=product ||
             tt_portable_product(y,x,n,b,LLONG_MIN)!=product) return 4;
+        if(avx && (tt_x64_product(x,x,n,b)!=square || tt_x64_product(x,y,n,b)!=product ||
+                   tt_x64_product(y,x,n,b)!=product)) return 6;
         if(avx && (tt_squares_avx2(x,n,b)!=square || tt_dot_avx2(x,y,n,b)!=product ||
                    tt_dot_avx2(y,x,n,b)!=product)) {
             fprintf(stderr,"AVX2 mismatch on trial %d, length %d\n",trial,n);
@@ -60,6 +62,6 @@ int main(void) {
         }
     }
     puts("10000 square and 10000 dot cases passed for portable C, half outside the bound");
-    puts(avx?"Same 20000 cases passed for AVX2":"SKIP hardware AVX2 unavailable");
+    puts(avx?"Same 20000 cases passed for LLVM and x64 C AVX2":"SKIP hardware AVX2 unavailable");
     return 0;
 }

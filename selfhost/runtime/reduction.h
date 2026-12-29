@@ -18,9 +18,12 @@ static inline uint64_t tt_bound(uint64_t n) {
 /* The desktop compiler can vectorise these independent unsigned operations.
    All speculative arithmetic is defined even for invalid input. Only
    publish a result when every value satisfied the bound. */
-static inline int64_t tt_portable_product(const Item *x, const Item *y,
+static inline __attribute__((always_inline)) int64_t tt_portable_product(const Item *x, const Item *y,
                                          int64_t n, uint64_t bound, int64_t invalid) {
     uint64_t mask = 0, sum = 0;
+#if defined(__clang__) && defined(__x86_64__)
+#pragma clang loop vectorize_width(4) interleave_count(2)
+#endif
     for (int64_t j = 0; j < n; ++j) {
         uint64_t a = (uint64_t)x[j].i, b = (uint64_t)y[j].i;
         mask |= (a + bound) | (b + bound);
@@ -32,5 +35,14 @@ static inline int64_t tt_portable_product(const Item *x, const Item *y,
     if (mask >= bound * 2) return invalid;
     return sum <= INT64_MAX ? (int64_t)sum : -1 - (int64_t)~sum;
 }
+#if (defined(_WIN32) && defined(__x86_64__)) || defined(TITUS_TEST_REDUCTION)
+/* Keep AVX2 in this function only. The Windows loader, compiler and
+   portable fallback must run on older x64 machines. */
+__attribute__((target("avx2"), noinline))
+static int64_t tt_x64_product(const Item *x, const Item *y, int64_t n, uint64_t bound) {
+    if (x==y) return tt_portable_product(x,x,n,bound,-1);
+    return tt_portable_product(x,y,n,bound,LLONG_MIN);
+}
+#endif
 #endif
 #endif

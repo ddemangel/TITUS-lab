@@ -75,6 +75,7 @@ jobs:
           New-Item -ItemType Directory -Path platforms -Force
           tar -C platforms -xf desktop.tar windows-x86_64
           if ($LASTEXITCODE -ne 0) { throw 'Archive extraction failed' }
+          Write-Host "AVX2 exposed by the Windows host" ([System.Runtime.Intrinsics.X86.Avx2]::IsSupported)
           ./selfhost/tests/desktop.ps1
         shell: pwsh
       - uses: actions/setup-python@v6

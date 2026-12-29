@@ -6,6 +6,14 @@
 #include <fcntl.h>
 #include <stdint.h>
 #include "image.h"
+/* The OS checks processor and context support, including virtual machines.
+   Older SDK headers may predate the feature flag. */
+#ifndef PF_AVX2_INSTRUCTIONS_AVAILABLE
+#define PF_AVX2_INSTRUCTIONS_AVAILABLE 40
+#endif
+int win_has_avx2(void){
+    return IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) != 0;
+}
 typedef struct { void *algorithm,*hash; } Hash;
 int os_init(Hash *ctx){
     return BCryptOpenAlgorithmProvider(&ctx->algorithm,BCRYPT_SHA256_ALGORITHM,NULL,0)>=0 &&
