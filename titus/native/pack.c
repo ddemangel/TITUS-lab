@@ -1,8 +1,6 @@
 /* TITUS text packets: tp1r:<plain> or tp1z:<8 hex length>:<hex zlib stream>.
  * This format is deliberately separate from encrypted envelopes. */
-#ifndef _WIN32
 #include <zlib.h>
-#endif
 enum { PACK_MAX = 16 * 1024 * 1024, PACK_MIN = 128 };
 static const char pack_digits[] = "0123456789abcdef";
 static int pack_digit(unsigned char c) {
@@ -25,10 +23,6 @@ static bool pack_utf8(const unsigned char *p, size_t n) {
     }
     return true;
 }
-#ifdef _WIN32
-static Obj *pack_text(Obj *s){fail("zlib is unavailable on Windows preview");return NULL;}
-static Obj *unpack_text(Obj *s){fail("zlib is unavailable on Windows preview");return NULL;}
-#else
 static Obj *pack_text(Obj *source) {
     if (source->len > PACK_MAX) fail("text exceeds 16 MiB");
     size_t n = (size_t)source->len;
@@ -104,4 +98,3 @@ static Obj *unpack_text(Obj *packet) {
     if (!out) fail("invalid text packet");
     return out;
 }
-#endif

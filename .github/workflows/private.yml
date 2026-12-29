@@ -2,7 +2,7 @@ name: TITUS private validation
 on:
   workflow_dispatch:
   push:
-    branches: ['validate-012']
+    branches: ['validate-013']
 permissions:
   contents: read
 concurrency:
@@ -10,79 +10,70 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  desktop:
-    if: github.event.repository.private == true
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - name: Build reduced desktop profile from the checked seed
-        working-directory: selfhost
-        run: |
-          set -eu
-          sha256sum --quiet -c seed.sha256
-          mkdir -p build
-          cp seed.c build/
-          curl --retry 2 -fsSL https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz -o build/zig.tar.xz
-          echo '3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a  build/zig.tar.xz' | sha256sum -c -
-          tar -C build -xJf build/zig.tar.xz
-          ZIG="$PWD/build/zig-x86_64-linux-0.17.1/zig" sh desktop/build.sh
-          tar -C build/desktop -cf ../desktop.tar macos-arm64 windows-x86_64
-      - uses: actions/upload-artifact@v7
-        with:
-          name: desktop
-          path: desktop.tar
-          retention-days: 1
-          if-no-files-found: error
   mac:
     if: github.event.repository.private == true
-    needs: desktop
     runs-on: macos-latest
-    timeout-minutes: 5
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v8
-        with:
-          name: desktop
-      - run: |
-          set -eu
+      - name: Native arm64 build with OpenSSL
+        run: |
           test "$(uname -m)" = arm64
-          mkdir -p platforms
-          tar -C platforms -xf desktop.tar macos-arm64
+          sh selfhost/desktop/build.sh
           sh selfhost/tests/desktop.sh
+          ./platforms/macos-arm64/bin/titus demo shop
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Check invoices and measure the three numeric workloads
-        run: python comparison/desktop.py platforms/macos-arm64/bin/titus
+      - run: python comparison/acceptance.py platforms/macos-arm64/bin/titus
+      - run: python comparison/desktop.py platforms/macos-arm64/bin/titus
+      - run: tar -C platforms -cf macos-arm64.tar macos-arm64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-arm64
+          path: macos-arm64.tar
+          retention-days: 1
+          if-no-files-found: error
   windows:
     if: github.event.repository.private == true
-    needs: desktop
     runs-on: windows-latest
-    timeout-minutes: 6
+    timeout-minutes: 9
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v8
+      - uses: msys2/setup-msys2@v2
         with:
-          name: desktop
-      - run: |
-          New-Item -ItemType Directory -Path platforms -Force
-          tar -C platforms -xf desktop.tar windows-x86_64
-          if ($LASTEXITCODE -ne 0) { throw 'Archive extraction failed' }
-          Write-Host "AVX2 exposed by the Windows host" ([System.Runtime.Intrinsics.X86.Avx2]::IsSupported)
-          ./selfhost/tests/desktop.ps1
+          msystem: UCRT64
+          update: false
+          cache: false
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-openssl
+            mingw-w64-ucrt-x86_64-sqlite3
+            mingw-w64-ucrt-x86_64-zlib
+      - name: Native UCRT64 build with OpenSSL
+        shell: msys2 {0}
+        run: |
+          sh selfhost/desktop/build.sh
+          echo "$(cygpath -w /ucrt64/bin)" >> "$GITHUB_PATH"
+      - name: Verify native Windows apps
         shell: pwsh
+        run: ./selfhost/tests/desktop.ps1
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Check invoices and measure the three numeric workloads
-        run: python comparison/desktop.py platforms/windows-x86_64/bin/titus.exe
+      - run: python comparison/acceptance.py platforms/windows-x86_64/bin/titus.exe
+      - run: python comparison/desktop.py platforms/windows-x86_64/bin/titus.exe
+      - run: tar -C platforms -cf windows-x86_64.tar windows-x86_64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-x86_64
+          path: windows-x86_64.tar
+          retention-days: 1
+          if-no-files-found: error
   linux:
     if: github.event.repository.private == true
     runs-on: ubuntu-24.04
@@ -95,7 +86,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src" -w /src debian:trixie sh -ec '
             apt-get update -qq
-            apt-get install -y --no-install-recommends build-essential libssl-dev openssl libsqlite3-dev zlib1g-dev libzstd-dev libllvm19 ca-certificates curl unzip
+            apt-get install -y --no-install-recommends build-essential libssl-dev openssl libsqlite3-dev zlib1g-dev libzstd-dev libllvm19 python3 ca-certificates curl unzip
             sh vendor/get.sh
             make -s LLVM=1 -C selfhost test packed
             cp -R selfhost/build/packed/* .
@@ -103,6 +94,8 @@ jobs:
             make -s docs-test vector-test
             sh selfhost/tests/reduction.sh
             sh selfhost/tests/performance.sh
+            sh selfhost/tests/parallel-shop.sh
+            python3 comparison/acceptance.py bin/titus
             for m in run direct c11; do sh selfhost/tests/parity.sh "$m" > /tmp/checked;tail -1 /tmp/checked;done
             sh selfhost/tests/corpus.sh > /tmp/actual
             diff -u selfhost/results/programmes.tsv /tmp/actual

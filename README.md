@@ -1,4 +1,4 @@
-# TITUS 0.12.0-dev
+# TITUS 0.13.0-dev
 
 **[English](#english) · [Français](#français)**
 

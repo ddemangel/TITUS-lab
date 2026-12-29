@@ -9,9 +9,9 @@ Obj *r_zStdin(void){
     return value;
 }
 static int demo_write=-1;
-#if defined(_WIN32)||defined(TITUS_DESKTOP)
-Obj *r_zPrivate(void){fail("requires the Linux demo runtime");return NULL;}
-N r_zForkDemo(void){fail("requires the Linux demo runtime");return 0;}
+#ifdef _WIN32
+Obj *r_zPrivate(void){fail("requires the POSIX demo runtime");return NULL;}
+N r_zForkDemo(void){fail("requires the POSIX demo runtime");return 0;}
 Obj *r_zWaitPort(void){return NULL;}
 N r_zEndDemo(void){return 0;}
 #else
@@ -40,7 +40,7 @@ Obj *r_zPrivate(void){
     unsigned char raw[32];char pass[65];
     if(RAND_bytes(raw,sizeof raw)!=1)fail("demo random source unavailable");
     for(int i=0;i<32;i++)snprintf(pass+2*i,3,"%02x",raw[i]);
-    if(setenv("TITUS_KEY_PASSWORD",pass,1))fail("cannot set temporary demo password");
+    if(unsetenv("TITUS_KEY_PASSWORD_FILE") || setenv("TITUS_KEY_PASSWORD",pass,1))fail("cannot set temporary demo password");
     OPENSSL_cleanse(pass,sizeof pass);OPENSSL_cleanse(raw,sizeof raw);
     return rt_string(demo_home);
 }

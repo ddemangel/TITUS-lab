@@ -1,36 +1,49 @@
 #!/bin/sh
-# Cross-build a reduced desktop distribution. Intended for a Linux build host.
-# Run from selfhost with Zig 0.17.1 and a C compiler for the packer.
+# Native builds only. Run at the repository root, from a clean checkout.
 set -eu
-ZIG=${ZIG:-zig}
-CC=${CC:-cc}
-out=${OUT:-build/desktop}
-mkdir -p "$out/tools" "$out/includes"
-cp "${ZLIB_INCLUDE:-/usr/include}/zconf.h" "${ZLIB_INCLUDE:-/usr/include}/zlib.h" "$out/includes/"
-"$CC" -std=c11 -O2 runtime/mkkit.c -o "$out/tools/mkkit"
-for target in macos-arm64 macos-x86_64 windows-x86_64; do
-    dest=$out/$target
-    mkdir -p "$dest/bin" "$dest/lib/titus"
-    ext=''
-    case "$target" in
-      windows-x86_64)
-        triple=x86_64-windows-gnu
-        "$ZIG" dlltool -m i386:x86-64 -d desktop/winsqlite3.def -l "$out/tools/winsqlite3.lib"
-        set -- "$out/tools/winsqlite3.lib" runtime/windows.c -lbcrypt
-        ext=.exe
-        ;;
-      macos-arm64) triple=aarch64-macos; set -- -Ldesktop -lsqlite3 -lz ;;
-      macos-x86_64) triple=x86_64-macos; set -- -Ldesktop -lsqlite3 -lz ;;
-    esac
-    cross(){
-        "$ZIG" cc -target "$triple" -std=c11 -O2 -s -DTITUS_DESKTOP \
-            -Iruntime -I../titus/native -I"$out/includes" "$@"
-    }
-    cross -c runtime/rt.c -o "$out/tools/$target.o"
-    cross runtime/image.c "$out/tools/$target.o" "$@" -o "$out/tools/$target$ext"
-    "$out/tools/mkkit" "$out/tools/$target$ext" "$dest/lib/titus/$target.kit"
-    cross build/seed.c "$out/tools/$target.o" "$@" -o "$dest/bin/titus$ext"
-    cp ../titus/apps/stock/main.titus "$dest/lib/titus/demo.titus"
-    sh tests/assets.sh "$dest/lib/titus"
-    echo "Built $target"
-done
+dest="$PWD/platforms"
+cd selfhost
+if command -v sha256sum >/dev/null; then sha256sum -c seed.sha256; else shasum -a 256 -c seed.sha256; fi
+mkdir -p build
+flags="-std=c11 -O2 -DTITUS_DESKTOP -I../titus/native -Iruntime"
+ext=""
+case "$(uname -s)/$(uname -m)" in
+  Darwin/arm64|Darwin/x86_64)
+    platform=macos-$(uname -m)
+    cc=cc
+    ssl=$(brew --prefix openssl@3)
+    flags="$flags -I$ssl/include"
+    set -- "$ssl/lib/libcrypto.a" -lsqlite3 -lz -pthread -framework Security -framework CoreFoundation
+    "$ssl/bin/openssl" version ;;
+  MINGW*/x86_64|MSYS*/x86_64|UCRT*/x86_64)
+    cc=gcc
+    platform=windows-x86_64
+    ext=.exe
+    flags="$flags -D_WIN32_WINNT=0x0601 -DWIN32_LEAN_AND_MEAN"
+    set -- "$dest/$platform/lib/titus/windows.o" -static -s -Wl,--stack,16777216 -lsqlite3 -lcrypto -lz -lwinpthread -lws2_32 -lcrypt32 -lbcrypt -ladvapi32 -luser32 -lgdi32
+    pacman -Q mingw-w64-ucrt-x86_64-openssl mingw-w64-ucrt-x86_64-sqlite3 mingw-w64-ucrt-x86_64-zlib ;;
+  *) echo "Use a native desktop runner" >&2; exit 1 ;;
+esac
+out="$dest/$platform"
+kit="$out/lib/titus"
+mkdir -p "$kit" "$out/bin"
+if test -n "$ext"; then
+    "$cc" $flags -c runtime/windows.c -o "$kit/windows.o"
+fi
+"$cc" $flags -c runtime/rt.c -o "$kit/rt.o"
+"$cc" -std=c11 -O2 runtime/mkkit.c -o "build/mkkit$ext"
+"$cc" $flags runtime/image.c "$kit/rt.o" "$@" -o "build/host$ext"
+"build/mkkit$ext" "build/host$ext" "$kit/$platform.kit"
+"$cc" $flags seed.c "$kit/rt.o" "$@" -o "$out/bin/titus$ext"
+cp runtime/rt.h "$kit/"
+cp ../titus/apps/stock/main.titus "$kit/demo.titus"
+sh tests/assets.sh "$kit"
+if test -n "$ext"; then
+    objdump -p "$out/bin/titus$ext" | grep 'DLL Name' >build/imports
+    cat build/imports
+    if grep -Ei 'sqlite|crypto-|zlib|winpthread|libgcc' build/imports; then exit 1;fi
+else
+    otool -L "$out/bin/titus"
+    if otool -L "$out/bin/titus" | grep -q homebrew;then exit 1;fi
+fi
+"$out/bin/titus$ext" --version

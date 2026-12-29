@@ -492,21 +492,7 @@ function instruction(m, f, op, line)
   return saveReg(m, f, x)
 
 function capabilities(app, target)
-  if app.tool or zFind(target, "linux-", 0) == 0 or target == "c11"
-    return true
-  for each grant in app.allowed
-    if zFind(grant, "database ", 0) == 0
-      ensure(grant == "database :memory:", "desktop preview requires an in-memory database")
-  for each fun in app.procs
-    for each op in fun.ops
-      if op.name == "builtin"
-        zLocation(op.line)
-        ensure(not has(" zSignBatch zCheckBatch zOpenBatch zSealBatch ", " " + op.data + " "), "batch operations require full OpenSSL")
-        if target == "windows-x86_64"
-          ensure(not has(" zGet zStart zListen zStream zMany zWaitAny zAwait zCancel ", " " + op.data + " "), "local HTTP requires POSIX")
-        ensure(not has(" signing_keys encryption_keys load_signing_keys load_encryption_keys save_key sign verify encrypt decrypt read_base64 write_base64 ", " " + op.data + " "), "operation requires the full OpenSSL runtime")
-        if target == "windows-x86_64"
-          ensure(op.data != "pack_text" and op.data != "unpack_text", "Windows preview has no zlib")
+  # The host kits share the entire runtime service table.
   return true
 
 function direct(app, target, dest)

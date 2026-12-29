@@ -10,7 +10,7 @@ function demonstration(name)
   if name == "orders" or name == "batch" or name == "stock"
     return sample(name, zAssets())
   ensure(name == "shop" or name == "stream" or name == "api" or name == "database", "expected orders, stock, shop, stream, api, database or batch")
-  ensure(zFind(zHost(), "linux-", 0) == 0, "integrated demonstrations require the Linux distribution")
+  ensure(zHost() != "windows-x86_64", "the managed demo needs POSIX, use the separate server and client on Windows")
   work = zPrivate()
   base = zAssets() + "/examples/"
   if name == "database"

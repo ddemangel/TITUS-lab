@@ -1,9 +1,10 @@
 # CLI, target selection and project layout are part of the TITUS program.
 function helpText()
-  print "TITUS 0.12.0-dev"
+  print "TITUS 0.13.0-dev"
   print "  titus demo [orders|stock|batch|shop|api|stream|database]"
   print "  titus spec --json     titus check - --json"
   print "  titus [run|check] FILE.titus"
+  print "  titus play     read a local program without file or network grants from stdin"
   print "  titus build FILE.titus [--target TARGET] -o EXECUTABLE"
   print "  titus parallel -j N FILE.titus FILE.titus ..."
   print "  titus check FILE.titus --json"
@@ -84,11 +85,14 @@ function parallelJobs(args)
   for each i in range(4, len(args))
     path = args[i]
     ensure(ends(path, ".titus"), "expected a TITUS program")
-    program = checkSource(zLoad(path), zFolder(path), false)
+    contents = zLoad(path)
+    program = checkSource(contents, zFolder(path), false)
     for each grant in program.allowed
       ensure(grant == "database :memory:" or zFind(grant, "read ", 0) == 0, "parallel requires read-only inputs and private in-memory databases")
     capabilities(program, zHost())
     append(files, path)
+    if zHost() == "windows-x86_64"
+      append(files, contents)
     append(jobs, program)
   child = zDispatch(files, n)
   if child >= 0
@@ -99,6 +103,24 @@ function command(args)
   if len(args) == 1
     return helpText()
   action = args[1]
+  if action == "play" or action == "--parallel-worker"
+    session = action == "play"
+    folder = "."
+    if session
+      ensure(len(args) == 2, "usage: titus play < example.titus")
+    else
+      ensure(len(args) == 3 and ends(args[2], ".titus"), "expected worker source path")
+      folder = zFolder(args[2])
+    inputSource = zStdin()
+    if session
+      for each sourceLine in scanProgram(inputSource)
+        ensure(wordAt(sourceLine.parts, 0) != "use", "play expects a standalone program")
+    example = checkSource(inputSource, folder, false)
+    for each grant in example.allowed
+      ensure(grant == "database :memory:" or (not session and zFind(grant, "read ", 0) == 0), "permission denied in this execution mode")
+    capabilities(example, zHost())
+    execute(example, example.procs[0], [blank()])
+    return true
   if action == "parallel"
     return parallelJobs(args)
   if action == "spec"
@@ -111,7 +133,7 @@ function command(args)
   if jsonMode
     zDiagnostic()
   if action == "--version" or action == "-V"
-    print "TITUS 0.12.0-dev"
+    print "TITUS 0.13.0-dev"
     return true
   if action == "--help" or action == "help" or action == "-h"
     return helpText()

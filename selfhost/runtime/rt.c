@@ -35,7 +35,7 @@ static void report_json(int line,const char *reason){
 #include "runtime.c"
 #define TITUS_USES_ONCE 1
 #include "sql.c"
-#ifdef TITUS_DESKTOP
+#ifdef _WIN32
 #include "platform.inc"
 #endif
 #include "once.c"
@@ -43,17 +43,13 @@ static void report_json(int line,const char *reason){
 #include "pack.c"
 #define TITUS_REUSE_PUBLIC 1
 #include "transport.c"
-#ifndef TITUS_DESKTOP
 #include "crypto.c"
 #include "keys.c"
-#endif
 // clang-format on
 
 static int nargs;
 static char **argsv;
-#ifndef TITUS_DESKTOP
 static OSSL_PROVIDER *key_support;
-#endif
 static sqlite3 *schema;
 static Obj *db_names[16];
 static sqlite3_stmt *pending;
@@ -91,9 +87,7 @@ static void sql_cleanup(void) {
     for (size_t i = 0; i < DML_CAPACITY; i++)
         free(held_sql[i]);
 }
-#ifndef TITUS_DESKTOP
 static void provider_cleanup(void) { OSSL_PROVIDER_unload(key_support); }
-#endif
 void rt_close(void) {
     if (close_databases)
         close_databases();
@@ -361,17 +355,6 @@ Obj *r_file_sha256(Obj *path) {
     release(s);
     return result;
 }
-#ifdef TITUS_DESKTOP
-Obj *r_signing_keys(void){unsupported_crypto();return NULL;}
-Obj *r_encryption_keys(void){unsupported_crypto();return NULL;}
-Obj *r_load_signing_keys(Obj *p){unsupported_crypto();return NULL;}
-Obj *r_load_encryption_keys(Obj *p){unsupported_crypto();return NULL;}
-N r_save_key(Obj *p,Obj *key){unsupported_crypto();return 0;}
-Obj *r_sign(Obj *s,Obj *k){unsupported_crypto();return NULL;}
-N r_verify(Obj *s,Obj *v,Obj *k){unsupported_crypto();return 0;}
-Obj *r_encrypt(Obj *s,Obj *k){unsupported_crypto();return NULL;}
-Obj *r_decrypt(Obj *s,Obj *k){unsupported_crypto();return NULL;}
-#else
 static void keys_init(void) {
     if (!key_support) {
         key_support = key_provider();
@@ -399,7 +382,6 @@ Obj *r_sign(Obj *s, Obj *v) { return pq_sign(s, v); }
 N r_verify(Obj *s, Obj *v, Obj *k) { return pq_verify(s, v, k); }
 Obj *r_encrypt(Obj *s, Obj *v) { return pq_encrypt(s, v); }
 Obj *r_decrypt(Obj *s, Obj *v) { return pq_decrypt(s, v); }
-#endif
 Obj *r_pack_text(Obj *v) { return pack_text(v); }
 Obj *r_unpack_text(Obj *v) { return unpack_text(v); }
 #ifndef SQLITE_VERSION
@@ -412,8 +394,9 @@ static int restrict_sql(void *u, int op, const char *a, const char *b, const cha
     return deny_attach(u, op, a, b, c, d);
 }
 N r_database(Obj *path) {
-#ifdef TITUS_DESKTOP
-    if(strcmp(path->bytes,":memory:"))fail("desktop preview permits in-memory databases only");
+#ifdef _WIN32
+    if (strcmp(path->bytes,":memory:") && !win_database(path->bytes))
+        fail("expected a local database in a trusted directory");
 #endif
     if (!close_databases && atexit(once_abort))
         fail("cannot register rollback");
@@ -775,11 +758,14 @@ N r_zMkdir(Obj *p) {
         fail("expected a new directory");
     return 1;
 }
-#ifdef TITUS_DESKTOP
-N r_zBuild(Obj *s,Obj *d,N a,N b,N c){fail("C11 toolchain not bundled in desktop preview");return 0;}
-Obj *r_read_base64(Obj *p){fail("Base64 unavailable in desktop preview");return NULL;}
-N r_write_text(Obj *p,Obj *s){return r_zSave(p,s);}
-N r_write_base64(Obj *p,Obj *s){fail("Base64 unavailable in desktop preview");return 0;}
+#ifdef _WIN32
+N r_zBuild(Obj *src, Obj *dest, N a,N b,N c){
+    Obj *kit = r_zAssets();
+    int ok = win_build(kit->bytes,src->bytes,(size_t)src->len,dest->bytes);
+    release(kit);
+    if (!ok) fail("C11 build needs a new path and UCRT64 gcc, OpenSSL, SQLite and zlib");
+    return 1;
+}
 #else
 static char *path_join(const char *a, const char *b) {
     size_t n = strlen(a) + strlen(b) + 2;
@@ -823,7 +809,9 @@ N r_zBuild(Obj *source, Obj *dest, N sqlite, N crypto, N compression) {
 #ifdef __APPLE__
             argv[n++] = "-Wl,-dead_strip";
             argv[n++] = "-lsqlite3";
-            argv[n++] = "-lcrypto";
+            if (!access("/opt/homebrew/opt/openssl@3/lib/libcrypto.a", R_OK))
+                argv[n++] = "/opt/homebrew/opt/openssl@3/lib/libcrypto.a";
+            else argv[n++] = "-lcrypto";
             argv[n++] = "-lz";
 #else
             argv[n++] = "-Wl,--gc-sections";
@@ -865,6 +853,7 @@ N r_zBuild(Obj *source, Obj *dest, N sqlite, N crypto, N compression) {
         fail("choose a new output file on a writable filesystem");
     return 1;
 }
+#endif
 
 Obj *r_read_base64(Obj *path) {
     Obj *raw = file_data(path, 16 * 1024 * 1024);
@@ -901,7 +890,6 @@ N r_write_base64(Obj *path, Obj *s) {
     release(raw);
     return result;
 }
-#endif
 Obj *r_zEncoded(Obj *path) { return r_read_base64(path); }
 N r_zDecoded(Obj *path, Obj *s) { return r_write_base64(path, s); }
 

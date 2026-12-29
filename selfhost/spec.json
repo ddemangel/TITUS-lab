@@ -1,7 +1,7 @@
 {
   "language": "TITUS",
-  "version": "0.12.0-dev",
-  "profile": "native-linux",
+  "version": "0.13.0-dev",
+  "profile": "native",
   "scope": "Editor and agent quick reference. The compiler decides acceptance.",
   "extension": ".titus",
   "encoding": "utf-8",
@@ -159,7 +159,7 @@
     "line": 2
   },
   "limits": [
-    "Linux distribution. Desktop preview has fewer features. External HTTPS, unrestricted dynamic calls and arbitrary exceptions are outside this profile.",
+    "Loopback HTTP with bounded messages. External TLS terminates at a proxy. Only recoverable operations propagate to catch.",
     "Conversion works on the shared portable subset.",
     "Use check before run. A successful check alone cannot establish runtime safety."
   ],

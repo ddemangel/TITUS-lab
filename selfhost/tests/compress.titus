@@ -1,0 +1,7 @@
+s = "ticket-123-"
+for each i in range(0, 9)
+  s = s + s
+packet = pack_text(s)
+ensure(len(packet) < len(s), "expected zlib packet")
+ensure(unpack_text(packet) == s, "changed payload")
+print "zlib ok"

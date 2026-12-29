@@ -75,8 +75,11 @@ function bindFunction(app, f, name, args, asResponse)
         if used
           append(extra, n)
           append(args, variable(f, n))
+  # A protected call has its own specialization, including recursive calls.
+  # Untouched hot paths pay no per-call error test.
+  protectedCall = f.guarded and not asResponse
   for each existing in app.procs
-    if existing.name == name and existing.argc == len(args) and existing.respond == asResponse
+    if existing.name == name and existing.argc == len(args) and existing.respond == asResponse and existing.propagate == protectedCall
       fits = true
       for each j in range(0, len(args))
         actual = f.regs[args[j]]
@@ -90,6 +93,8 @@ function bindFunction(app, f, name, args, asResponse)
         return emitOp(f, "call", existing.result, args, text(existing.id))
   callee = newProc(app, name, len(args))
   callee.respond = asResponse
+  callee.propagate = protectedCall
+  callee.guarded = protectedCall
   for each i in range(0, len(args))
     paramName = ""
     if i < formal
@@ -106,6 +111,12 @@ function bindFunction(app, f, name, args, asResponse)
     step(callee, "return", -1, [], "")
   else
     ensure(app.lines[header.stop - 1].indent == app.lines[defpos + 1].indent and app.lines[header.stop - 1].parts.words[0] == "return", "function must end with return: " + name)
+  if len(callee.traps) > 0
+    # Return through ordinary cleanup. The caller branches on the pending
+    # fault before it can read the placeholder. A local catch consumes it.
+    for each faultEdge in callee.traps
+      faultEdge.target = len(callee.ops)
+    step(callee, "return", -1, [], "")
   return emitOp(f, "call", callee.result, args, text(callee.id))
 
 function asJson(app, f, x)

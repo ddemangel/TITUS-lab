@@ -1,7 +1,14 @@
 /* Compile and check every job before forking. The child uses the exact IR
    in memory; no reopening of program sources, no shell and no global pool. */
 #ifdef _WIN32
-N r_zDispatch(Obj *files,N limit){fail("parallel jobs require a POSIX host");return -1;}
+N r_zDispatch(Obj *files,N limit){
+    const char *pairs[512];
+    if(limit<1 || limit>16 || files->len>512 || (files->len&1)) fail("invalid parallel job limit");
+    for(N i=0;i<files->len;i++)pairs[i]=files->items[i].o->bytes;
+    fflush(NULL);
+    if(!win_dispatch(pairs,(int)files->len/2,(int)limit))fail("parallel group failed");
+    return -1;
+}
 #else
 N r_zDispatch(Obj *files,N limit){
     if(limit<1 || limit>16 || files->len>256) fail("invalid parallel job limit");

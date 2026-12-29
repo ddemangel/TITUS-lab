@@ -1,11 +1,5 @@
 /* No shared mutable key or SQLite connection. Each block has a single owner.
    All slots retain the input ordering even when operations finish out of order. */
-#ifdef TITUS_DESKTOP
-Obj *r_zSignBatch(Obj *x,Obj *k,N n){unsupported_crypto();return NULL;}
-Obj *r_zCheckBatch(Obj *x,Obj *s,Obj *k,N n){unsupported_crypto();return NULL;}
-Obj *r_zSealBatch(Obj *x,Obj *k,N n){unsupported_crypto();return NULL;}
-Obj *r_zOpenBatch(Obj *x,Obj *k,N n){unsupported_crypto();return NULL;}
-#else
 #include <pthread.h>
 #include <stdatomic.h>
 enum { BSIGN, BCHECK, BSEAL, BOPEN };
@@ -93,4 +87,3 @@ Obj *r_zSignBatch(Obj *x,Obj *k,N n){return batch_run(BSIGN,x,NULL,k,n);}
 Obj *r_zCheckBatch(Obj *x,Obj *s,Obj *k,N n){return batch_run(BCHECK,x,s,k,n);}
 Obj *r_zSealBatch(Obj *x,Obj *k,N n){return batch_run(BSEAL,x,NULL,k,n);}
 Obj *r_zOpenBatch(Obj *x,Obj *k,N n){return batch_run(BOPEN,x,NULL,k,n);}
-#endif

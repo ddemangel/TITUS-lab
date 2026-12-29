@@ -1,0 +1,37 @@
+function selectOne(xs, at)
+  return xs[at]
+function middle(xs, at)
+  return selectOne(xs, at) + "!"
+function multiply(a)
+  return a * 2
+function inner(a)
+  try
+    ensure(a > 0, "inner failure")
+  catch e
+    ensure(false, "second failure")
+  return a
+function recur(n)
+  if n == 0
+    return multiply(9223372036854775807)
+  return recur(n - 1)
+items = ["first", "second"]
+print middle(items, 0)
+for each round in range(0, 100)
+  try
+    print middle(items, 2)
+  catch issue
+    ensure(len(issue) > 0, "empty message")
+  ensure(middle(items, 1) == "second!", "call after failure")
+try
+  print recur(3)
+catch issue
+  print "recursion recovered"
+try
+  print inner(0)
+catch issue
+  print issue
+try
+  print middle(items, 1)
+catch issue
+  print "wrong"
+print multiply(7)

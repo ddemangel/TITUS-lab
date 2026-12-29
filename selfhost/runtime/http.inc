@@ -1,7 +1,21 @@
 /* A deliberately small HTTP/1.1 profile. Numeric loopback, explicit origins,
    one message per connection, fixed lengths and no credential forwarding. */
 #define TT_ORIGIN "http://127.0.0.1:"
-#define HTTP_MAX 1048576
+/* Local policy only. An incoming message can never raise this ceiling. */
+static int http_limit(void){
+    const char *v=getenv("TITUS_HTTP_MAX_BYTES");
+    if (!v) return 1048576;
+    if (!*v) fail("empty HTTP limit");
+    int n=0;
+    for (;*v;++v) {
+        if (*v<'0'||*v>'9') fail("invalid HTTP limit");
+        n=n*10+(*v-'0');
+        if (n>16777216) fail("HTTP limit exceeds 16 MiB");
+    }
+    if (n<1024) fail("HTTP limit below 1024 bytes");
+    return n;
+}
+#define HTTP_MAX http_limit()
 static int local_port(const char *s,const char **path){
     if(strncmp(s,TT_ORIGIN,sizeof(TT_ORIGIN)-1))return -1;
     const char *p=s+sizeof(TT_ORIGIN)-1;
@@ -23,44 +37,66 @@ Obj *r_zResponse(N code,Obj *payload){
     Obj *v=to_text(code);extend_text(v,payload->bytes,payload->len);return v;
 }
 N r_zRequest(Obj *o){return strcmp(o->bytes,"null")!=0;}
+#include <time.h>
 #ifdef _WIN32
-static Obj *unsupported_http(void){fail("HTTP requires POSIX");return NULL;}
-Obj *r_zGet(Obj *a,Obj *b,Obj *c){return unsupported_http();}
-Obj *r_zStart(Obj *a,Obj *b,Obj *c){return unsupported_http();}
-Obj *r_zAwait(Obj *a){return unsupported_http();}
-Obj *r_zListen(Obj *a,N b){return unsupported_http();}
-Obj *r_zAccept(Obj *a){return unsupported_http();}
-N r_zReply(Obj *a,Obj *b){unsupported_http();return 0;}
-N r_zStop(Obj *a){unsupported_http();return 0;}
-Obj *r_zStream(Obj *a,N n,Obj *c){return unsupported_http();}
-Obj *r_zNextHttp(Obj *a,N n){return unsupported_http();}
-Obj *r_zMany(Obj *a,Obj *b){return unsupported_http();}
-N r_zWaitAny(Obj *a){unsupported_http();return 0;}
-N r_zCancel(Obj *a){unsupported_http();return 0;}
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#undef TEXT
+typedef intptr_t NetFd;
+#define net_close closesocket
+#define net_poll WSAPoll
+#define net_count ULONG
+static void net_stop(void){ WSACleanup(); }
+static NetFd local_socket(void){
+    static int initialized;
+    if (!initialized) {
+        WSADATA d;
+        if (WSAStartup(MAKEWORD(2,2),&d)) return -1;
+        if (atexit(net_stop)) { WSACleanup(); return -1; }
+        initialized=1;
+    }
+    return (NetFd)socket(AF_INET,SOCK_STREAM,0);
+}
+static int net_interrupted(void){return WSAGetLastError()==WSAEINTR;}
+static long long net_seconds(void){return (long long)(GetTickCount64()/1000);}
 #else
 #include <poll.h>
-#include <time.h>
 #include <strings.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <sys/time.h>
+typedef int NetFd;
+#define net_close close
+#define net_poll poll
+#define net_count nfds_t
+static NetFd local_socket(void){return socket(AF_INET,SOCK_STREAM,0);}
+static int net_interrupted(void){return errno==EINTR;}
+static long long net_seconds(void){
+    struct timespec t;
+    return clock_gettime(CLOCK_MONOTONIC,&t) ? -1 : (long long)t.tv_sec;
+}
+#endif
 enum { HTTP_SERVER=29,HTTP_FUTURE,HTTP_STREAM };
-typedef struct {int fd,port,peer;N remaining;} Server;
-typedef struct {int fd;} Request;
+typedef struct {NetFd fd; int port; NetFd peer;N remaining;} Server;
+typedef struct {NetFd fd;} Request;
 typedef struct {char start[4160];Obj *body;} Message;
 typedef struct {Obj *urls,*allow,*queue[4];N width,next;} Stream;
 static N in_flight;
 static Obj *network_error(const char *why){capture_fault(why);return rt_string("null");}
-static int socket_limits(int fd){
+static int socket_limits(NetFd fd){
+#ifdef _WIN32
+    DWORD limit=5000;
+#else
     struct timeval limit={5,0};
+#endif
 #ifdef SO_NOSIGPIPE
     int yes=1;
     if(setsockopt(fd,SOL_SOCKET,SO_NOSIGPIPE,&yes,sizeof yes))return 0;
 #endif
-    return !setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,&limit,sizeof limit)
-        && !setsockopt(fd,SOL_SOCKET,SO_SNDTIMEO,&limit,sizeof limit);
+    return !setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,(const char *)&limit,sizeof limit)
+        && !setsockopt(fd,SOL_SOCKET,SO_SNDTIMEO,(const char *)&limit,sizeof limit);
 }
-static int write_all(int fd,const char *s,size_t n){
+static int write_all(NetFd fd,const char *s,size_t n){
 #ifdef MSG_NOSIGNAL
     const int flags=MSG_NOSIGNAL;
 #else
@@ -68,7 +104,7 @@ static int write_all(int fd,const char *s,size_t n){
 #endif
     while(n){
         ssize_t sent=send(fd,s,n,flags);
-        if(sent<0&&errno==EINTR)continue;
+        if(sent<0&&net_interrupted())continue;
         if(sent<=0)return 0;
         s+=sent;n-=(size_t)sent;
     }
@@ -92,7 +128,7 @@ static int allowed_target(Obj *url,Obj *allow,const char **path){
     return 0;
 }
 static void close_request(void *p){
-    Request *r=p;close(r->fd);--in_flight;free(r);
+    Request *r=p;net_close(r->fd);--in_flight;free(r);
 }
 Obj *r_zStart(Obj *url,Obj *body,Obj *allow){
     const char *path=NULL;int port=allowed_target(url,allow,&path);
@@ -104,23 +140,23 @@ Obj *r_zStart(Obj *url,Obj *body,Obj *allow){
       "Content-Type: application/json\r\nContent-Length: %lld\r\nConnection: close\r\n\r\n",
       body->len?"POST":"GET",*path?path:"/",port,body->len);
     struct sockaddr_in addr=local_address(port);
-    int fd=socket(AF_INET,SOCK_STREAM,0);
+    NetFd fd=local_socket();
     if(fd<0||!socket_limits(fd)||connect(fd,(struct sockaddr*)&addr,sizeof addr)||n<=0||n>=(int)sizeof header||
         !write_all(fd,header,n)||!write_all(fd,body->bytes,(size_t)body->len)){
-        if(fd>=0)close(fd);
+        if(fd>=0)net_close(fd);
         return network_error("local HTTP request failed");
     }
     Obj *ticket=new_obj(HTTP_FUTURE);Request *r=grow(NULL,sizeof *r);
     r->fd=fd;ticket->opaque=r;ticket->destroy=close_request;++in_flight;
     return ticket;
 }
-static int read_http(int fd,Message *msg,int port){
+static int read_http(NetFd fd,Message *msg,int port){
     char head[16385]={0};size_t got=0;
     char *body=NULL;
-    struct timespec begin,now;
-    if(clock_gettime(CLOCK_MONOTONIC,&begin))return 400;
+    long long begin=net_seconds(),now;
+    if(begin<0)return 400;
     while(!(body=strstr(head,"\r\n\r\n"))){
-        if(clock_gettime(CLOCK_MONOTONIC,&now)||now.tv_sec-begin.tv_sec>5||got>=sizeof(head)-1)return 400;
+        if((now=net_seconds())<0||now-begin>5||got>=sizeof(head)-1)return 400;
         ssize_t n=recv(fd,head+got,sizeof(head)-got-1,0);
         if(n<=0||memchr(head+got,0,n))return 400;
         got+=n;head[got]=0;
@@ -129,7 +165,7 @@ static int read_http(int fd,Message *msg,int port){
     char *line=strstr(head,"\r\n");
     if(!line||line-head>=(ptrdiff_t)sizeof msg->start)return 400;
     *line=0;strcpy(msg->start,head);line+=2;
-    int size=-1,host=0,json=0;
+    int size=-1,host=0,json=0,ceiling=HTTP_MAX;
     while(line&&*line){
         char *next=strstr(line,"\r\n");if(next){*next=0;next+=2;}
         char *v=strchr(line,':');if(!v||v==line)return 400;
@@ -149,7 +185,7 @@ static int read_http(int fd,Message *msg,int port){
             size=0;
             while(*v){
                 if(!isdigit((unsigned char)*v))return 400;
-                size=size*10+(*v++-'0');if(size>HTTP_MAX)return 413;
+                size=size*10+(*v++-'0');if(size>ceiling)return 413;
             }
         }
         line=next;
@@ -163,7 +199,7 @@ static int read_http(int fd,Message *msg,int port){
     if(bytes>(size_t)size)return 400;
     Obj *v=text_new(body,bytes);
     while(v->len<size){
-        if(clock_gettime(CLOCK_MONOTONIC,&now)||now.tv_sec-begin.tv_sec>5){release(v);return 400;}
+        if((now=net_seconds())<0||now-begin>5){release(v);return 400;}
         size_t need=(size_t)(size-v->len);
         ssize_t n=recv(fd,head,need<sizeof head?need:sizeof head,0);
         if(n<=0){release(v);return 400;}
@@ -234,7 +270,7 @@ N r_zWaitAny(Obj *jobs){
         if(ticket->kind!=HTTP_FUTURE||!ticket->opaque){capture_fault("request already consumed");return 0;}
         sockets[i]=(struct pollfd){((Request*)ticket->opaque)->fd,POLLIN,0};
     }
-    if(poll(sockets,(nfds_t)jobs->len,5000)>0)
+    if(net_poll(sockets,(net_count)jobs->len,5000)>0)
         for(N i=0;i<jobs->len;i++)if(sockets[i].revents)return i;
     capture_fault("no response before timeout");return 0;
 }
@@ -255,8 +291,8 @@ Obj *r_zMany(Obj *urls,Obj *allow){
 }
 static void server_free(void *p){
     Server *s=p;
-    if(s->peer>=0)close(s->peer);
-    if(s->fd>=0)close(s->fd);
+    if(s->peer>=0)net_close(s->peer);
+    if(s->fd>=0)net_close(s->fd);
     free(s);
 }
 Obj *r_zListen(Obj *url,N count){
@@ -264,7 +300,7 @@ Obj *r_zListen(Obj *url,N count){
     if(!r_zOrigin(url,1)||count<0||count>100000)fail("invalid listener or request count");
     struct sockaddr_in a=local_address(local_port(url->bytes,&path));
     socklen_t len=sizeof a;
-    int fd=socket(AF_INET,SOCK_STREAM,0);
+    NetFd fd=local_socket();
     if(fd<0||bind(fd,(struct sockaddr*)&a,sizeof a)||listen(fd,16)||getsockname(fd,(struct sockaddr*)&a,&len))
         fail("cannot bind local server");
     Server *s=grow(NULL,sizeof *s);
@@ -285,13 +321,13 @@ static void reply_frame(Server *s,int code,const char *data,size_t len){
         "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n",
         code,code<300?"OK":"Error",len);
     if(n>0&&n<(int)sizeof header&&write_all(s->peer,header,n))write_all(s->peer,data,len);
-    close(s->peer);s->peer=-1;
+    net_close(s->peer);s->peer=-1;
 }
 Obj *r_zAccept(Obj *o){
     Server *s=o->opaque;
     while(s->remaining){
         struct pollfd f={s->fd,POLLIN,0};
-        if(poll(&f,1,s->remaining<0?-1:15000)<=0)fail("local API timeout");
+        if(net_poll(&f,1,s->remaining<0?-1:15000)<=0)fail("local API timeout");
         s->peer=accept(s->fd,NULL,NULL);
         if(s->peer<0)fail("cannot accept local request");
         if(s->remaining>0)--s->remaining;
@@ -325,4 +361,3 @@ N r_zReply(Obj *o,Obj *packet){
     reply_frame(o->opaque,code,packet->bytes+3,packet->len-3);return 1;
 }
 N r_zStop(Obj *o){server_free(o->opaque);o->opaque=NULL;o->destroy=NULL;return 1;}
-#endif
