@@ -69,3 +69,25 @@ quantities = column(items, "units")
 append(quantities, 9)
 ensure(len(items) == 2, "snapshot changed the source")
 print dot(column(items, "units"), column(items, "price"))
+# At length 35 the fast prefix may accept values in [-2^28, 2^28).
+# Exercise its endpoints, the scalar tail, and one outlier on either side.
+for each factor in [-268435457, -268435456, 268435455, 268435456]
+  prices = []
+  signs = []
+  for each ix in range(0, 35)
+    append(prices, factor)
+    append(signs, -1)
+  ensure(dot(prices, signs) == -35 * factor, "signed bound")
+  ensure(dot(signs, prices) == -35 * factor, "rhs bound")
+  ensure(dot(prices, prices) == 35 * factor * factor, "squares bound")
+  ensure(sum_squares(prices) == 35 * factor * factor, "squares tail")
+# Cancellation after an overflow must still raise an error.
+terms = [1, 9223372036854775807, -1]
+ones = [1, 1, 1]
+for each pad in range(0, 32)
+  append(terms, 0)
+  append(ones, 1)
+try
+  print dot(terms, ones)
+catch error
+  ensure(len(error) > 0, "overflow before cancellation")

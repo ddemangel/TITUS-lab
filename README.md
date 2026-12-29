@@ -68,6 +68,8 @@ The second program also gives `1480`. The `column` function returns an independe
 - Native calls reuse register slots in a 32 KiB arena per thread. Larger frames use the heap. Objects returned to the caller retain their independent reference counts.
 - A new LLVM kernel processes integer dot products on AVX2. Scalar C checks values outside the vector bounds. The build remains usable without LLVM.
 
+The allowed integer range depends on the number of items. For 32,768 items, both operands may range from −8,388,608 to 8,388,607. The fast path checks the entire input block before accepting its result. If any value fails that bound, the scalar loop checks every operation in order. The desktop builds apply the same bound in C.
+
 ### Analyse measurements
 
 Save this as `energy.titus`. Squaring each signed reading and adding the results gives 25.
@@ -179,6 +181,8 @@ Ce second programme donne aussi `1480`. La fonction `column` fournit une copie i
 - Pour les requêtes entières admissibles, chaque colonne dispose de son propre tableau contigu. Le compilateur conserve les enregistrements ordinaires quand le programme peut partager, modifier, retourner ou indexer le résultat.
 - Les appels natifs réutilisent une zone de 32 Kio par fil pour les registres. Les appels trop volumineux passent sur le tas. Les objets retournés conservent leurs propres références.
 - Un nouveau noyau LLVM traite les produits scalaires entiers sur AVX2. Le calcul contrôlé en C prend le relais pour les valeurs hors limites. La compilation reste possible sans LLVM.
+
+La plage d’entiers admissible dépend de la taille du tableau. Pour 32 768 termes, les deux opérandes peuvent aller de −8 388 608 à 8 388 607. Le calcul rapide vérifie le bloc entier avant de retenir la somme. Si une valeur dépasse la borne, le calcul scalaire reprend chaque opération dans l’ordre. Le profil de bureau applique la même borne en C.
 
 ### Analyser des mesures
 

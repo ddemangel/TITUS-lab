@@ -74,25 +74,37 @@ Obj *r_zSqlAtom(Obj *o){
     capture_fault("expected text or integer for SQL binding");return rt_string("");
 }
 
-/* A bounded sum of squares. Neither the items nor the backing store escape.
-   Untrusted, full-width values always have a checked scalar path. */
+/* Use the checked scalar loop if the speculative bound fails. */
+#if defined(TITUS_LLVM_AVX2) || defined(TITUS_DESKTOP)
+#include "reduction.h"
+_Static_assert(sizeof(Item)==8 && sizeof(N)==8, "expected 64-bit list slots");
 #ifdef TITUS_LLVM_AVX2
-extern N tt_squares_avx2(const Item *items, N count);
-extern N tt_dot_avx2(const Item *left,const Item *right,N count);
-_Static_assert(sizeof(Item)==8, "expected 64-bit list slots");
+extern N tt_squares_avx2(const Item *items, N count, uint64_t bound);
+extern N tt_dot_avx2(const Item *left, const Item *right, N count, uint64_t bound);
+#endif
+static inline N reduce_prefix(const Item *x, const Item *y, N len, N *consumed) {
+    uint64_t b = tt_bound(len);
+    if (!b || (uint64_t)x[0].i+b >= 2*b || (uint64_t)y[0].i+b >= 2*b) return 0;
+    N count = len - len%4;
+    N invalid = x == y ? -1 : LLONG_MIN;
+#ifdef TITUS_LLVM_AVX2
+    if (!__builtin_cpu_supports("avx2")) return 0;
+    N result = x == y ? tt_squares_avx2(x,count,b) : tt_dot_avx2(x,y,count,b);
+#else
+    N result = x == y ? tt_portable_product(x,x,count,b,-1)
+                      : tt_portable_product(x,y,count,b,LLONG_MIN);
+#endif
+    if (result == invalid) return 0;
+    *consumed = count;
+    return result;
+}
 #endif
 static N sum_squares(Obj *xs) {
     if(xs->kind!=INTS) fail("sum_squares expects a list of integers");
     const Item *items=xs->items;
     N len=xs->len, i=0, total=0;
-#ifdef TITUS_LLVM_AVX2
-    /* Every accepted operand lies in [-32768,32767]. In this range the
-       sum of at most 2^33-1 squares, and every prefix, fits into int64. */
-    if(len>=32 && len<=LLONG_MAX/1073741824LL && (uint64_t)items[0].i+32768u<65536u && __builtin_cpu_supports("avx2")){
-        N count=len-len%4;
-        N result=tt_squares_avx2(items,count);
-        if(result>=0){total=result;i=count;}
-    }
+#if defined(TITUS_LLVM_AVX2) || defined(TITUS_DESKTOP)
+    total=reduce_prefix(items,items,len,&i);
 #endif
     for(;i<len;i++){
         N x=items[i].i;
@@ -111,16 +123,8 @@ static N checked_dot(Obj *left,Obj *right,bool exact){
     N len=left->len<right->len?left->len:right->len;
     const Item *x=left->items,*y=right->items;
     N total=0,i=0;
-#ifdef TITUS_LLVM_AVX2
-    /* Both operands must fit in signed 16 bits for the speculative result.
-       Each absolute prefix sum is then < 2^63, including the scalar tail.
-       LLONG_MIN cannot be a valid SIMD result under these bounds. */
-    if(len>=32&&len<=LLONG_MAX/1073741824LL&&__builtin_cpu_supports("avx2")&&
-       (uint64_t)x[0].i+32768u<65536u&&(uint64_t)y[0].i+32768u<65536u){
-        N count=len-len%4;
-        N result=tt_dot_avx2(x,y,count);
-        if(result!=LLONG_MIN){total=result;i=count;}
-    }
+#if defined(TITUS_LLVM_AVX2) || defined(TITUS_DESKTOP)
+    total=reduce_prefix(x,y,len,&i);
 #endif
     for(;i<len;i++)total=add(total,mul(x[i].i,y[i].i));
     if(left->len>len)fail("index out of range");

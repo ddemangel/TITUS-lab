@@ -1,10 +1,13 @@
-/* Independent integer oracle for the raw SIMD contract. Test scalar tails in reduction.titus. */
+/* Reference arithmetic is signed 128-bit and independent of either kernel. */
 #include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
 typedef long long I;
-extern I tt_squares_avx2(const I *, I);
-extern I tt_dot_avx2(const I *, const I *, I);
+typedef union { I i; void *o; } Item;
+#define TITUS_TEST_REDUCTION
+#include "../runtime/reduction.h"
+extern I tt_squares_avx2(const Item *, I, uint64_t);
+extern I tt_dot_avx2(const Item *, const Item *, I, uint64_t);
 static uint32_t state = 0x11d02;
 static uint32_t next(void) {
     state ^= state << 13;
@@ -13,52 +16,50 @@ static uint32_t next(void) {
     return state;
 }
 int main(void) {
-    if (!__builtin_cpu_supports("avx2")) {
-        puts("SKIP hardware AVX2 unavailable");
-        return 0;
+    int avx = !!__builtin_cpu_supports("avx2");
+    if (tt_bound(0) || tt_bound(31) || tt_bound(UINT64_MAX)) return 1;
+    for (int k = 5; k <= 62; ++k) {
+        uint64_t hi = (UINT64_C(1) << (k+1)) - 1;
+        uint64_t limit = tt_bound(hi);
+        if (!limit || (limit & (limit - 1)) || limit != tt_bound(UINT64_C(1) << k)
+            || (__int128)hi * limit * limit > INT64_MAX) return 2;
     }
     static const I outliers[] = {
-        -32769,32768,LLONG_MIN,LLONG_MAX,4294967296LL,-4294967296LL,
+        LLONG_MIN,LLONG_MAX,4294967296LL,-4294967296LL,
         3037000499LL,-3037000500LL
     };
-    I values[1024];
-    for (int trial=0;trial<10000;trial++) {
+    Item x[1024],y[1024];
+    for (int trial=0; trial<10000; ++trial) {
         int n=32+4*(int)(next()%249);
-        I sum=0;
+        I b=(I)tt_bound(n);
+        __int128 square=0, product=0;
         for(int i=0;i<n;++i) {
-            I x=(I)(next()%65536)-32768;
-            if(trial%41==0) x=-32768;
-            if(trial%41==1) x=32767;
-            values[i]=x;
-            sum+=x*x;
+            I a=(I)(next()%(2*b))-b, c=(I)(next()%(2*b))-b;
+            if(trial%41==0) { a=-b; c=b-1; }
+            if(trial%41==1) { a=b-1; c=-b; }
+            if(trial%41==2) { a=-b; c=-b; }
+            x[i].i=a; y[i].i=c;
+            square+=(__int128)a*a;
+            product+=(__int128)a*c;
         }
+        if (square>INT64_MAX || product>INT64_MAX || product<=INT64_MIN) return 3;
         if(trial%2) {
             int k=trial%5==1?0:trial%5==2?n-1:(int)(next()%(uint32_t)n);
-            values[k]=outliers[next()%8];
-            sum=-1;
+            I bad=trial%8==1?b:trial%8==3?-b-1:outliers[next()%6];
+            x[k].i=bad;
+            square=-1;
+            product=LLONG_MIN;
         }
-        if(tt_squares_avx2(values,n)!=sum) {
+        if(tt_portable_product(x,x,n,b,-1)!=square ||
+            tt_portable_product(x,y,n,b,LLONG_MIN)!=product ||
+            tt_portable_product(y,x,n,b,LLONG_MIN)!=product) return 4;
+        if(avx && (tt_squares_avx2(x,n,b)!=square || tt_dot_avx2(x,y,n,b)!=product ||
+                   tt_dot_avx2(y,x,n,b)!=product)) {
             fprintf(stderr,"AVX2 mismatch on trial %d, length %d\n",trial,n);
-            return 1;
+            return 5;
         }
     }
-    puts("10000 AVX2 comparisons passed, including 5000 out-of-range inputs");
-    I rhs[1024];
-    for(int trial=0;trial<10000;trial++){
-        int n=32+4*(int)(next()%249);
-        I total=0;
-        for(int i=0;i<n;++i){
-            values[i]=(I)(next()%65536)-32768;
-            rhs[i]=(I)(next()%65536)-32768;
-            total+=values[i]*rhs[i];
-        }
-        if(trial%2){
-            I *bad=trial%4==1?rhs:values;
-            bad[next()%(uint32_t)n]=outliers[next()%8];
-            total=LLONG_MIN;
-        }
-        if(tt_dot_avx2(values,rhs,n)!=total)return 2;
-    }
-    puts("10000 signed dot products checked, including 5000 rejected vector passes");
+    puts("10000 square and 10000 dot cases passed for portable C, half outside the bound");
+    puts(avx?"Same 20000 cases passed for AVX2":"SKIP hardware AVX2 unavailable");
     return 0;
 }
