@@ -24,6 +24,15 @@ def write(name, data):
     return p
 def report(text): print(text, flush=True)
 
+for name in ['orders','batch','shop','database','api','stream']:
+    result=run(t,'demo',name)
+    if not result:raise RuntimeError('Empty demo '+name)
+    if name=='shop':
+        lines=result.decode().splitlines()
+        if lines.count('applied')!=1 or lines.count('replay')!=2 or lines[-1]!='8' or b'HTTP 403' not in result or b'HTTP 409' not in result:
+            raise RuntimeError(result[:500])
+    report(f'Integrated {name} demo OK')
+
 for mode in ('run','direct','c11'):
     with tempfile.TemporaryDirectory(prefix='titus tests ') as wd:
         tmp=Path(wd)
@@ -72,10 +81,19 @@ for mode in ('run','direct','c11'):
             env=env2
         else:
             passwd=tmp/'secret'
-            passwd.write_bytes((pw+'\r\n').encode('ascii'))
-            owner=run('whoami').decode().strip()
-            run('icacls',passwd,'/inheritance:r','/grant:r',owner+':F')
+            # Apply the same user-owned protected ACL as the key file before
+            # populating the secret. An elevated account can otherwise create
+            # an Administrators-owned file even with a user-only allow entry.
+            passwd.touch()
             env=dict(os.environ,TITUS_KEY_PASSWORD_FILE=str(passwd))
+            run('pwsh','-NoProfile','-NonInteractive','-Command',
+                "$ErrorActionPreference='Stop'; $p=$env:TITUS_KEY_PASSWORD_FILE; "
+                "$key=Join-Path (Split-Path $p) 'identity.pem'; "
+                "$acl=Get-Acl -LiteralPath $key; Set-Acl -LiteralPath $p -AclObject $acl; "
+                "$actual=Get-Acl -LiteralPath $p; "
+                "if ($actual.Owner -ne $acl.Owner -or !$actual.AreAccessRulesProtected) { throw 'Private ACL required' }",
+                env=env)
+            passwd.write_bytes((pw+'\r\n').encode('ascii'))
         eq(run(*load,env=env),b'True\n')
         report(f'{mode} encrypted keys saved, exclusive create, wrong password rejected, reload OK')
         server=write('server',(root/'titus/apps/api/server.titus').read_text().replace(':8765',':0').replace('handle, 0)','handle, 3)'))
@@ -144,11 +162,3 @@ serve_json("http://127.0.0.1:0", handle, 1)
             finally:
                 if proc.poll() is None:proc.kill()
 report('1 MiB default rejected excess bytes, 2 MiB policy accepted valid input')
-for name in ['orders','batch','shop','database','api','stream']:
-    result=run(t,'demo',name)
-    if not result:raise RuntimeError('Empty demo '+name)
-    if name=='shop':
-        lines=result.decode().splitlines()
-        if lines.count('applied')!=1 or lines.count('replay')!=2 or lines[-1]!='8' or b'HTTP 403' not in result or b'HTTP 409' not in result:
-            raise RuntimeError(result[:500])
-    report(f'Integrated {name} demo OK')
