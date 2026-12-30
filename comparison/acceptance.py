@@ -1,6 +1,7 @@
 """Private cross-platform runner. Nothing from this directory ships in the CLI."""
 from pathlib import Path
-import tempfile, os, sys, shutil, secrets, subprocess, http.client
+import tempfile, os, sys, shutil, secrets, subprocess, http.client, json
+from continuous import measure
 
 root = Path(__file__).resolve().parents[1]
 t = Path(sys.argv[1]).resolve()
@@ -39,6 +40,31 @@ for mode in ('run','direct','c11'):
         for sample,expected in [('reduction',(root/'selfhost/tests/expected/reduction.txt').read_bytes()),('values',(root/'selfhost/tests/expected/values.txt').read_bytes()),('propagate',(root/'selfhost/tests/expected/propagate.txt').read_bytes()),('compress',b'zlib ok\n'),('batch',b'batch passed\n')]:
             eq(run(*build(root/f'selfhost/tests/{sample}.titus',mode)),expected)
         report(f'{mode} checked sums, function recovery, zlib, batch signing, verification, encryption, decryption OK')
+        # Exercise plain text, escape boundaries, surrogate pairs and
+        # rejection of invalid input on the same JSON path as the shop.
+        payloads = ["", "café", "東京", "📚", "x"*6618, "one\ttwo\nthree",
+                    "a"+chr(92)+'"b', "é"*4096+chr(92)+"fin", chr(1)+chr(31)]
+        valid = [json.dumps({"value":v}, ensure_ascii=escape)
+                 for escape in (True,False) for v in payloads]
+        rejected = ['"unterminated', '"raw'+chr(1)+'"', r'"\uD800"', r'"\uDC00"',
+                    r'"\q"', r'{"k":true,"\u006b":false}', '["a"]more', '"a'+chr(92)]
+        (tmp/'valid.txt').write_bytes('\n'.join(valid).encode())
+        (tmp/'bad.txt').write_bytes('\n'.join(rejected).encode())
+        sample = write('jsoncheck', '''allow read "valid.txt"
+allow read "bad.txt"
+for each line in read_lines("valid.txt")
+  data = json_parse(line)
+  print json_text(data.value)
+for each bad in read_lines("bad.txt")
+  try
+    print json_parse(bad)
+  catch issue
+    print "rejected"
+''')
+        lines = run(*build(sample,mode)).splitlines()
+        if [json.loads(v) for v in lines[:len(valid)]] != payloads*2 or lines[len(valid):] != [b'rejected']*len(rejected):
+            raise ValueError('JSON round trip or rejection changed')
+        report(f'{mode} 18 JSON strings and eight malformed inputs checked')
         for src in (root/'titus/apps/database').iterdir():
             if src.name in ('import.titus','list.titus','items.csv'):shutil.copyfile(src,tmp/src.name)
         imp=build(tmp/'import.titus',mode)
@@ -162,3 +188,6 @@ serve_json("http://127.0.0.1:0", handle, 1)
             finally:
                 if proc.poll() is None:proc.kill()
 report('1 MiB default rejected excess bytes, 2 MiB policy accepted valid input')
+
+# Native server, one fresh buyer and a second process after restart.
+measure(t)

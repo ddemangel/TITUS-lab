@@ -19,7 +19,7 @@ if [ "${ONLY_PYTHON:-0}" != 1 ];then
         rustc --edition 2021 -C opt-level=3 -C target-cpu=native -C overflow-checks=$checks "$src/numeric.rs" -o "$temp/Rust_$checks"
     done
 fi
-for name in numeric wide dot orders;do
+for name in numeric wide dot sum orders;do
     source=bench/$name.titus
     if [ "$name" = numeric ];then source=selfhost/tests/numeric.titus;fi
     "$t" build "$source" -o "$temp/TITUS-$name"

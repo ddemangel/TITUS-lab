@@ -57,11 +57,11 @@ static int64_t run(const char *path, const char *expected) {
     return elapsed;
 }
 int main(int argc, char **argv) {
-    const char *cases[] = {"numeric", "wide", "orders", "find","shop","dot","range","columns","frames"};
+    const char *cases[] = {"numeric", "wide", "orders", "find","shop","dot","range","columns","frames","sum"};
     const char *values[] = {"750599939293184\n", "27418815847464960\n",
                              "REFUS | 42 | 20 carnets\n1\n42 | 2 carnets\n", "32500000\n",
                              "5000\n5000\n0\n5000\n6500000\n","375282789777408\n","-2097152\n",
-                             "9245122560\n","140000700000\n"};
+                             "9245122560\n","140000700000\n","-4194304\n"};
     if (argc < 3 || argc > 9) return 2;
     const char *seed = getenv("TITUS_BENCH_SEED");
     if (seed) {

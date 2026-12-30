@@ -54,15 +54,27 @@ N r_zDispatch(Obj *files,N limit){
 }
 #endif
 N r_zDiagnostic(void){ json_diagnostics=1; return 1; }
+/* Copy unescaped spans together, including long UTF-8 strings and
+   encoded signatures. Keep the existing six-byte escape representation. */
+static size_t json_plain_end(const char *s,size_t i,size_t n){
+    while(i<n){
+        unsigned char c=(unsigned char)s[i];
+        if(c<32 || c=='"' || c=='\\')break;
+        ++i;
+    }
+    return i;
+}
 Obj *r_zJsonEscape(Obj *s){
     Obj *out=rt_string("\"");
-    for(N i=0;i<s->len;i++){
-        unsigned char c=s->bytes[i];
-        if(c<32 || c=='"' || c=='\\'){
-            char b[7];
-            snprintf(b,sizeof b,"\\u%04x",c);
-            extend_text(out,b,6);
-        } else extend_text(out,s->bytes+i,1);
+    size_t i=0,n=(size_t)s->len;
+    while(i<n){
+        size_t end=json_plain_end(s->bytes,i,n);
+        if(end>i)extend_text(out,s->bytes+i,end-i);
+        if(end==n)break;
+        char b[7];
+        snprintf(b,sizeof b,"\\u%04x",(unsigned char)s->bytes[end]);
+        extend_text(out,b,6);
+        i=end+1;
     }
     extend_text(out,"\"",1);
     return out;

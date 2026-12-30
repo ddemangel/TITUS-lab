@@ -11,7 +11,7 @@ build_suite() {
     label=$1
     compiler=$2
     "$compiler" --version >&2
-    for case_name in numeric wide orders find shop dot range columns frames; do
+    for case_name in numeric wide orders find shop dot range columns frames sum; do
         source=bench/$case_name.titus
         if [ "$case_name" = numeric ]; then source=selfhost/tests/numeric.titus; fi
         PATH=/no-tools "$compiler" build "$source" -o "$temp/$label-$case_name"

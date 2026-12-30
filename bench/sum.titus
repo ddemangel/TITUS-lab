@@ -1,0 +1,6 @@
+# Materialise the list once. Each pass reads every value.
+values = range(-16384, 16384)
+answer = 0
+for each pass in range(0, 256)
+  answer = answer + sum(values)
+print answer

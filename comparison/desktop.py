@@ -14,6 +14,7 @@ SUFFIX = ".exe" if os.name == "nt" else ""
 CASES = {
     "numeric": ("selfhost/tests/numeric.titus", 750599939293184),
     "wide": ("bench/wide.titus", 27418815847464960),
+    "sum": ("bench/sum.titus", -4194304),
     "dot": ("bench/dot.titus", 375282789777408),
 }
 

@@ -35,12 +35,13 @@ static void unicode_add(Obj *o,unsigned cp){
 static Obj *json_read_string(Reader *r){
     need(r,'"');
     Obj *s=rt_string("");
-    while(!eat(r,'"')){
+    for(;;){
+        size_t end=json_plain_end(r->s,r->i,r->n);
+        if(end>r->i) extend_text(s,r->s+r->i,end-r->i);
+        r->i=end;
+        if(eat(r,'"'))break;
+        if(!eat(r,'\\'))fail("invalid JSON string");
         int c=peek_c(r);
-        if(c<32)fail("invalid JSON string");
-        ++r->i;
-        if(c!='\\'){byte_add(s,c);continue;}
-        c=peek_c(r);
         if(c<0) fail("invalid JSON escape");
         r->i++;
         if(c=='u'){
@@ -88,7 +89,15 @@ static void json_value(Reader *r,Obj *out,int level,Obj *want,Obj **hit){
     blanks(r);
     int c=peek_c(r);
     if(c=='"'){
-        Obj *s=json_read_string(r); json_quoted(out,s); release(s);
+        /* A complete unescaped string is already in canonical form.
+           Escaped and malformed strings still pass through the decoder. */
+        size_t end=json_plain_end(r->s,r->i+1,r->n);
+        if(end<r->n && r->s[end]=='"'){
+            extend_text(out,r->s+r->i,end+1-r->i);
+            r->i=end+1;
+        }else{
+            Obj *s=json_read_string(r); json_quoted(out,s); release(s);
+        }
     }else if(c=='{'||c=='['){
         ++r->i; byte_add(out,c);blanks(r);
         int end=c=='{'?'}':']';

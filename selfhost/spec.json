@@ -262,6 +262,7 @@
     }
   },
   "numeric": {
+    "sum": "Sum of an integer list or range. Every prefix must fit a signed 64-bit number. Use try to catch overflow.",
     "sum_squares": "Checked sum of squared integers. Result is a signed 64-bit number. A typed empty list gives zero.",
     "dot": "Checked signed 64-bit dot product of two equal-length integer lists. An empty pair gives zero.",
     "column": "Snapshot an integer field from records or query results. The field name must be a fixed string."
