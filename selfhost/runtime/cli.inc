@@ -10,10 +10,34 @@ Obj *r_zStdin(void){
 }
 static int demo_write=-1;
 #ifdef _WIN32
-Obj *r_zPrivate(void){fail("requires the POSIX demo runtime");return NULL;}
-N r_zForkDemo(void){fail("requires the POSIX demo runtime");return 0;}
-Obj *r_zWaitPort(void){return NULL;}
-N r_zEndDemo(void){return 0;}
+extern char *win_demo_home(const char *);
+extern int win_demo_start(void);
+extern int win_demo_port(void);
+extern int win_demo_end(void);
+Obj *r_zPrivate(void){
+    unsigned char bytes[48];char hex[97];
+    if(RAND_bytes(bytes,sizeof bytes)!=1)fail("demo random source unavailable");
+    for(size_t i=0;i<sizeof bytes;i++)snprintf(hex+2*i,3,"%02x",bytes[i]);
+    char *dir=win_demo_home(hex+64);
+    hex[64]=0;
+    int ok=dir&&!_putenv_s("TITUS_KEY_PASSWORD_FILE","")&&!_putenv_s("TITUS_KEY_PASSWORD",hex);
+    OPENSSL_cleanse(bytes,sizeof bytes);OPENSSL_cleanse(hex,sizeof hex);
+    if(!ok)fail("cannot prepare the local demo");
+    return rt_string(dir);
+}
+N r_zForkDemo(void){
+    if(!win_demo_start())fail("cannot start demo server");
+    return 0;
+}
+Obj *r_zWaitPort(void){
+    int port=win_demo_port();
+    if(!port)fail("demo listener unavailable");
+    return to_text(port);
+}
+N r_zEndDemo(void){
+    if(!win_demo_end())fail("demo server failed");
+    return 1;
+}
 #else
 #include <poll.h>
 #include <signal.h>

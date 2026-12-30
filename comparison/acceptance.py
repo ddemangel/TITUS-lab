@@ -70,6 +70,12 @@ for mode in ('run','direct','c11'):
             link.symlink_to(passwd)
             run(*load,env=dict(env2,TITUS_KEY_PASSWORD_FILE=str(link)),expect=False)
             env=env2
+        else:
+            passwd=tmp/'secret'
+            passwd.write_bytes((pw+'\r\n').encode('ascii'))
+            owner=run('whoami').decode().strip()
+            run('icacls',passwd,'/inheritance:r','/grant:r',owner+':F')
+            env=dict(os.environ,TITUS_KEY_PASSWORD_FILE=str(passwd))
         eq(run(*load,env=env),b'True\n')
         report(f'{mode} encrypted keys saved, exclusive create, wrong password rejected, reload OK')
         server=write('server',(root/'titus/apps/api/server.titus').read_text().replace(':8765',':0').replace('handle, 0)','handle, 3)'))
@@ -88,12 +94,21 @@ for mode in ('run','direct','c11'):
         if mode!='run':continue
         one=write('one','print "first"\n')
         two=write('two','print "second"\n')
+        compact=build(one,'direct')[0]
+        if b'TITUS-ABI-13-S01' not in compact.read_bytes():raise RuntimeError('missing compact header')
+        eq(run(compact),b'first\n')
+        report(f'compact executable {compact.stat().st_size} bytes')
         eq(run(t,'parallel','-j','2',one,two,one),b'first\nsecond\nfirst\n')
         eq(run(t,'parallel','-j','2',one,tmp/'import.titus',expect=False),b'')
         eq(run(t,'play',data=b'print 7 * 3\n'),b'21\n')
         for case in (b'allow database "disk.db"\nx = database("disk.db")\n',b'use x\nprint 1\n'):
             run(t,'play',data=case,expect=False)
-        report('play and ordered parallel workers, rejects disk grants OK')
+        for i,bad in enumerate(['allow read "../data"', 'allow write "name:stream"', 'allow network "http://example.org"', 'print read_text("not-granted")']):
+            src=write('denied'+str(i),bad+'\n')
+            for command in [['check'],['run'],['emit'],['build']]:
+                run(t,*command,src,*(['-o',tmp/'no-output'] if command==['build'] else []),expect=False)
+                if (tmp/'no-output').exists():raise ValueError('unexpected executable')
+        report('play and ordered parallel workers, rejects disk grants and invalid capabilities OK')
         large=write('large','print len("'+('x'*2200000)+'")\n')
         eq(run(*build(large,'direct')),b'2200000\n')
         report('direct executable with a 2,200,000-byte literal OK')
@@ -129,3 +144,11 @@ serve_json("http://127.0.0.1:0", handle, 1)
             finally:
                 if proc.poll() is None:proc.kill()
 report('1 MiB default rejected excess bytes, 2 MiB policy accepted valid input')
+for name in ['orders','batch','shop','database','api','stream']:
+    result=run(t,'demo',name)
+    if not result:raise RuntimeError('Empty demo '+name)
+    if name=='shop':
+        lines=result.decode().splitlines()
+        if lines.count('applied')!=1 or lines.count('replay')!=2 or lines[-1]!='8' or b'HTTP 403' not in result or b'HTTP 409' not in result:
+            raise RuntimeError(result[:500])
+    report(f'Integrated {name} demo OK')

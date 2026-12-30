@@ -177,7 +177,8 @@ packed: verify build/sqlite355.o
 	$(CC) -std=c11 -O2 -s -Iruntime -DTITUS_SMALL runtime/image.c $(KIT)/rt.o build/sqlite355.o \
 	    -Wl,--gc-sections $(PACK_LINK) -lz $(PACK_END) -o build/small
 	build/mkkit build/full $(PACK_KIT)/$(TARGET).kit
-	build/mkkit build/small $(PACK_KIT)/$(TARGET)-small.kit
+	$(CC) -std=c11 -O2 -DTITUS_SMALL runtime/mkkit.c -o build/mkkit-small
+	build/mkkit-small build/small $(PACK_KIT)/$(TARGET)-small.kit
 	rm -f $(PACK)/bin/titus build/recheck
 	cp $(CLI) $(PACK)/bin/bridge
 	PATH=/no-tools $(PACK)/bin/bridge self build/compiler.titus --target $(TARGET) -o $(PACK)/bin/titus

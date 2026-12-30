@@ -170,7 +170,7 @@ function command(args)
     return writeResult(args, 5, code, args[4])
   ensure(originOf(path) == "titus", "expected a TITUS program")
   app = checkWithSchema(src, base, action == "self", snapshot)
-  if action == "check" or action == "run"
+  if action != "self"
     capabilities(app, zHost())
   if action == "check"
     if jsonMode

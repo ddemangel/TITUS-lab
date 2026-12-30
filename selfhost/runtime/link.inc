@@ -62,8 +62,16 @@ Obj *r_zHost(void){
 }
 N r_zImage(Obj *code,Obj *dest,Obj *target){
     const char *name=target->bytes;
-    int compact=!strcmp(name,"linux-x86_64-small")||!strcmp(name,"linux-arm64-small");
-    if(compact)name=!strcmp(name,"linux-x86_64-small")?"linux-x86_64":"linux-arm64";
+    static const char *names[]={"linux-x86_64","linux-arm64","macos-arm64","macos-x86_64","windows-x86_64"};
+    int compact=0;
+    for(size_t i=0;i<sizeof names/sizeof names[0];i++){
+        size_t n=strlen(names[i]);
+        if(!strncmp(name,names[i],n)&&!strcmp(name+n,"-small")){
+            name=names[i];
+            compact=code->len<=SMALL_LIMIT;
+            break;
+        }
+    }
     int mach=!strcmp(name,"macos-arm64") || !strcmp(name,"macos-x86_64");
     int win=!strcmp(name,"windows-x86_64");
     if(!mach && !win && strcmp(name,"linux-x86_64") && strcmp(name,"linux-arm64"))
@@ -74,14 +82,16 @@ N r_zImage(Obj *code,Obj *dest,Obj *target){
     if(compact){
         size_t pos=kit->len;
         extend_text(kit,"-small.kit",10);
-        if(access(kit->bytes,0)!=0)kit->len=pos;
+        if(access(kit->bytes,0)!=0){kit->len=pos;compact=0;}
         else kit->len-=4;
         kit->bytes[kit->len]=0;
     }
     extend_text(kit,".kit",4);
     Obj *data=file_data(kit,67108864);
     release(kit);
-    if(data->len<60 || memcmp(data->bytes,IMAGE_MAGIC,16)) fail("incompatible runtime kit");
+    const char *magic=compact?SMALL_MAGIC:IMAGE_MAGIC;
+    const size_t capacity=compact?SMALL_LIMIT:IMAGE_LIMIT;
+    if(data->len<60 || memcmp(data->bytes,magic,16)) fail("incompatible runtime kit");
     N prefix=0;
     for(int i=16;i<24;i++){
         int n=data->bytes[i]-'0';
@@ -89,16 +99,16 @@ N r_zImage(Obj *code,Obj *dest,Obj *target){
         prefix=prefix*10+n;
     }
     char *image=data->bytes+24;
-    if(prefix<20 || prefix>data->len-44 || memcmp(image+prefix-16,IMAGE_MAGIC,16)
-        || memcmp(image+prefix,"END-" IMAGE_MAGIC,20) || (win && memcmp(image,"MZ",2))
+    if(prefix<20 || prefix>data->len-44 || memcmp(image+prefix-16,magic,16)
+        || memcmp(image+prefix,"END-",4) || memcmp(image+prefix+4,magic,16) || (win && memcmp(image,"MZ",2))
         || (mach && (memcmp(image,"\xcf\xfa\xed\xfe",4) ||
             image[4] != (!strcmp(name,"macos-arm64")?12:7)))
         || (!mach && !win && (memcmp(image,"\177ELF",4) ||
            (unsigned char)image[18] != (!strcmp(name,"linux-x86_64")?62:183)))
-        || code->len<=0 || code->len>IMAGE_LIMIT) fail("runtime target mismatch");
+        || code->len<=0 || (size_t)code->len>capacity) fail("runtime target mismatch");
 #ifdef _WIN32
     int ok=win_standalone(dest->bytes,code->bytes,code->len,image,prefix,
-                          data->len-24-prefix,IMAGE_LIMIT);
+                          data->len-24-prefix,capacity);
 #else
     char *tmp=grow(NULL,strlen(dest->bytes)+18);
     sprintf(tmp,"%s.titus-XXXXXX",dest->bytes);
@@ -110,7 +120,7 @@ N r_zImage(Obj *code,Obj *dest,Obj *target){
     if(stream){
         ok=fwrite(image,1,prefix,stream)==(size_t)prefix &&
            fwrite(code->bytes,1,code->len,stream)==(size_t)code->len &&
-           fseek(stream,prefix+IMAGE_LIMIT,SEEK_SET)==0 &&
+           fseek(stream,prefix+capacity,SEEK_SET)==0 &&
            fwrite(image+prefix,1,tail,stream)==tail && !fflush(stream) && !fchmod(fd,0700);
         if(fclose(stream)) ok=0;
     } else close(fd);

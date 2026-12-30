@@ -95,8 +95,9 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src" -w /src debian:trixie sh -ec '
             apt-get update -qq
-            apt-get install -y --no-install-recommends build-essential libssl-dev openssl libsqlite3-dev zlib1g-dev libzstd-dev libllvm19 python3 nginx ca-certificates curl unzip
+            apt-get install -y --no-install-recommends build-essential libssl-dev openssl libsqlite3-dev zlib1g-dev libzstd-dev libllvm19 python3 nginx vim ca-certificates curl unzip
             sh vendor/get.sh
+            vim -Nu NONE -n -i NONE -es -S editors/vim/test.vim
             make -s LLVM=1 -C selfhost test packed
             cp -R selfhost/build/packed/* .
             export TITUS_TEST_CLI="$PWD/bin/titus"
@@ -116,6 +117,8 @@ jobs:
             diff -u selfhost/results/programmes.tsv /tmp/actual
             PATH=/no-tools ./bin/titus demo shop
           '
+      - name: Test editor commands with the native compiler
+        run: TEST_TITUS="$PWD/bin/titus" node editors/vscode/test.cjs
       - name: Check the offline Linux container
         run: sh deploy/test-container.sh
       - name: Compare checked and optimised Rust, Python and TITUS with the same timed runner

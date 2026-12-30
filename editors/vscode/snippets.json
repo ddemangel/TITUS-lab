@@ -1,0 +1,102 @@
+{
+  "orders": {
+    "prefix": "titus-orders",
+    "body": [
+      "allow database \":memory:\"",
+      "db = database(\":memory:\")",
+      "db sql",
+      "  CREATE TABLE orders (box TEXT NOT NULL)",
+      "",
+      "author = signing_keys()",
+      "recipient = encryption_keys()",
+      "order = \"42 | 2 carnets\"",
+      "proof = sign(order, author.private)",
+      "",
+      "for each received in [order, \"42 | 20 carnets\"]",
+      "  if verify(received, proof, author.public)",
+      "    box = encrypt(received, recipient.public)",
+      "    db sql",
+      "      INSERT INTO orders VALUES ({box})",
+      "  else",
+      "    print \"REFUS | {received}\"",
+      "",
+      "rows = db sql",
+      "  SELECT box FROM orders",
+      "print len(rows)",
+      "for each row in rows",
+      "  print decrypt(row.box, recipient.private)"
+    ],
+    "description": "TITUS • orders"
+  },
+  "signature": {
+    "prefix": "titus-signature",
+    "body": [
+      "keys = signing_keys()",
+      "order = \"Pay 10 euros to Alice\"",
+      "signature = sign(order, keys.private)",
+      "",
+      "print \"Original order accepted:\"",
+      "print verify(order, signature, keys.public)",
+      "print \"Modified order accepted:\"",
+      "print verify(\"Pay 1000 euros to Alice\", signature, keys.public)",
+      "print \"Private key: {keys.private}\""
+    ],
+    "description": "TITUS • signature"
+  },
+  "encrypt": {
+    "prefix": "titus-encrypt",
+    "body": [
+      "recipient = encryption_keys()",
+      "message = \"Bonjour, Titus 🌍\"",
+      "envelope = encrypt(message, recipient.public)",
+      "print decrypt(envelope, recipient.private)",
+      "print \"Private key: {recipient.private}\""
+    ],
+    "description": "TITUS • encrypt"
+  },
+  "jsoncsv": {
+    "prefix": "titus-jsoncsv",
+    "body": [
+      "type Item",
+      "  name: text",
+      "  count: number",
+      "",
+      "items = [Item(\"Carnet, A5\", 2), Item(\"Stylo\", 3)]",
+      "encoded = json_text(items)",
+      "print encoded",
+      "",
+      "rows = csv_parse(csv_text(json_parse(encoded)))",
+      "total = 0",
+      "for each row in rows",
+      "  total = total + number(row.count)",
+      "print \"Total = {total}\""
+    ],
+    "description": "TITUS • jsoncsv"
+  },
+  "stock": {
+    "prefix": "titus-once",
+    "body": [
+      "allow database \":memory:\"",
+      "db = database(\":memory:\")",
+      "db sql",
+      "  CREATE TABLE stock (item TEXT PRIMARY KEY, units INTEGER)",
+      "db sql",
+      "  INSERT INTO stock VALUES ('A5', 10)",
+      "",
+      "quantity = 2",
+      "for each delivery in [\"order-42\", \"order-42\", \"order-42\"]",
+      "  once(db, \"shop-7/dispatch\", delivery)",
+      "    db sql",
+      "      UPDATE stock SET units = units - {quantity}",
+      "      WHERE item = 'A5' AND {quantity} > 0 AND units >= {quantity}",
+      "",
+      "rows = db sql",
+      "  SELECT units FROM stock WHERE item = 'A5'",
+      "left = rows[0].units",
+      "print \"Stock initial = 10\"",
+      "print \"Unités réservées = \" + text(10 - left)",
+      "print \"Stock restant = {left}\""
+    ],
+    "description": "Apply each order ID once in a local SQLite database"
+  }
+}

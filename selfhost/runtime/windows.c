@@ -136,7 +136,7 @@ static int launch(const char *file,char *line,STARTUPINFOA *start,HANDLE *child)
 int win_build(const char *kit,const char *src,size_t len,const char *dest){
     char gcc[MAX_PATH],temp[MAX_PATH],folder[MAX_PATH],c[MAX_PATH+16],exe[MAX_PATH+16],line[32768];
     const char *search=getenv("PATH");
-    if(!search||strlen(kit)>12000||strchr(kit,'"'))return 0;
+    if(!search||strlen(kit)>9000||strchr(kit,'"'))return 0;
     DWORD n=SearchPathA(search,"gcc.exe",NULL,sizeof gcc,gcc,NULL);
     if(!n||n>=sizeof gcc)return 0;
     n=GetTempPathA(sizeof temp,temp);
@@ -231,4 +231,74 @@ int win_module_dir(const char *path){
     DWORD attr=GetFileAttributesA(path);
     return attr!=INVALID_FILE_ATTRIBUTES && (attr&FILE_ATTRIBUTE_DIRECTORY)
         && !(attr&FILE_ATTRIBUTE_REPARSE_POINT);
+}
+
+/* Run the very same bundled server as the POSIX demo. Its first line reports
+   the actual port. Only the local temporary program uses a child process. */
+static char demo_dir[MAX_PATH];
+static HANDLE listener,reader;
+static void demo_release(void){
+    if(listener){
+        if(WaitForSingleObject(listener,0)==WAIT_TIMEOUT){
+            TerminateProcess(listener,1);
+            WaitForSingleObject(listener,2000);
+        }
+        CloseHandle(listener);listener=NULL;
+    }
+    if(reader){CloseHandle(reader);reader=NULL;}
+    const char *files[]={"buyer.pem","buyer.pub","items.csv","server.titus","stock.db","shop.db",
+                         "stock.db-journal","shop.db-journal",NULL};
+    for(int i=0;files[i];i++){
+        char path[MAX_PATH+32];
+        sprintf(path,"%s/%s",demo_dir,files[i]);DeleteFileA(path);
+    }
+    RemoveDirectoryA(demo_dir);
+}
+char *win_demo_home(const char *id){
+    char temp[MAX_PATH];
+    DWORD n=GetTempPathA(sizeof temp,temp);
+    if(!n||n>MAX_PATH-72||demo_dir[0]||temp[1]!=':')return NULL;
+    snprintf(demo_dir,sizeof demo_dir,"%stitus-%s",temp,id);
+    for(char *p=demo_dir;*p;p++)if(*p=='\\')*p='/';
+    if(!CreateDirectoryA(demo_dir,NULL))return NULL;
+    if(atexit(demo_release)){RemoveDirectoryA(demo_dir);return NULL;}
+    return demo_dir;
+}
+int win_demo_start(void){
+    const char *app=win_self();
+    if(!app||!demo_dir[0]||listener||strlen(app)>32000)return 0;
+    SECURITY_ATTRIBUTES sa={sizeof sa,NULL,TRUE};
+    HANDLE writer=NULL;
+    if(!CreatePipe(&reader,&writer,&sa,0))return 0;
+    char line[32768];
+    snprintf(line,sizeof line,"\"%s\" run \"%s/server.titus\"",app,demo_dir);
+    STARTUPINFOA si={0};
+    si.dwFlags=STARTF_USESTDHANDLES;
+    si.hStdOutput=writer;
+    si.hStdError=GetStdHandle(STD_ERROR_HANDLE);
+    si.hStdInput=GetStdHandle(STD_INPUT_HANDLE);
+    int ok=SetHandleInformation(reader,HANDLE_FLAG_INHERIT,0)&&launch(app,line,&si,&listener);
+    CloseHandle(writer);return ok;
+}
+int win_demo_port(void){
+    ULONGLONG until=GetTickCount64()+10000;
+    char line[100]={0};size_t len=0;
+    while(reader && len<sizeof line-1 && GetTickCount64()<until){
+        DWORD n=0;
+        if(!PeekNamedPipe(reader,NULL,0,NULL,&n,NULL))return 0;
+        if(!n){Sleep(10);continue;}
+        if(!ReadFile(reader,line+len,1,&n,NULL)||n!=1)return 0;
+        if(line[len++]=='\n'){
+            int port=0;
+            if(sscanf(line,"TITUS API http://127.0.0.1:%d",&port)!=1)return 0;
+            return port>0&&port<=65535?port:0;
+        }
+    }
+    return 0;
+}
+int win_demo_end(void){
+    if(!listener||WaitForSingleObject(listener,10000)!=WAIT_OBJECT_0)return 0;
+    int ok=finished(listener);
+    listener=NULL;
+    return ok;
 }

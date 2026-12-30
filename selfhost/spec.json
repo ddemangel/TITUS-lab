@@ -71,6 +71,18 @@
       "titus",
       "demo",
       "shop"
+    ],
+    "play": [
+      "titus",
+      "play"
+    ],
+    "snapshot": [
+      "titus",
+      "check",
+      "FILE.titus",
+      "--against",
+      "BACKUP.db",
+      "--json"
     ]
   },
   "diagnostics": {
@@ -199,6 +211,54 @@
     "errors": {
       "form": "try\n  ensure(false, \"stop\")\ncatch error\n  print error\n",
       "coverage": "Selected local runtime failures. No general unwinding across calls."
+    },
+    "play": {
+      "stdin": "A standalone UTF-8 program, optional in-memory SQLite, no modules or file/network permissions",
+      "isolation": "Application policy only. The offline deployment adds a separate OS boundary."
+    },
+    "decimal": {
+      "operators": [
+        "+",
+        "-",
+        "*",
+        "/"
+      ],
+      "integerDigits": 38,
+      "fractionalDigits": 28,
+      "rounding": "Arithmetic reports overflow or excess precision. Literals and comparisons retain their own precision."
+    },
+    "mixedLists": {
+      "storage": "JSON values for mixed literals",
+      "index": "From zero. Use number(element) for a whole number.",
+      "display": "JSON array"
+    },
+    "protectedCalls": {
+      "coverage": "Try protects supported operations through ordinary, recursive and nested user function calls. Fatal runtime errors still stop execution."
+    },
+    "native": {
+      "directBytes": 8388608,
+      "compactBytes": 262144,
+      "builds": [
+        "linux-x86_64",
+        "macos-arm64",
+        "windows-x86_64"
+      ],
+      "C11": "Requires a compatible local compiler and development libraries."
+    },
+    "connection": {
+      "origins": [
+        "http://127.0.0.1:PORT"
+      ],
+      "defaultBytes": 1048576,
+      "minBytes": 1024,
+      "maxBytes": 16777216,
+      "environment": "TITUS_HTTP_MAX_BYTES",
+      "tls": "Separate authenticated reverse proxy"
+    },
+    "credentials": {
+      "file": "TITUS_KEY_PASSWORD_FILE",
+      "legacy": "TITUS_KEY_PASSWORD",
+      "format": "Exactly one source, 64 lowercase hexadecimal digits. Private files may end with LF or CRLF."
     }
   },
   "numeric": {

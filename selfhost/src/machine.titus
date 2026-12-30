@@ -491,14 +491,63 @@ function instruction(m, f, op, line)
   external(m, service)
   return saveReg(m, f, x)
 
+# Validate both the declared capabilities and the actual lowered resources.
+# A portable binary must obey the policy of its destination host too.
+function filePermission(operation)
+  if operation == "database"
+    return "database"
+  if has(" read_text read_lines read_base64 file_sha256 ", " " + operation + " ")
+    return "read"
+  if operation == "write_text" or operation == "write_base64"
+    return "write"
+  if has(" save_key load_signing_keys load_encryption_keys ", " " + operation + " ")
+    return "key"
+  return ""
+
 function capabilities(app, target)
-  # The host kits share the entire runtime service table.
-  return true
+  ensure(locate(["linux-x86_64", "linux-arm64", "macos-arm64", "macos-x86_64", "windows-x86_64"], target) >= 0, "unsupported host policy")
+  bindings = [""]
+  client = false
+  server = false
+  for each grant in app.allowed
+    split = zFind(grant, " ", 0)
+    ensure(split > 0, "invalid permission")
+    scope = zSlice(grant, 0, split)
+    resource = zSlice(grant, split + 1, zSize(grant))
+    if scope == "listen" or scope == "network"
+      ensure(zOrigin(resource, scope == "listen"), "permission requires a loopback origin")
+      client = client or scope == "network"
+      server = server or scope == "listen"
+    else
+      ensure(locate(["read", "write", "key", "database"], scope) >= 0, "unknown file permission")
+      memory = scope == "database" and resource == ":memory:"
+      if not memory
+        ensure(not has(resource, ":"), "permission requires an adjacent file without streams")
+        if target == "windows-x86_64"
+          ensure(not ends(resource, ".") and not ends(resource, " ") and zFind(app.base, "//", 0) != 0, "permission requires a local file")
+          stem = zLower(zSplit(resource, ".")[0])
+          ensure(locate(["con", "aux", "prn", "nul", "conin$", "conout$", "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9", "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9"], stem) < 0, "permission denies device names")
+      append(bindings, scope + " " + permission(app, scope, resource))
+  for each fun in app.procs
+    for each index in range(0, len(fun.ops))
+      op = fun.ops[index]
+      if op.name == "builtin" and not app.tool
+        zLocation(op.line)
+        scope = filePermission(op.data)
+        if scope != ""
+          ensure(index > 0 and len(op.args) > 0, "permission requires a literal file")
+          source = fun.ops[index - 1]
+          ensure(source.name == "text" and source.out == op.args[0] and locate(bindings, scope + " " + source.data) > 0, "permission denied for lowered file operation")
+        if has(" zGet zStart zMany zStream ", " " + op.data + " ")
+          ensure(client, "missing network permission")
+        if op.data == "zListen"
+          ensure(server, "missing listener permission")
+  return len(bindings) > 0
 
 function direct(app, target, dest)
   capabilities(app, target)
   ensure(has(" linux-x86_64 linux-arm64 macos-arm64 macos-x86_64 windows-x86_64 ", " " + target + " "), "unknown machine target")
-  m = Machine(target == "linux-arm64" or target == "macos-arm64", target == "windows-x86_64", zBuffer(), [], [], [], [], 0, not app.tool and zFind(target, "linux-", 0) == 0)
+  m = Machine(target == "linux-arm64" or target == "macos-arm64", target == "windows-x86_64", zBuffer(), [], [], [], [], 0, not app.tool)
   for each f in app.procs
     if not app.tool
       for each j in range(0, len(f.ops))

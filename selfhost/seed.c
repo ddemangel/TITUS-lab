@@ -91,82 +91,83 @@ static N fn87(Obj *a0,Obj *a1,N a2,N a3);
 static N fn88(Obj *a0,Obj *a1,Obj *a2);
 static N fn89(Obj *a0,Obj *a1,N a2);
 static N fn90(Obj *a0,Obj *a1);
-static Obj *fn91(void);
-static Obj *fn92(Obj *a0,Obj *a1,Obj *a2);
-static N fn93(Obj *a0,Obj *a1);
-static N fn94(Obj *a0,Obj *a1,Obj *a2,Obj *a3,Obj *a4,Obj *a5);
-static N fn95(N a0);
-static N fn96(Obj *a0,Obj *a1,Obj *a2,N a3);
-static N fn97(Obj *a0,Obj *a1,Obj *a2,Obj *a3);
+static Obj *fn91(Obj *a0);
+static Obj *fn92(void);
+static Obj *fn93(Obj *a0,Obj *a1,Obj *a2);
+static N fn94(Obj *a0,Obj *a1);
+static N fn95(Obj *a0,Obj *a1,Obj *a2,Obj *a3,Obj *a4,Obj *a5);
+static N fn96(N a0);
+static N fn97(Obj *a0,Obj *a1,Obj *a2,N a3);
 static N fn98(Obj *a0,Obj *a1,Obj *a2,Obj *a3);
-static N fn99(Obj *a0);
+static N fn99(Obj *a0,Obj *a1,Obj *a2,Obj *a3);
 static N fn100(Obj *a0);
-static N fn101(Obj *a0,Obj *a1);
-static Obj *fn102(Obj *a0);
-static Obj *fn103(Obj *a0,Obj *a1,Obj *a2,Obj *a3);
-static Obj *fn104(Obj *a0,N a1);
-static N fn105(Obj *a0,Obj *a1);
-static Obj *fn106(Obj *a0,N a1,N a2);
-static N fn107(Obj *a0,Obj *a1,Obj *a2,N a3);
-static Obj *fn108(Obj *a0,N a1);
+static N fn101(Obj *a0);
+static N fn102(Obj *a0,Obj *a1);
+static Obj *fn103(Obj *a0);
+static Obj *fn104(Obj *a0,Obj *a1,Obj *a2,Obj *a3);
+static Obj *fn105(Obj *a0,N a1);
+static N fn106(Obj *a0,Obj *a1);
+static Obj *fn107(Obj *a0,N a1,N a2);
+static N fn108(Obj *a0,Obj *a1,Obj *a2,N a3);
 static Obj *fn109(Obj *a0,N a1);
-static Obj *fn110(Obj *a0);
-static Obj *fn111(Obj *a0,N a1,N a2);
-static Obj *fn112(Obj *a0,N a1);
+static Obj *fn110(Obj *a0,N a1);
+static Obj *fn111(Obj *a0);
+static Obj *fn112(Obj *a0,N a1,N a2);
 static Obj *fn113(Obj *a0,N a1);
-static N fn114(Obj *a0,Obj *a1,N a2,N a3);
-static Obj *fn115(Obj *a0,Obj *a1);
-static N fn116(Obj *a0,Obj *a1);
-static Obj *fn117(Obj *a0);
+static Obj *fn114(Obj *a0,N a1);
+static N fn115(Obj *a0,Obj *a1,N a2,N a3);
+static Obj *fn116(Obj *a0,Obj *a1);
+static N fn117(Obj *a0,Obj *a1);
 static Obj *fn118(Obj *a0);
 static Obj *fn119(Obj *a0);
-static Obj *fn120(Obj *a0,Obj *a1,N a2);
-static Obj *fn121(Obj *a0);
-static Obj *fn122(Obj *a0,Obj *a1);
-static Obj *fn123(Obj *a0);
-static N fn124(Obj *a0,Obj *a1,Obj *a2);
-static Obj *fn125(Obj *a0,Obj *a1);
-static Obj *fn126(Obj *a0,Obj *a1,Obj *a2,N a3);
-static Obj *fn127(Obj *a0,Obj *a1,Obj *a2);
-static Obj *fn128(Obj *a0,Obj *a1);
-static N fn129(Obj *a0,N a1,Obj *a2,Obj *a3);
-static N fn130(Obj *a0,Obj *a1,Obj *a2);
-static Obj *fn131(Obj *a0);
+static Obj *fn120(Obj *a0);
+static Obj *fn121(Obj *a0,Obj *a1,N a2);
+static Obj *fn122(Obj *a0);
+static Obj *fn123(Obj *a0,Obj *a1);
+static Obj *fn124(Obj *a0);
+static N fn125(Obj *a0,Obj *a1,Obj *a2);
+static Obj *fn126(Obj *a0,Obj *a1);
+static Obj *fn127(Obj *a0,Obj *a1,Obj *a2,N a3);
+static Obj *fn128(Obj *a0,Obj *a1,Obj *a2);
+static Obj *fn129(Obj *a0,Obj *a1);
+static N fn130(Obj *a0,N a1,Obj *a2,Obj *a3);
+static N fn131(Obj *a0,Obj *a1,Obj *a2);
 static Obj *fn132(Obj *a0);
 static Obj *fn133(Obj *a0);
-static N fn134(Obj *a0,N a1);
+static Obj *fn134(Obj *a0);
 static N fn135(Obj *a0,N a1);
-static Obj *fn136(Obj *a0,N a1);
-static Obj *fn137(Obj *a0,N a1,Obj *a2);
-static N fn138(Obj *a0,Obj *a1,Obj *a2,N a3);
-static Obj *fn139(Obj *a0,N a1);
-static N fn140(Obj *a0,Obj *a1,Obj *a2,Obj *a3);
-static Obj *fn141(Obj *a0,Obj *a1);
-static Obj *fn142(Obj *a0,Obj *a1,Obj *a2,Obj *a3,N a4);
-static N fn143(Obj *a0,Obj *a1);
-static N fn144(Obj *a0,Obj *a1,Obj *a2);
-static N fn145(Obj *a0,Obj *a1);
-static N fn146(Obj *a0,N a1);
-static N fn147(Obj *a0,N a1,N a2);
-static N fn148(N a0);
-static N fn149(Obj *a0,Obj *a1);
-static N fn150(Obj *a0,N a1);
-static N fn151(Obj *a0,N a1,N a2);
-static N fn152(Obj *a0,N a1);
-static N fn153(N a0);
-static N fn154(Obj *a0,Obj *a1,Obj *a2,N a3);
-static N fn155(Obj *a0,Obj *a1,Obj *a2);
-static N fn156(Obj *a0,N a1,Obj *a2);
-static N fn157(Obj *a0,N a1,N a2,N a3);
-static N fn158(Obj *a0,N a1,N a2);
-static N fn159(Obj *a0,Obj *a1,N a2);
-static N fn160(Obj *a0,N a1,N a2);
-static N fn161(Obj *a0,Obj *a1,N a2);
-static N fn162(Obj *a0,N a1);
-static N fn163(Obj *a0,Obj *a1);
-static N fn164(Obj *a0);
-static N fn165(Obj *a0,Obj *a1,N a2);
-static N fn166(Obj *a0,Obj *a1);
+static N fn136(Obj *a0,N a1);
+static Obj *fn137(Obj *a0,N a1);
+static Obj *fn138(Obj *a0,N a1,Obj *a2);
+static N fn139(Obj *a0,Obj *a1,Obj *a2,N a3);
+static Obj *fn140(Obj *a0,N a1);
+static N fn141(Obj *a0,Obj *a1,Obj *a2,Obj *a3);
+static Obj *fn142(Obj *a0,Obj *a1);
+static Obj *fn143(Obj *a0,Obj *a1,Obj *a2,Obj *a3,N a4);
+static N fn144(Obj *a0,Obj *a1);
+static N fn145(Obj *a0,Obj *a1,Obj *a2);
+static N fn146(Obj *a0,Obj *a1);
+static N fn147(Obj *a0,N a1);
+static N fn148(Obj *a0,N a1,N a2);
+static N fn149(N a0);
+static N fn150(Obj *a0,Obj *a1);
+static N fn151(Obj *a0,N a1);
+static N fn152(Obj *a0,N a1,N a2);
+static N fn153(Obj *a0,N a1);
+static N fn154(N a0);
+static N fn155(Obj *a0,Obj *a1,Obj *a2,N a3);
+static N fn156(Obj *a0,Obj *a1,Obj *a2);
+static N fn157(Obj *a0,N a1,Obj *a2);
+static N fn158(Obj *a0,N a1,N a2,N a3);
+static N fn159(Obj *a0,N a1,N a2);
+static N fn160(Obj *a0,Obj *a1,N a2);
+static N fn161(Obj *a0,N a1,N a2);
+static N fn162(Obj *a0,Obj *a1,N a2);
+static N fn163(Obj *a0,N a1);
+static N fn164(Obj *a0,Obj *a1);
+static N fn165(Obj *a0);
+static N fn166(Obj *a0,Obj *a1,N a2);
+static N fn167(Obj *a0,Obj *a1);
 static Obj *fn0(void){
 rt_enter();
 Obj *answer=0;
@@ -179,7 +180,7 @@ return answer;}
 static N fn1(Obj *a0){
 rt_enter();
 N answer=0;
-Obj *p[384]={0};
+Obj *p[381]={0};
 rt_put(&p[0],rt_copy(a0));
 N v1=0;
 N v2=0;
@@ -342,66 +343,64 @@ N v268=0;
 N v270=0;
 N v272=0;
 N v276=0;
-N v277=0;
-N v279=0;
-N v281=0;
-N v283=0;
+N v278=0;
+N v280=0;
+N v288=0;
+N v289=0;
+N v290=0;
 N v291=0;
 N v292=0;
-N v293=0;
 N v294=0;
-N v295=0;
-N v297=0;
-N v299=0;
+N v296=0;
+N v298=0;
+N v300=0;
 N v301=0;
+N v302=0;
 N v303=0;
-N v304=0;
 N v305=0;
-N v306=0;
-N v308=0;
-N v310=0;
-N v314=0;
+N v307=0;
+N v311=0;
+N v313=0;
+N v315=0;
 N v316=0;
-N v318=0;
 N v319=0;
+N v320=0;
+N v321=0;
 N v322=0;
 N v323=0;
 N v324=0;
-N v325=0;
-N v326=0;
 N v327=0;
-N v330=0;
-N v331=0;
+N v328=0;
+N v329=0;
 N v332=0;
+N v334=0;
 N v335=0;
 N v337=0;
-N v338=0;
+N v339=0;
 N v340=0;
-N v342=0;
 N v343=0;
+N v344=0;
 N v346=0;
 N v347=0;
 N v349=0;
-N v350=0;
+N v351=0;
 N v352=0;
+N v353=0;
 N v354=0;
 N v355=0;
 N v356=0;
-N v357=0;
-N v358=0;
 N v359=0;
-N v362=0;
-N v364=0;
+N v361=0;
+N v363=0;
 N v366=0;
+N v367=0;
 N v369=0;
-N v370=0;
-N v372=0;
-N v374=0;
-N v376=0;
+N v371=0;
+N v373=0;
+N v375=0;
+N v377=0;
 N v378=0;
-N v380=0;
 N v381=0;
-N v384=0;
 v1=rt_length(p[0]);
 v2=1LL;
 v3=v1==v2;
@@ -512,9 +511,9 @@ rt_put(&p[76],rt_get_o(p[54],3));
 v77=0LL;
 rt_put(&p[78],rt_get_o(p[76],v77));
 rt_put(&p[79],rt_list());
-rt_put(&p[80],fn91());
+rt_put(&p[80],fn92());
 rt_push_o(p[79],p[80]);
-rt_put(&p[82],fn92(p[54],p[78],p[79]));
+rt_put(&p[82],fn93(p[54],p[78],p[79]));
 v83=true;
 answer=v83;
 goto leave;
@@ -522,7 +521,7 @@ L103:
 rt_put(&p[84],rt_literal("parallel"));
 v85=rt_equal(p[7],p[84]);
 if(!v85)goto L108;
-v86=fn99(p[0]);
+v86=fn100(p[0]);
 answer=v86;
 goto leave;
 L108:
@@ -716,7 +715,7 @@ v205=v203==v204;
 if(!v205)goto L276;
 v206=2LL;
 rt_put(&p[207],rt_get_o(p[0],v206));
-v208=fn100(p[207]);
+v208=fn101(p[207]);
 answer=v208;
 goto leave;
 L276:
@@ -797,19 +796,19 @@ v250=v254;
 L343:
 rt_put(&p[255],rt_literal("expected --to titus, python or rust"));
 v256=rt_ensure(v250,p[255]);
-rt_put(&p[257],fn102(p[200]));
+rt_put(&p[257],fn103(p[200]));
 v258=4LL;
 rt_put(&p[259],rt_get_o(p[0],v258));
-rt_put(&p[260],fn103(p[233],p[257],p[259],p[235]));
+rt_put(&p[260],fn104(p[233],p[257],p[259],p[235]));
 rt_put(&p[261],rt_copy(p[260]));
 v262=5LL;
 v263=4LL;
 rt_put(&p[264],rt_get_o(p[0],v263));
-v265=fn129(p[0],v262,p[261],p[264]);
+v265=fn130(p[0],v262,p[261],p[264]);
 answer=v265;
 goto leave;
 L355:
-rt_put(&p[266],fn102(p[200]));
+rt_put(&p[266],fn103(p[200]));
 rt_put(&p[267],rt_literal("titus"));
 v268=rt_equal(p[266],p[267]);
 rt_put(&p[269],rt_literal("expected a TITUS program"));
@@ -818,174 +817,168 @@ rt_put(&p[271],rt_literal("self"));
 v272=rt_equal(p[7],p[271]);
 rt_put(&p[273],fn16(p[233],p[235],v272,p[131]));
 rt_put(&p[274],rt_copy(p[273]));
-rt_put(&p[275],rt_literal("check"));
-v276=rt_equal(p[7],p[275]);
-v277=v276;
-if(v276)goto L371;
-rt_put(&p[278],rt_literal("run"));
-v279=rt_equal(p[7],p[278]);
-v277=v279;
-L371:
-if(!v277)goto L374;
-rt_put(&p[280],r_zHost());
-v281=fn90(p[274],p[280]);
-L374:
-rt_put(&p[282],rt_literal("check"));
-v283=rt_equal(p[7],p[282]);
-if(!v283)goto L402;
-if(!v181)goto L388;
-rt_put(&p[284],rt_literal(""));
-rt_put(&p[285],rt_literal("{"));
-rt_put(&p[286],rt_join(p[284],p[285]));
-rt_put(&p[287],rt_literal("\042ok\042:true,\042diagnostics\042:[]"));
-rt_put(&p[288],rt_join(p[286],p[287]));
-rt_put(&p[289],rt_literal("}"));
-rt_put(&p[290],rt_join(p[288],p[289]));
-rt_print(p[290]);
-v291=true;
-answer=v291;
+rt_put(&p[275],rt_literal("self"));
+v276=!rt_equal(p[7],p[275]);
+if(!v276)goto L369;
+rt_put(&p[277],r_zHost());
+v278=fn90(p[274],p[277]);
+L369:
+rt_put(&p[279],rt_literal("check"));
+v280=rt_equal(p[7],p[279]);
+if(!v280)goto L397;
+if(!v181)goto L383;
+rt_put(&p[281],rt_literal(""));
+rt_put(&p[282],rt_literal("{"));
+rt_put(&p[283],rt_join(p[281],p[282]));
+rt_put(&p[284],rt_literal("\042ok\042:true,\042diagnostics\042:[]"));
+rt_put(&p[285],rt_join(p[283],p[284]));
+rt_put(&p[286],rt_literal("}"));
+rt_put(&p[287],rt_join(p[285],p[286]));
+rt_print(p[287]);
+v288=true;
+answer=v288;
 goto leave;
-L388:
-v292=rt_length(p[0]);
-v293=3LL;
-v294=v292==v293;
-v295=v294;
-if(v294)goto L396;
-rt_put(&p[296],rt_literal(""));
-v297=!rt_equal(p[131],p[296]);
-v295=v297;
-L396:
-rt_put(&p[298],rt_literal("usage: titus check FILE.titus [--against BACKUP.db]"));
-v299=rt_ensure(v295,p[298]);
-rt_put(&p[300],rt_literal("OK"));
-rt_print(p[300]);
-v301=true;
-answer=v301;
+L383:
+v289=rt_length(p[0]);
+v290=3LL;
+v291=v289==v290;
+v292=v291;
+if(v291)goto L391;
+rt_put(&p[293],rt_literal(""));
+v294=!rt_equal(p[131],p[293]);
+v292=v294;
+L391:
+rt_put(&p[295],rt_literal("usage: titus check FILE.titus [--against BACKUP.db]"));
+v296=rt_ensure(v292,p[295]);
+rt_put(&p[297],rt_literal("OK"));
+rt_print(p[297]);
+v298=true;
+answer=v298;
 goto leave;
-L402:
-rt_put(&p[302],rt_literal("run"));
-v303=rt_equal(p[7],p[302]);
-if(!v303)goto L419;
-v304=rt_length(p[0]);
-v305=3LL;
-v306=v304<=v305;
-rt_put(&p[307],rt_literal("usage: titus run FILE.titus"));
-v308=rt_ensure(v306,p[307]);
-rt_put(&p[309],rt_get_o(p[274],3));
-v310=0LL;
-rt_put(&p[311],rt_get_o(p[309],v310));
-rt_put(&p[312],rt_list());
-rt_put(&p[313],fn91());
-rt_push_o(p[312],p[313]);
-rt_put(&p[315],fn92(p[274],p[311],p[312]));
-v316=true;
-answer=v316;
+L397:
+rt_put(&p[299],rt_literal("run"));
+v300=rt_equal(p[7],p[299]);
+if(!v300)goto L414;
+v301=rt_length(p[0]);
+v302=3LL;
+v303=v301<=v302;
+rt_put(&p[304],rt_literal("usage: titus run FILE.titus"));
+v305=rt_ensure(v303,p[304]);
+rt_put(&p[306],rt_get_o(p[274],3));
+v307=0LL;
+rt_put(&p[308],rt_get_o(p[306],v307));
+rt_put(&p[309],rt_list());
+rt_put(&p[310],fn92());
+rt_push_o(p[309],p[310]);
+rt_put(&p[312],fn93(p[274],p[308],p[309]));
+v313=true;
+answer=v313;
 goto leave;
-L419:
-rt_put(&p[317],rt_literal("emit"));
-v318=rt_equal(p[7],p[317]);
-if(!v318)goto L427;
-v319=3LL;
-rt_put(&p[320],fn131(p[274]));
-rt_put(&p[321],rt_literal("c"));
-v322=fn129(p[0],v319,p[320],p[321]);
-answer=v322;
+L414:
+rt_put(&p[314],rt_literal("emit"));
+v315=rt_equal(p[7],p[314]);
+if(!v315)goto L422;
+v316=3LL;
+rt_put(&p[317],fn132(p[274]));
+rt_put(&p[318],rt_literal("c"));
+v319=fn130(p[0],v316,p[317],p[318]);
+answer=v319;
 goto leave;
-L427:
-v323=rt_length(p[0]);
-v324=7LL;
-v325=v323==v324;
-v326=v325;
-if(!v325)goto L437;
-v327=3LL;
-rt_put(&p[328],rt_get_o(p[0],v327));
-rt_put(&p[329],rt_literal("--target"));
-v330=rt_equal(p[328],p[329]);
-v326=v330;
-L437:
-v331=v326;
-if(!v326)goto L444;
-v332=5LL;
-rt_put(&p[333],rt_get_o(p[0],v332));
-rt_put(&p[334],rt_literal("-o"));
-v335=rt_equal(p[333],p[334]);
-v331=v335;
-L444:
-if(!v331)goto L469;
-rt_put(&p[336],rt_literal("self"));
+L422:
+v320=rt_length(p[0]);
+v321=7LL;
+v322=v320==v321;
+v323=v322;
+if(!v322)goto L432;
+v324=3LL;
+rt_put(&p[325],rt_get_o(p[0],v324));
+rt_put(&p[326],rt_literal("--target"));
+v327=rt_equal(p[325],p[326]);
+v323=v327;
+L432:
+v328=v323;
+if(!v323)goto L439;
+v329=5LL;
+rt_put(&p[330],rt_get_o(p[0],v329));
+rt_put(&p[331],rt_literal("-o"));
+v332=rt_equal(p[330],p[331]);
+v328=v332;
+L439:
+if(!v328)goto L464;
+rt_put(&p[333],rt_literal("self"));
+v334=rt_equal(p[7],p[333]);
+v335=v334;
+if(v334)goto L447;
+rt_put(&p[336],rt_literal("build"));
 v337=rt_equal(p[7],p[336]);
-v338=v337;
-if(v337)goto L452;
-rt_put(&p[339],rt_literal("build"));
-v340=rt_equal(p[7],p[339]);
-v338=v340;
-L452:
-rt_put(&p[341],rt_literal("unexpected target"));
-v342=rt_ensure(v338,p[341]);
-v343=4LL;
-rt_put(&p[344],rt_get_o(p[0],v343));
-rt_put(&p[345],rt_literal("c11"));
-v346=rt_equal(p[344],p[345]);
-if(!v346)goto L463;
-v347=6LL;
+v335=v337;
+L447:
+rt_put(&p[338],rt_literal("unexpected target"));
+v339=rt_ensure(v335,p[338]);
+v340=4LL;
+rt_put(&p[341],rt_get_o(p[0],v340));
+rt_put(&p[342],rt_literal("c11"));
+v343=rt_equal(p[341],p[342]);
+if(!v343)goto L458;
+v344=6LL;
+rt_put(&p[345],rt_get_o(p[0],v344));
+v346=fn144(p[274],p[345]);
+answer=v346;
+goto leave;
+L458:
+v347=4LL;
 rt_put(&p[348],rt_get_o(p[0],v347));
-v349=fn143(p[274],p[348]);
-answer=v349;
+v349=6LL;
+rt_put(&p[350],rt_get_o(p[0],v349));
+v351=fn145(p[274],p[348],p[350]);
+answer=v351;
 goto leave;
-L463:
-v350=4LL;
-rt_put(&p[351],rt_get_o(p[0],v350));
-v352=6LL;
-rt_put(&p[353],rt_get_o(p[0],v352));
-v354=fn144(p[274],p[351],p[353]);
-answer=v354;
+L464:
+v352=rt_length(p[0]);
+v353=5LL;
+v354=v352==v353;
+v355=v354;
+if(!v354)goto L474;
+v356=3LL;
+rt_put(&p[357],rt_get_o(p[0],v356));
+rt_put(&p[358],rt_literal("-o"));
+v359=rt_equal(p[357],p[358]);
+v355=v359;
+L474:
+rt_put(&p[360],rt_literal("expected -o FILE; see titus --help"));
+v361=rt_ensure(v355,p[360]);
+rt_put(&p[362],rt_literal("build"));
+v363=rt_equal(p[7],p[362]);
+if(!v363)goto L492;
+rt_put(&p[364],r_zHost());
+rt_put(&p[365],rt_literal("c11"));
+v366=rt_equal(p[364],p[365]);
+if(!v366)goto L487;
+v367=4LL;
+rt_put(&p[368],rt_get_o(p[0],v367));
+v369=fn144(p[274],p[368]);
+answer=v369;
 goto leave;
-L469:
-v355=rt_length(p[0]);
-v356=5LL;
-v357=v355==v356;
-v358=v357;
-if(!v357)goto L479;
-v359=3LL;
-rt_put(&p[360],rt_get_o(p[0],v359));
-rt_put(&p[361],rt_literal("-o"));
-v362=rt_equal(p[360],p[361]);
-v358=v362;
-L479:
-rt_put(&p[363],rt_literal("expected -o FILE; see titus --help"));
-v364=rt_ensure(v358,p[363]);
-rt_put(&p[365],rt_literal("build"));
-v366=rt_equal(p[7],p[365]);
-if(!v366)goto L497;
-rt_put(&p[367],r_zHost());
-rt_put(&p[368],rt_literal("c11"));
-v369=rt_equal(p[367],p[368]);
-if(!v369)goto L492;
-v370=4LL;
-rt_put(&p[371],rt_get_o(p[0],v370));
-v372=fn143(p[274],p[371]);
-answer=v372;
+L487:
+rt_put(&p[370],r_zHost());
+v371=4LL;
+rt_put(&p[372],rt_get_o(p[0],v371));
+v373=fn145(p[274],p[370],p[372]);
+answer=v373;
 goto leave;
 L492:
-rt_put(&p[373],r_zHost());
-v374=4LL;
-rt_put(&p[375],rt_get_o(p[0],v374));
-v376=fn144(p[274],p[373],p[375]);
-answer=v376;
-goto leave;
-L497:
-rt_put(&p[377],rt_literal("self"));
-v378=rt_equal(p[7],p[377]);
-rt_put(&p[379],rt_literal("unknown command; see titus --help"));
-v380=rt_ensure(v378,p[379]);
-v381=4LL;
-rt_put(&p[382],rt_get_o(p[0],v381));
-rt_put(&p[383],fn131(p[274]));
-v384=r_zSave(p[382],p[383]);
-answer=v384;
+rt_put(&p[374],rt_literal("self"));
+v375=rt_equal(p[7],p[374]);
+rt_put(&p[376],rt_literal("unknown command; see titus --help"));
+v377=rt_ensure(v375,p[376]);
+v378=4LL;
+rt_put(&p[379],rt_get_o(p[0],v378));
+rt_put(&p[380],fn132(p[274]));
+v381=r_zSave(p[379],p[380]);
+answer=v381;
 goto leave;
 leave:
-rt_leave(p,384);
+rt_leave(p,381);
 return answer;}
 static N fn2(void){
 rt_enter();
@@ -14991,17 +14984,523 @@ return answer;}
 static N fn90(Obj *a0,Obj *a1){
 rt_enter();
 N answer=0;
-Obj *p[2]={0};
+Obj *p[249]={0};
 rt_put(&p[0],rt_copy(a0));
 rt_put(&p[1],rt_copy(a1));
-N v2=0;
-v2=true;
-answer=v2;
+N v8=0;
+N v9=0;
+N v10=0;
+N v11=0;
+N v12=0;
+N v13=0;
+N v14=0;
+N v15=0;
+N v17=0;
+N v20=0;
+N v22=0;
+N v23=0;
+N v24=0;
+N v25=0;
+N v26=0;
+N v29=0;
+N v30=0;
+N v34=0;
+N v35=0;
+N v36=0;
+N v37=0;
+N v38=0;
+N v40=0;
+N v41=0;
+N v44=0;
+N v45=0;
+N v46=0;
+N v50=0;
+N v51=0;
+N v53=0;
+N v55=0;
+N v56=0;
+N v58=0;
+N v59=0;
+N v61=0;
+N v62=0;
+N v64=0;
+N v70=0;
+N v71=0;
+N v72=0;
+N v73=0;
+N v74=0;
+N v75=0;
+N v76=0;
+N v78=0;
+N v80=0;
+N v81=0;
+N v83=0;
+N v84=0;
+N v85=0;
+N v87=0;
+N v88=0;
+N v90=0;
+N v92=0;
+N v94=0;
+N v95=0;
+N v96=0;
+N v98=0;
+N v99=0;
+N v100=0;
+N v103=0;
+N v104=0;
+N v105=0;
+N v106=0;
+N v108=0;
+N v111=0;
+N v140=0;
+N v141=0;
+N v142=0;
+N v143=0;
+N v144=0;
+N v145=0;
+N v146=0;
+N v147=0;
+N v148=0;
+N v149=0;
+N v150=0;
+N v151=0;
+N v152=0;
+N v153=0;
+N v154=0;
+N v155=0;
+N v156=0;
+N v157=0;
+N v158=0;
+N v159=0;
+N v160=0;
+N v161=0;
+N v162=0;
+N v163=0;
+N v164=0;
+N v165=0;
+N v166=0;
+N v168=0;
+N v173=0;
+N v174=0;
+N v177=0;
+N v178=0;
+N v181=0;
+N v182=0;
+N v184=0;
+N v185=0;
+N v186=0;
+N v187=0;
+N v193=0;
+N v194=0;
+N v195=0;
+N v196=0;
+N v197=0;
+N v198=0;
+N v202=0;
+N v203=0;
+N v204=0;
+N v205=0;
+N v207=0;
+N v208=0;
+N v209=0;
+N v211=0;
+N v213=0;
+N v214=0;
+N v219=0;
+N v220=0;
+N v221=0;
+N v223=0;
+N v224=0;
+N v225=0;
+N v226=0;
+N v231=0;
+N v232=0;
+N v233=0;
+N v235=0;
+N v242=0;
+N v244=0;
+N v247=0;
+N v249=0;
+N v250=0;
+N v251=0;
+N v252=0;
+rt_put(&p[2],rt_list());
+rt_put(&p[3],rt_literal("linux-x86_64"));
+rt_put(&p[4],rt_literal("linux-arm64"));
+rt_put(&p[5],rt_literal("macos-arm64"));
+rt_put(&p[6],rt_literal("macos-x86_64"));
+rt_put(&p[7],rt_literal("windows-x86_64"));
+rt_push_o(p[2],p[3]);
+rt_push_o(p[2],p[4]);
+rt_push_o(p[2],p[5]);
+rt_push_o(p[2],p[6]);
+rt_push_o(p[2],p[7]);
+v13=fn18(p[2],p[1]);
+v14=0LL;
+v15=v13>=v14;
+rt_put(&p[16],rt_literal("unsupported host policy"));
+v17=rt_ensure(v15,p[16]);
+rt_put(&p[18],rt_list());
+rt_put(&p[19],rt_literal(""));
+rt_push_o(p[18],p[19]);
+rt_put(&p[21],rt_copy(p[18]));
+v22=false;
+v23=v22;
+v24=false;
+v25=v24;
+v26=0LL;
+rt_put(&p[27],rt_get_o(p[0],4));
+rt_put(&p[28],rt_copy(p[27]));
+L27:
+v29=rt_length(p[28]);
+v30=v26<v29;
+if(!v30)goto L192;
+rt_put(&p[31],rt_get_o(p[28],v26));
+rt_put(&p[32],rt_copy(p[31]));
+rt_put(&p[33],rt_literal(" "));
+v34=0LL;
+v35=r_zFind(p[32],p[33],v34);
+v36=v35;
+v37=0LL;
+v38=v36>v37;
+rt_put(&p[39],rt_literal("invalid permission"));
+v40=rt_ensure(v38,p[39]);
+v41=0LL;
+rt_put(&p[42],r_zSlice(p[32],v41,v36));
+rt_put(&p[43],rt_copy(p[42]));
+v44=1LL;
+v45=rt_plus(v36,v44,0);
+v46=r_zSize(p[32]);
+rt_put(&p[47],r_zSlice(p[32],v45,v46));
+rt_put(&p[48],rt_copy(p[47]));
+rt_put(&p[49],rt_literal("listen"));
+v50=rt_equal(p[43],p[49]);
+v51=v50;
+if(v50)goto L55;
+rt_put(&p[52],rt_literal("network"));
+v53=rt_equal(p[43],p[52]);
+v51=v53;
+L55:
+if(!v51)goto L74;
+rt_put(&p[54],rt_literal("listen"));
+v55=rt_equal(p[43],p[54]);
+v56=r_zOrigin(p[48],v55);
+rt_put(&p[57],rt_literal("permission requires a loopback origin"));
+v58=rt_ensure(v56,p[57]);
+v59=v23;
+if(v23)goto L66;
+rt_put(&p[60],rt_literal("network"));
+v61=rt_equal(p[43],p[60]);
+v59=v61;
+L66:
+v23=v59;
+v62=v25;
+if(v25)goto L72;
+rt_put(&p[63],rt_literal("listen"));
+v64=rt_equal(p[43],p[63]);
+v62=v64;
+L72:
+v25=v62;
+goto L191;
+L74:
+rt_put(&p[65],rt_list());
+rt_put(&p[66],rt_literal("read"));
+rt_put(&p[67],rt_literal("write"));
+rt_put(&p[68],rt_literal("key"));
+rt_put(&p[69],rt_literal("database"));
+rt_push_o(p[65],p[66]);
+rt_push_o(p[65],p[67]);
+rt_push_o(p[65],p[68]);
+rt_push_o(p[65],p[69]);
+v74=fn18(p[65],p[43]);
+v75=0LL;
+v76=v74>=v75;
+rt_put(&p[77],rt_literal("unknown file permission"));
+v78=rt_ensure(v76,p[77]);
+rt_put(&p[79],rt_literal("database"));
+v80=rt_equal(p[43],p[79]);
+v81=v80;
+if(!v80)goto L95;
+rt_put(&p[82],rt_literal(":memory:"));
+v83=rt_equal(p[48],p[82]);
+v81=v83;
+L95:
+v84=v81;
+v85=!v84;
+if(!v85)goto L186;
+rt_put(&p[86],rt_literal(":"));
+v87=fn5(p[48],p[86]);
+v88=!v87;
+rt_put(&p[89],rt_literal("permission requires an adjacent file without streams"));
+v90=rt_ensure(v88,p[89]);
+rt_put(&p[91],rt_literal("windows-x86_64"));
+v92=rt_equal(p[1],p[91]);
+if(!v92)goto L186;
+rt_put(&p[93],rt_literal("."));
+v94=fn3(p[48],p[93]);
+v95=!v94;
+v96=v95;
+if(!v95)goto L115;
+rt_put(&p[97],rt_literal(" "));
+v98=fn3(p[48],p[97]);
+v99=!v98;
+v96=v99;
+L115:
+v100=v96;
+if(!v96)goto L124;
+rt_put(&p[101],rt_get_o(p[0],7));
+rt_put(&p[102],rt_literal("//"));
+v103=0LL;
+v104=r_zFind(p[101],p[102],v103);
+v105=0LL;
+v106=v104!=v105;
+v100=v106;
+L124:
+rt_put(&p[107],rt_literal("permission requires a local file"));
+v108=rt_ensure(v100,p[107]);
+rt_put(&p[109],rt_literal("."));
+rt_put(&p[110],r_zSplit(p[48],p[109]));
+v111=0LL;
+rt_put(&p[112],rt_get_o(p[110],v111));
+rt_put(&p[113],r_zLower(p[112]));
+rt_put(&p[114],rt_copy(p[113]));
+rt_put(&p[115],rt_list());
+rt_put(&p[116],rt_literal("con"));
+rt_put(&p[117],rt_literal("aux"));
+rt_put(&p[118],rt_literal("prn"));
+rt_put(&p[119],rt_literal("nul"));
+rt_put(&p[120],rt_literal("conin$"));
+rt_put(&p[121],rt_literal("conout$"));
+rt_put(&p[122],rt_literal("com1"));
+rt_put(&p[123],rt_literal("com2"));
+rt_put(&p[124],rt_literal("com3"));
+rt_put(&p[125],rt_literal("com4"));
+rt_put(&p[126],rt_literal("com5"));
+rt_put(&p[127],rt_literal("com6"));
+rt_put(&p[128],rt_literal("com7"));
+rt_put(&p[129],rt_literal("com8"));
+rt_put(&p[130],rt_literal("com9"));
+rt_put(&p[131],rt_literal("lpt1"));
+rt_put(&p[132],rt_literal("lpt2"));
+rt_put(&p[133],rt_literal("lpt3"));
+rt_put(&p[134],rt_literal("lpt4"));
+rt_put(&p[135],rt_literal("lpt5"));
+rt_put(&p[136],rt_literal("lpt6"));
+rt_put(&p[137],rt_literal("lpt7"));
+rt_put(&p[138],rt_literal("lpt8"));
+rt_put(&p[139],rt_literal("lpt9"));
+rt_push_o(p[115],p[116]);
+rt_push_o(p[115],p[117]);
+rt_push_o(p[115],p[118]);
+rt_push_o(p[115],p[119]);
+rt_push_o(p[115],p[120]);
+rt_push_o(p[115],p[121]);
+rt_push_o(p[115],p[122]);
+rt_push_o(p[115],p[123]);
+rt_push_o(p[115],p[124]);
+rt_push_o(p[115],p[125]);
+rt_push_o(p[115],p[126]);
+rt_push_o(p[115],p[127]);
+rt_push_o(p[115],p[128]);
+rt_push_o(p[115],p[129]);
+rt_push_o(p[115],p[130]);
+rt_push_o(p[115],p[131]);
+rt_push_o(p[115],p[132]);
+rt_push_o(p[115],p[133]);
+rt_push_o(p[115],p[134]);
+rt_push_o(p[115],p[135]);
+rt_push_o(p[115],p[136]);
+rt_push_o(p[115],p[137]);
+rt_push_o(p[115],p[138]);
+rt_push_o(p[115],p[139]);
+v164=fn18(p[115],p[114]);
+v165=0LL;
+v166=v164<v165;
+rt_put(&p[167],rt_literal("permission denies device names"));
+v168=rt_ensure(v166,p[167]);
+L186:
+rt_put(&p[169],rt_literal(" "));
+rt_put(&p[170],rt_join(p[43],p[169]));
+rt_put(&p[171],fn74(p[0],p[43],p[48]));
+rt_put(&p[172],rt_join(p[170],p[171]));
+rt_push_o(p[21],p[172]);
+L191:
+v26=rt_plus(v26,1,0);goto L27;
+L192:
+v174=0LL;
+rt_put(&p[175],rt_get_o(p[0],3));
+rt_put(&p[176],rt_copy(p[175]));
+L195:
+v177=rt_length(p[176]);
+v178=v174<v177;
+if(!v178)goto L286;
+rt_put(&p[179],rt_get_o(p[176],v174));
+rt_put(&p[180],rt_copy(p[179]));
+v181=0LL;
+v182=0LL;
+rt_put(&p[183],rt_get_o(p[180],7));
+v184=rt_length(p[183]);
+v185=v184;
+v181=v182;
+L206:
+v186=v181<v185;
+if(!v186)goto L285;
+v187=v181;
+rt_put(&p[188],rt_get_o(p[180],7));
+rt_put(&p[189],rt_get_o(p[188],v187));
+rt_put(&p[190],rt_copy(p[189]));
+rt_put(&p[191],rt_get_o(p[190],0));
+rt_put(&p[192],rt_literal("builtin"));
+v193=rt_equal(p[191],p[192]);
+v194=v193;
+if(!v193)goto L220;
+v195=rt_get_i(p[0],6);
+v196=!v195;
+v194=v196;
+L220:
+if(!v194)goto L284;
+v197=rt_get_i(p[190],5);
+v198=r_zLocation(v197);
+rt_put(&p[199],rt_get_o(p[190],3));
+rt_put(&p[200],fn91(p[199]));
+rt_put(&p[43],rt_copy(p[200]));
+rt_put(&p[201],rt_literal(""));
+v202=!rt_equal(p[43],p[201]);
+if(!v202)goto L268;
+v203=0LL;
+v204=v187>v203;
+v205=v204;
+if(!v204)goto L238;
+rt_put(&p[206],rt_get_o(p[190],2));
+v207=rt_length(p[206]);
+v208=0LL;
+v209=v207>v208;
+v205=v209;
+L238:
+rt_put(&p[210],rt_literal("permission requires a literal file"));
+v211=rt_ensure(v205,p[210]);
+rt_put(&p[212],rt_get_o(p[180],7));
+v213=1LL;
+v214=rt_minus(v187,v213,0);
+rt_put(&p[215],rt_get_o(p[212],v214));
+rt_put(&p[216],rt_copy(p[215]));
+rt_put(&p[217],rt_get_o(p[216],0));
+rt_put(&p[218],rt_literal("text"));
+v219=rt_equal(p[217],p[218]);
+v220=v219;
+if(!v219)goto L256;
+v221=rt_get_i(p[216],1);
+rt_put(&p[222],rt_get_o(p[190],2));
+v223=0LL;
+v224=rt_get_i(p[222],v223);
+v225=v221==v224;
+v220=v225;
+L256:
+v226=v220;
+if(!v220)goto L266;
+rt_put(&p[227],rt_literal(" "));
+rt_put(&p[228],rt_join(p[43],p[227]));
+rt_put(&p[229],rt_get_o(p[216],3));
+rt_put(&p[230],rt_join(p[228],p[229]));
+v231=fn18(p[21],p[230]);
+v232=0LL;
+v233=v231>v232;
+v226=v233;
+L266:
+rt_put(&p[234],rt_literal("permission denied for lowered file operation"));
+v235=rt_ensure(v226,p[234]);
+L268:
+rt_put(&p[236],rt_literal(" zGet zStart zMany zStream "));
+rt_put(&p[237],rt_literal(" "));
+rt_put(&p[238],rt_get_o(p[190],3));
+rt_put(&p[239],rt_join(p[237],p[238]));
+rt_put(&p[240],rt_literal(" "));
+rt_put(&p[241],rt_join(p[239],p[240]));
+v242=fn5(p[236],p[241]);
+if(!v242)goto L278;
+rt_put(&p[243],rt_literal("missing network permission"));
+v244=rt_ensure(v23,p[243]);
+L278:
+rt_put(&p[245],rt_get_o(p[190],3));
+rt_put(&p[246],rt_literal("zListen"));
+v247=rt_equal(p[245],p[246]);
+if(!v247)goto L284;
+rt_put(&p[248],rt_literal("missing listener permission"));
+v249=rt_ensure(v25,p[248]);
+L284:
+v181=rt_plus(v181,1,0);goto L206;
+L285:
+v174=rt_plus(v174,1,0);goto L195;
+L286:
+v250=rt_length(p[21]);
+v251=0LL;
+v252=v250>v251;
+answer=v252;
 goto leave;
 leave:
-rt_leave(p,2);
+rt_leave(p,249);
 return answer;}
-static Obj *fn91(void){
+static Obj *fn91(Obj *a0){
+rt_enter();
+Obj *answer=0;
+Obj *p[25]={0};
+rt_put(&p[0],rt_copy(a0));
+N v2=0;
+N v9=0;
+N v12=0;
+N v13=0;
+N v15=0;
+N v22=0;
+rt_put(&p[1],rt_literal("database"));
+v2=rt_equal(p[0],p[1]);
+if(!v2)goto L5;
+rt_put(&p[3],rt_literal("database"));
+answer=rt_copy(p[3]);
+goto leave;
+L5:
+rt_put(&p[4],rt_literal(" read_text read_lines read_base64 file_sha256 "));
+rt_put(&p[5],rt_literal(" "));
+rt_put(&p[6],rt_join(p[5],p[0]));
+rt_put(&p[7],rt_literal(" "));
+rt_put(&p[8],rt_join(p[6],p[7]));
+v9=fn5(p[4],p[8]);
+if(!v9)goto L14;
+rt_put(&p[10],rt_literal("read"));
+answer=rt_copy(p[10]);
+goto leave;
+L14:
+rt_put(&p[11],rt_literal("write_text"));
+v12=rt_equal(p[0],p[11]);
+v13=v12;
+if(v12)goto L21;
+rt_put(&p[14],rt_literal("write_base64"));
+v15=rt_equal(p[0],p[14]);
+v13=v15;
+L21:
+if(!v13)goto L24;
+rt_put(&p[16],rt_literal("write"));
+answer=rt_copy(p[16]);
+goto leave;
+L24:
+rt_put(&p[17],rt_literal(" save_key load_signing_keys load_encryption_keys "));
+rt_put(&p[18],rt_literal(" "));
+rt_put(&p[19],rt_join(p[18],p[0]));
+rt_put(&p[20],rt_literal(" "));
+rt_put(&p[21],rt_join(p[19],p[20]));
+v22=fn5(p[17],p[21]);
+if(!v22)goto L33;
+rt_put(&p[23],rt_literal("key"));
+answer=rt_copy(p[23]);
+goto leave;
+L33:
+rt_put(&p[24],rt_literal(""));
+answer=rt_copy(p[24]);
+goto leave;
+leave:
+rt_leave(p,25);
+return answer;}
+static Obj *fn92(void){
 rt_enter();
 Obj *answer=0;
 Obj *p[3]={0};
@@ -15016,7 +15515,7 @@ goto leave;
 leave:
 rt_leave(p,3);
 return answer;}
-static Obj *fn92(Obj *a0,Obj *a1,Obj *a2){
+static Obj *fn93(Obj *a0,Obj *a1,Obj *a2){
 rt_enter();
 Obj *answer=0;
 Obj *p[137]={0};
@@ -15104,7 +15603,7 @@ N v133=0;
 N v134=0;
 N v135=0;
 N v137=0;
-rt_put(&p[3],fn91());
+rt_put(&p[3],fn92());
 rt_put(&p[4],rt_copy(p[3]));
 rt_put(&p[5],rt_get_o(p[1],7));
 v6=rt_length(p[5]);
@@ -15126,14 +15625,14 @@ L16:
 v16=v11<v15;
 if(!v16)goto L28;
 v17=v11;
-rt_put(&p[18],fn91());
+rt_put(&p[18],fn92());
 rt_push_o(p[10],p[18]);
 v20=rt_get_i(p[1],2);
 v21=v17<v20;
 if(!v21)goto L27;
 rt_put(&p[22],rt_get_o(p[10],v17));
 rt_put(&p[23],rt_get_o(p[2],v17));
-v24=fn93(p[22],p[23]);
+v24=fn94(p[22],p[23]);
 L27:
 v11=rt_plus(v11,1,0);goto L16;
 L28:
@@ -15263,9 +15762,9 @@ rt_put(&p[105],rt_get_o(p[0],3));
 rt_put(&p[106],rt_get_o(p[38],3));
 v107=r_zNum(p[106]);
 rt_put(&p[108],rt_get_o(p[105],v107));
-rt_put(&p[109],fn92(p[0],p[108],p[95]));
+rt_put(&p[109],fn93(p[0],p[108],p[95]));
 rt_put(&p[110],rt_copy(p[109]));
-v111=fn93(p[45],p[110]);
+v111=fn94(p[45],p[110]);
 goto L175;
 L143:
 rt_put(&p[112],rt_literal("begin"));
@@ -15303,7 +15802,7 @@ v26=v133;
 L173:
 goto L175;
 L174:
-v134=fn94(p[1],p[38],p[10],p[45],p[46],p[47]);
+v134=fn95(p[1],p[38],p[10],p[45],p[46],p[47]);
 L175:
 v27=rt_plus(v27,1,0);goto L35;
 L176:
@@ -15315,7 +15814,7 @@ goto leave;
 leave:
 rt_leave(p,137);
 return answer;}
-static N fn93(Obj *a0,Obj *a1){
+static N fn94(Obj *a0,Obj *a1){
 rt_enter();
 N answer=0;
 Obj *p[4]={0};
@@ -15333,7 +15832,7 @@ goto leave;
 leave:
 rt_leave(p,4);
 return answer;}
-static N fn94(Obj *a0,Obj *a1,Obj *a2,Obj *a3,Obj *a4,Obj *a5){
+static N fn95(Obj *a0,Obj *a1,Obj *a2,Obj *a3,Obj *a4,Obj *a5){
 rt_enter();
 N answer=0;
 Obj *p[230]={0};
@@ -15490,7 +15989,7 @@ v15=rt_equal(p[7],p[14]);
 if(!v15)goto L20;
 rt_put(&p[16],rt_literal("true"));
 v17=rt_equal(p[9],p[16]);
-v18=fn95(v17);
+v18=fn96(v17);
 rt_set_i(p[3],0,v18);
 v19=true;
 answer=v19;
@@ -15508,7 +16007,7 @@ L27:
 rt_put(&p[24],rt_literal("copy"));
 v25=rt_equal(p[7],p[24]);
 if(!v25)goto L32;
-v26=fn93(p[3],p[4]);
+v26=fn94(p[3],p[4]);
 answer=v26;
 goto leave;
 L32:
@@ -15554,7 +16053,7 @@ rt_put(&p[51],rt_get_o(p[47],v50));
 rt_put(&p[52],rt_get_o(p[51],0));
 rt_put(&p[53],rt_literal("text"));
 v54=rt_equal(p[52],p[53]);
-v55=fn96(p[9],p[4],p[5],v54);
+v55=fn97(p[9],p[4],p[5],v54);
 rt_set_i(p[3],0,v55);
 v56=true;
 answer=v56;
@@ -15580,7 +16079,7 @@ if(!v67)goto L95;
 v68=rt_get_i(p[4],0);
 v69=0LL;
 v70=v68==v69;
-v71=fn95(v70);
+v71=fn96(v70);
 rt_set_i(p[3],0,v71);
 v72=true;
 answer=v72;
@@ -15817,7 +16316,7 @@ rt_put(&p[207],rt_literal("builtin"));
 v208=rt_equal(p[7],p[207]);
 if(!v208)goto L289;
 rt_put(&p[209],rt_get_o(p[1],2));
-v210=fn97(p[3],p[9],p[209],p[2]);
+v210=fn98(p[3],p[9],p[209],p[2]);
 answer=v210;
 goto leave;
 L289:
@@ -15830,7 +16329,7 @@ v215=rt_equal(p[7],p[214]);
 v213=v215;
 L296:
 if(!v213)goto L299;
-v216=fn98(p[0],p[1],p[2],p[3]);
+v216=fn99(p[0],p[1],p[2],p[3]);
 answer=v216;
 goto leave;
 L299:
@@ -15865,7 +16364,7 @@ goto leave;
 leave:
 rt_leave(p,230);
 return answer;}
-static N fn95(N a0){
+static N fn96(N a0){
 rt_enter();
 N answer=0;
 Obj **p=NULL;
@@ -15884,7 +16383,7 @@ goto leave;
 leave:
 rt_leave(p,0);
 return answer;}
-static N fn96(Obj *a0,Obj *a1,Obj *a2,N a3){
+static N fn97(Obj *a0,Obj *a1,Obj *a2,N a3){
 rt_enter();
 N answer=0;
 Obj *p[35]={0};
@@ -15947,7 +16446,7 @@ L19:
 rt_put(&p[18],rt_literal("=="));
 v19=rt_equal(p[0],p[18]);
 v20=v12==v19;
-v21=fn95(v20);
+v21=fn96(v20);
 answer=v21;
 goto leave;
 L24:
@@ -15957,7 +16456,7 @@ if(!v23)goto L32;
 v24=rt_get_i(p[1],0);
 v25=rt_get_i(p[2],0);
 v26=v24<=v25;
-v27=fn95(v26);
+v27=fn96(v26);
 answer=v27;
 goto leave;
 L32:
@@ -15967,7 +16466,7 @@ if(!v29)goto L40;
 v30=rt_get_i(p[1],0);
 v31=rt_get_i(p[2],0);
 v32=v30>=v31;
-v33=fn95(v32);
+v33=fn96(v32);
 answer=v33;
 goto leave;
 L40:
@@ -15977,20 +16476,20 @@ if(!v35)goto L48;
 v36=rt_get_i(p[1],0);
 v37=rt_get_i(p[2],0);
 v38=v36<v37;
-v39=fn95(v38);
+v39=fn96(v38);
 answer=v39;
 goto leave;
 L48:
 v40=rt_get_i(p[1],0);
 v41=rt_get_i(p[2],0);
 v42=v40>v41;
-v43=fn95(v42);
+v43=fn96(v42);
 answer=v43;
 goto leave;
 leave:
 rt_leave(p,35);
 return answer;}
-static N fn97(Obj *a0,Obj *a1,Obj *a2,Obj *a3){
+static N fn98(Obj *a0,Obj *a1,Obj *a2,Obj *a3){
 rt_enter();
 N answer=0;
 Obj *p[805]={0};
@@ -16467,7 +16966,7 @@ rt_put(&p[22],rt_get_o(p[3],v21));
 rt_put(&p[23],rt_get_o(p[22],1));
 rt_put(&p[24],r_zView(p[23]));
 v25=r_zAssert(v19,p[24]);
-v26=fn95(v25);
+v26=fn96(v25);
 rt_set_i(p[0],0,v26);
 v27=true;
 answer=v27;
@@ -16497,7 +16996,7 @@ v42=rt_get_i(p[41],0);
 v43=0LL;
 v44=v42!=v43;
 v45=r_zFailed(v44);
-v46=fn95(v45);
+v46=fn96(v45);
 rt_set_i(p[0],0,v46);
 v47=true;
 answer=v47;
@@ -16531,7 +17030,7 @@ rt_put(&p[66],rt_get_o(p[3],v65));
 rt_put(&p[67],rt_get_o(p[66],1));
 rt_put(&p[68],r_zView(p[67]));
 v69=r_zTryBegin(v58,p[63],p[68]);
-v70=fn95(v69);
+v70=fn96(v69);
 rt_set_i(p[0],0,v70);
 v71=true;
 answer=v71;
@@ -16547,7 +17046,7 @@ v77=rt_get_i(p[76],0);
 v78=0LL;
 v79=v77!=v78;
 v80=r_zGuardWrite(v79);
-v81=fn95(v80);
+v81=fn96(v80);
 rt_set_i(p[0],0,v81);
 v82=true;
 answer=v82;
@@ -16713,7 +17212,7 @@ v198=rt_get_i(p[2],v197);
 rt_put(&p[199],rt_get_o(p[3],v198));
 rt_put(&p[200],rt_get_o(p[199],1));
 v201=r_zRequest(p[200]);
-v202=fn95(v201);
+v202=fn96(v201);
 rt_set_i(p[0],0,v202);
 v203=true;
 answer=v203;
@@ -16732,7 +17231,7 @@ rt_put(&p[212],rt_get_o(p[3],v211));
 rt_put(&p[213],rt_get_o(p[212],1));
 rt_put(&p[214],r_zView(p[213]));
 v215=r_zReply(p[209],p[214]);
-v216=fn95(v215);
+v216=fn96(v215);
 rt_set_i(p[0],0,v216);
 v217=true;
 answer=v217;
@@ -16765,7 +17264,7 @@ v235=rt_get_i(p[2],v234);
 rt_put(&p[236],rt_get_o(p[3],v235));
 rt_put(&p[237],rt_get_o(p[236],1));
 v238=r_zStop(p[237]);
-v239=fn95(v238);
+v239=fn96(v238);
 rt_set_i(p[0],0,v239);
 v240=true;
 answer=v240;
@@ -16880,7 +17379,7 @@ v320=rt_get_i(p[2],v319);
 rt_put(&p[321],rt_get_o(p[3],v320));
 rt_put(&p[322],rt_get_o(p[321],1));
 v323=r_zCancel(p[322]);
-v324=fn95(v323);
+v324=fn96(v323);
 rt_set_i(p[0],0,v324);
 v325=true;
 answer=v325;
@@ -17019,7 +17518,7 @@ v414=rt_get_i(p[2],v413);
 rt_put(&p[415],rt_get_o(p[3],v414));
 rt_put(&p[416],rt_get_o(p[415],1));
 v417=r_zSafeBool(p[416]);
-v418=fn95(v417);
+v418=fn96(v417);
 rt_set_i(p[0],0,v418);
 v419=true;
 answer=v419;
@@ -17308,7 +17807,7 @@ v609=rt_equal(p[1],p[608]);
 if(!v609)goto L772;
 rt_put(&p[610],rt_get_o(p[557],1));
 v611=r_zAsBool(p[610]);
-v612=fn95(v611);
+v612=fn96(v611);
 rt_set_i(p[0],0,v612);
 v613=true;
 answer=v613;
@@ -17468,7 +17967,7 @@ rt_put(&p[698],rt_get_o(p[3],v697));
 rt_put(&p[699],rt_get_o(p[698],1));
 rt_put(&p[700],r_zView(p[699]));
 v701=r_zSave(p[649],p[700]);
-v702=fn95(v701);
+v702=fn96(v701);
 rt_set_i(p[0],0,v702);
 v703=true;
 answer=v703;
@@ -17483,7 +17982,7 @@ rt_put(&p[708],rt_get_o(p[3],v707));
 rt_put(&p[709],rt_get_o(p[708],1));
 rt_put(&p[710],r_zView(p[709]));
 v711=r_zDecoded(p[649],p[710]);
-v712=fn95(v711);
+v712=fn96(v711);
 rt_set_i(p[0],0,v712);
 v713=true;
 answer=v713;
@@ -17544,7 +18043,7 @@ v739=rt_get_i(p[2],v738);
 rt_put(&p[740],rt_get_o(p[3],v739));
 rt_put(&p[741],rt_get_o(p[740],1));
 v742=r_zSaveKey(p[649],p[741]);
-v743=fn95(v742);
+v743=fn96(v742);
 rt_set_i(p[0],0,v743);
 v744=true;
 answer=v744;
@@ -17607,7 +18106,7 @@ rt_put(&p[777],rt_get_o(p[3],v776));
 rt_put(&p[778],rt_get_o(p[777],1));
 rt_put(&p[779],r_zView(p[778]));
 v780=r_zVerify(p[649],p[774],p[779]);
-v781=fn95(v780);
+v781=fn96(v780);
 rt_set_i(p[0],0,v781);
 v782=true;
 answer=v782;
@@ -17651,7 +18150,7 @@ goto leave;
 leave:
 rt_leave(p,805);
 return answer;}
-static N fn98(Obj *a0,Obj *a1,Obj *a2,Obj *a3){
+static N fn99(Obj *a0,Obj *a1,Obj *a2,Obj *a3){
 rt_enter();
 N answer=0;
 Obj *p[62]={0};
@@ -17780,7 +18279,7 @@ goto leave;
 leave:
 rt_leave(p,62);
 return answer;}
-static N fn99(Obj *a0){
+static N fn100(Obj *a0){
 rt_enter();
 N answer=0;
 Obj *p[86]={0};
@@ -17942,9 +18441,9 @@ rt_put(&p[79],rt_get_o(p[78],3));
 v80=0LL;
 rt_put(&p[81],rt_get_o(p[79],v80));
 rt_put(&p[82],rt_list());
-rt_put(&p[83],fn91());
+rt_put(&p[83],fn92());
 rt_push_o(p[82],p[83]);
-rt_put(&p[85],fn92(p[77],p[81],p[82]));
+rt_put(&p[85],fn93(p[77],p[81],p[82]));
 L100:
 v86=true;
 answer=v86;
@@ -17952,10 +18451,10 @@ goto leave;
 leave:
 rt_leave(p,86);
 return answer;}
-static N fn100(Obj *a0){
+static N fn101(Obj *a0){
 rt_enter();
 N answer=0;
-Obj *p[104]={0};
+Obj *p[105]={0};
 rt_put(&p[0],rt_copy(a0));
 N v2=0;
 N v3=0;
@@ -17971,23 +18470,23 @@ N v18=0;
 N v19=0;
 N v21=0;
 N v23=0;
-N v26=0;
-N v28=0;
-N v36=0;
-N v42=0;
-N v44=0;
-N v46=0;
-N v50=0;
-N v52=0;
-N v54=0;
+N v31=0;
+N v37=0;
+N v39=0;
+N v41=0;
+N v45=0;
+N v47=0;
+N v67=0;
+N v70=0;
 N v71=0;
-N v75=0;
-N v79=0;
-N v81=0;
-N v94=0;
-N v98=0;
-N v102=0;
-N v104=0;
+N v72=0;
+N v76=0;
+N v80=0;
+N v82=0;
+N v95=0;
+N v99=0;
+N v103=0;
+N v105=0;
 rt_put(&p[1],rt_literal("orders"));
 v2=rt_equal(p[0],p[1]);
 v3=v2;
@@ -18004,7 +18503,7 @@ v6=v8;
 L12:
 if(!v6)goto L16;
 rt_put(&p[9],r_zAssets());
-v10=fn101(p[0],p[9]);
+v10=fn102(p[0],p[9]);
 answer=v10;
 goto leave;
 L16:
@@ -18030,106 +18529,109 @@ v19=v21;
 L33:
 rt_put(&p[22],rt_literal("expected orders, stock, shop, stream, api, database or batch"));
 v23=rt_ensure(v19,p[22]);
-rt_put(&p[24],r_zHost());
-rt_put(&p[25],rt_literal("windows-x86_64"));
-v26=!rt_equal(p[24],p[25]);
-rt_put(&p[27],rt_literal("the managed demo needs POSIX, use the separate server and client on Windows"));
-v28=rt_ensure(v26,p[27]);
-rt_put(&p[29],r_zPrivate());
-rt_put(&p[30],rt_copy(p[29]));
-rt_put(&p[31],r_zAssets());
-rt_put(&p[32],rt_literal("/examples/"));
-rt_put(&p[33],rt_join(p[31],p[32]));
-rt_put(&p[34],rt_copy(p[33]));
-rt_put(&p[35],rt_literal("database"));
-v36=rt_equal(p[0],p[35]);
-if(!v36)goto L60;
-rt_put(&p[37],rt_literal("/items.csv"));
-rt_put(&p[38],rt_join(p[30],p[37]));
-rt_put(&p[39],rt_literal("items.csv"));
-rt_put(&p[40],rt_join(p[34],p[39]));
-rt_put(&p[41],r_zLoad(p[40]));
-v42=r_zSave(p[38],p[41]);
-rt_put(&p[43],rt_literal("database-import"));
-v44=fn101(p[43],p[30]);
-rt_put(&p[45],rt_literal("database-list"));
-v46=fn101(p[45],p[30]);
-answer=v46;
+rt_put(&p[24],r_zPrivate());
+rt_put(&p[25],rt_copy(p[24]));
+rt_put(&p[26],r_zAssets());
+rt_put(&p[27],rt_literal("/examples/"));
+rt_put(&p[28],rt_join(p[26],p[27]));
+rt_put(&p[29],rt_copy(p[28]));
+rt_put(&p[30],rt_literal("database"));
+v31=rt_equal(p[0],p[30]);
+if(!v31)goto L55;
+rt_put(&p[32],rt_literal("/items.csv"));
+rt_put(&p[33],rt_join(p[25],p[32]));
+rt_put(&p[34],rt_literal("items.csv"));
+rt_put(&p[35],rt_join(p[29],p[34]));
+rt_put(&p[36],r_zLoad(p[35]));
+v37=r_zSave(p[33],p[36]);
+rt_put(&p[38],rt_literal("database-import"));
+v39=fn102(p[38],p[25]);
+rt_put(&p[40],rt_literal("database-list"));
+v41=fn102(p[40],p[25]);
+answer=v41;
 goto leave;
-L60:
-rt_put(&p[47],rt_literal("3"));
-rt_put(&p[48],rt_copy(p[47]));
-rt_put(&p[49],rt_literal("shop"));
-v50=rt_equal(p[0],p[49]);
-if(!v50)goto L69;
-rt_put(&p[51],rt_literal("shop-setup"));
-v52=fn101(p[51],p[30]);
-rt_put(&p[53],rt_literal("7"));
-rt_put(&p[48],rt_copy(p[53]));
-L69:
-v54=r_zForkDemo();
-if(!v54)goto L101;
-rt_put(&p[55],rt_join(p[34],p[0]));
-rt_put(&p[56],rt_literal("-server.titus"));
-rt_put(&p[57],rt_join(p[55],p[56]));
-rt_put(&p[58],r_zLoad(p[57]));
-rt_put(&p[59],rt_copy(p[58]));
-rt_put(&p[60],rt_literal(":8765"));
-rt_put(&p[61],r_zSplit(p[59],p[60]));
-rt_put(&p[62],rt_literal(":0"));
-rt_put(&p[63],r_zGlue(p[61],p[62]));
-rt_put(&p[59],rt_copy(p[63]));
-rt_put(&p[64],rt_literal("handle, 0)"));
-rt_put(&p[65],r_zSplit(p[59],p[64]));
-rt_put(&p[66],rt_literal("handle, "));
-rt_put(&p[67],rt_join(p[66],p[48]));
-rt_put(&p[68],rt_literal(")"));
-rt_put(&p[69],rt_join(p[67],p[68]));
-rt_put(&p[70],r_zGlue(p[65],p[69]));
-rt_put(&p[59],rt_copy(p[70]));
-v71=false;
-rt_put(&p[72],fn15(p[59],p[30],v71));
-rt_put(&p[73],rt_copy(p[72]));
-rt_put(&p[74],rt_get_o(p[73],3));
-v75=0LL;
-rt_put(&p[76],rt_get_o(p[74],v75));
-rt_put(&p[77],rt_list());
-rt_put(&p[78],fn91());
-rt_push_o(p[77],p[78]);
-rt_put(&p[80],fn92(p[73],p[76],p[77]));
-v81=true;
-answer=v81;
+L55:
+rt_put(&p[42],rt_literal("3"));
+rt_put(&p[43],rt_copy(p[42]));
+rt_put(&p[44],rt_literal("shop"));
+v45=rt_equal(p[0],p[44]);
+if(!v45)goto L64;
+rt_put(&p[46],rt_literal("shop-setup"));
+v47=fn102(p[46],p[25]);
+rt_put(&p[48],rt_literal("7"));
+rt_put(&p[43],rt_copy(p[48]));
+L64:
+rt_put(&p[49],rt_join(p[29],p[0]));
+rt_put(&p[50],rt_literal("-server.titus"));
+rt_put(&p[51],rt_join(p[49],p[50]));
+rt_put(&p[52],r_zLoad(p[51]));
+rt_put(&p[53],rt_copy(p[52]));
+rt_put(&p[54],rt_literal(":8765"));
+rt_put(&p[55],r_zSplit(p[53],p[54]));
+rt_put(&p[56],rt_literal(":0"));
+rt_put(&p[57],r_zGlue(p[55],p[56]));
+rt_put(&p[53],rt_copy(p[57]));
+rt_put(&p[58],rt_literal("handle, 0)"));
+rt_put(&p[59],r_zSplit(p[53],p[58]));
+rt_put(&p[60],rt_literal("handle, "));
+rt_put(&p[61],rt_join(p[60],p[43]));
+rt_put(&p[62],rt_literal(")"));
+rt_put(&p[63],rt_join(p[61],p[62]));
+rt_put(&p[64],r_zGlue(p[59],p[63]));
+rt_put(&p[53],rt_copy(p[64]));
+rt_put(&p[65],r_zHost());
+rt_put(&p[66],rt_literal("windows-x86_64"));
+v67=rt_equal(p[65],p[66]);
+if(!v67)goto L89;
+rt_put(&p[68],rt_literal("/server.titus"));
+rt_put(&p[69],rt_join(p[25],p[68]));
+v70=r_zSave(p[69],p[53]);
+L89:
+v71=r_zForkDemo();
+if(!v71)goto L103;
+v72=false;
+rt_put(&p[73],fn15(p[53],p[25],v72));
+rt_put(&p[74],rt_copy(p[73]));
+rt_put(&p[75],rt_get_o(p[74],3));
+v76=0LL;
+rt_put(&p[77],rt_get_o(p[75],v76));
+rt_put(&p[78],rt_list());
+rt_put(&p[79],fn92());
+rt_push_o(p[78],p[79]);
+rt_put(&p[81],fn93(p[74],p[77],p[78]));
+v82=true;
+answer=v82;
 goto leave;
-L101:
-rt_put(&p[82],r_zWaitPort());
-rt_put(&p[83],rt_copy(p[82]));
-rt_put(&p[84],rt_join(p[34],p[0]));
-rt_put(&p[85],rt_literal("-client.titus"));
-rt_put(&p[86],rt_join(p[84],p[85]));
-rt_put(&p[87],r_zLoad(p[86]));
-rt_put(&p[88],rt_copy(p[87]));
-rt_put(&p[89],rt_literal(":8765"));
-rt_put(&p[90],r_zSplit(p[88],p[89]));
-rt_put(&p[91],rt_literal(":"));
-rt_put(&p[92],rt_join(p[91],p[83]));
-rt_put(&p[93],r_zGlue(p[90],p[92]));
-v94=false;
-rt_put(&p[95],fn15(p[93],p[30],v94));
-rt_put(&p[96],rt_copy(p[95]));
-rt_put(&p[97],rt_get_o(p[96],3));
-v98=0LL;
-rt_put(&p[99],rt_get_o(p[97],v98));
-rt_put(&p[100],rt_list());
-rt_put(&p[101],fn91());
-rt_push_o(p[100],p[101]);
-rt_put(&p[103],fn92(p[96],p[99],p[100]));
-v104=r_zEndDemo();
-answer=v104;
+L103:
+rt_put(&p[83],r_zWaitPort());
+rt_put(&p[84],rt_copy(p[83]));
+rt_put(&p[85],rt_join(p[29],p[0]));
+rt_put(&p[86],rt_literal("-client.titus"));
+rt_put(&p[87],rt_join(p[85],p[86]));
+rt_put(&p[88],r_zLoad(p[87]));
+rt_put(&p[89],rt_copy(p[88]));
+rt_put(&p[90],rt_literal(":8765"));
+rt_put(&p[91],r_zSplit(p[89],p[90]));
+rt_put(&p[92],rt_literal(":"));
+rt_put(&p[93],rt_join(p[92],p[84]));
+rt_put(&p[94],r_zGlue(p[91],p[93]));
+v95=false;
+rt_put(&p[96],fn15(p[94],p[25],v95));
+rt_put(&p[97],rt_copy(p[96]));
+rt_put(&p[98],rt_get_o(p[97],3));
+v99=0LL;
+rt_put(&p[100],rt_get_o(p[98],v99));
+rt_put(&p[101],rt_list());
+rt_put(&p[102],fn92());
+rt_push_o(p[101],p[102]);
+rt_put(&p[104],fn93(p[97],p[100],p[101]));
+v105=r_zEndDemo();
+answer=v105;
 goto leave;
 leave:
-rt_leave(p,104);
+rt_leave(p,105);
 return answer;}
-static N fn101(Obj *a0,Obj *a1){
+static N fn102(Obj *a0,Obj *a1){
 rt_enter();
 N answer=0;
 Obj *p[22]={0};
@@ -18157,16 +18659,16 @@ rt_put(&p[15],rt_get_o(p[12],3));
 v16=0LL;
 rt_put(&p[17],rt_get_o(p[15],v16));
 rt_put(&p[18],rt_list());
-rt_put(&p[19],fn91());
+rt_put(&p[19],fn92());
 rt_push_o(p[18],p[19]);
-rt_put(&p[21],fn92(p[12],p[17],p[18]));
+rt_put(&p[21],fn93(p[12],p[17],p[18]));
 v22=true;
 answer=v22;
 goto leave;
 leave:
 rt_leave(p,22);
 return answer;}
-static Obj *fn102(Obj *a0){
+static Obj *fn103(Obj *a0){
 rt_enter();
 Obj *answer=0;
 Obj *p[12]={0};
@@ -18199,7 +18701,7 @@ goto leave;
 leave:
 rt_leave(p,12);
 return answer;}
-static Obj *fn103(Obj *a0,Obj *a1,Obj *a2,Obj *a3){
+static Obj *fn104(Obj *a0,Obj *a1,Obj *a2,Obj *a3){
 rt_enter();
 Obj *answer=0;
 Obj *p[57]={0};
@@ -18259,7 +18761,7 @@ v18=!rt_equal(p[1],p[17]);
 if(!v18)goto L26;
 rt_put(&p[19],rt_literal("rust"));
 v20=rt_equal(p[1],p[19]);
-rt_put(&p[21],fn104(p[0],v20));
+rt_put(&p[21],fn105(p[0],v20));
 rt_put(&p[16],rt_copy(p[21]));
 L26:
 v22=false;
@@ -18270,14 +18772,14 @@ v26=!rt_equal(p[1],p[25]);
 if(!v26)goto L64;
 rt_put(&p[27],rt_literal("rust"));
 v28=rt_equal(p[1],p[27]);
-rt_put(&p[29],fn113(p[24],v28));
+rt_put(&p[29],fn114(p[24],v28));
 rt_put(&p[30],rt_copy(p[29]));
 rt_put(&p[31],rt_literal("use titus_port::"));
-v32=fn105(p[30],p[31]);
+v32=fn106(p[30],p[31]);
 v33=v32;
 if(v32)goto L43;
 rt_put(&p[34],rt_literal("from titus.portable"));
-v35=fn105(p[30],p[34]);
+v35=fn106(p[30],p[34]);
 v33=v35;
 L43:
 v36=v33;
@@ -18312,13 +18814,13 @@ goto leave;
 L68:
 rt_put(&p[54],rt_literal("rust"));
 v55=rt_equal(p[2],p[54]);
-rt_put(&p[56],fn113(p[24],v55));
+rt_put(&p[56],fn114(p[24],v55));
 answer=rt_copy(p[56]);
 goto leave;
 leave:
 rt_leave(p,57);
 return answer;}
-static Obj *fn104(Obj *a0,N a1){
+static Obj *fn105(Obj *a0,N a1){
 rt_enter();
 Obj *answer=0;
 Obj *p[196]={0};
@@ -18474,7 +18976,7 @@ v34=!v1;
 v35=v34;
 if(!v34)goto L41;
 rt_put(&p[36],rt_literal("#"));
-v37=fn105(p[27],p[36]);
+v37=fn106(p[27],p[36]);
 v35=v37;
 L41:
 v33=v35;
@@ -18484,7 +18986,7 @@ if(v33)goto L50;
 v39=v1;
 if(!v1)goto L49;
 rt_put(&p[40],rt_literal("//"));
-v41=fn105(p[27],p[40]);
+v41=fn106(p[27],p[40]);
 v39=v41;
 L49:
 v38=v39;
@@ -18560,7 +19062,7 @@ L110:
 goto L126;
 L111:
 rt_put(&p[83],rt_literal("from titus.portable import "));
-v84=fn105(p[27],p[83]);
+v84=fn106(p[27],p[83]);
 v85=v84;
 if(v84)goto L118;
 rt_put(&p[86],rt_literal("access = Access(__file__)"));
@@ -18596,10 +19098,10 @@ rt_put(&p[102],rt_literal("expected semicolon"));
 v103=rt_ensure(v101,p[102]);
 v104=0LL;
 v105=1LL;
-rt_put(&p[106],fn106(p[15],v104,v105));
+rt_put(&p[106],fn107(p[15],v104,v105));
 rt_put(&p[15],rt_copy(p[106]));
 L147:
-v107=fn107(p[3],p[17],p[15],v1);
+v107=fn108(p[3],p[17],p[15],v1);
 rt_put(&p[108],rt_literal(""));
 rt_put(&p[15],rt_copy(p[108]));
 L150:
@@ -18632,7 +19134,7 @@ v127=v9>=v126;
 rt_put(&p[128],rt_literal("bad block depth"));
 v129=rt_ensure(v127,p[128]);
 rt_put(&p[130],rt_literal("  "));
-rt_put(&p[131],fn112(p[130],v9));
+rt_put(&p[131],fn113(p[130],v9));
 rt_put(&p[17],rt_copy(p[131]));
 goto L185;
 L180:
@@ -18667,7 +19169,7 @@ v148=rt_plus(v9,v147,0);
 v9=v148;
 v149=0LL;
 v150=2LL;
-rt_put(&p[151],fn106(p[27],v149,v150));
+rt_put(&p[151],fn107(p[27],v149,v150));
 rt_put(&p[27],rt_copy(p[151]));
 goto L219;
 L211:
@@ -18677,17 +19179,17 @@ rt_put(&p[154],rt_literal("expected a Rust statement"));
 v155=rt_ensure(v153,p[154]);
 v156=0LL;
 v157=1LL;
-rt_put(&p[158],fn106(p[27],v156,v157));
+rt_put(&p[158],fn107(p[27],v156,v157));
 rt_put(&p[27],rt_copy(p[158]));
 L219:
 goto L243;
 L220:
 rt_put(&p[159],rt_literal("if "));
-v160=fn105(p[27],p[159]);
+v160=fn106(p[27],p[159]);
 v161=v160;
 if(v160)goto L227;
 rt_put(&p[162],rt_literal("for "));
-v163=fn105(p[27],p[162]);
+v163=fn106(p[27],p[162]);
 v161=v163;
 L227:
 v164=v161;
@@ -18705,10 +19207,10 @@ v172=rt_ensure(v170,p[171]);
 if(!v167)goto L243;
 v173=0LL;
 v174=1LL;
-rt_put(&p[175],fn106(p[27],v173,v174));
+rt_put(&p[175],fn107(p[27],v173,v174));
 rt_put(&p[27],rt_copy(p[175]));
 L243:
-v176=fn107(p[3],p[17],p[27],v1);
+v176=fn108(p[3],p[17],p[27],v1);
 L244:
 v18=rt_plus(v18,1,0);goto L21;
 L245:
@@ -18745,7 +19247,7 @@ goto leave;
 leave:
 rt_leave(p,196);
 return answer;}
-static N fn105(Obj *a0,Obj *a1){
+static N fn106(Obj *a0,Obj *a1){
 rt_enter();
 N answer=0;
 Obj *p[2]={0};
@@ -18764,7 +19266,7 @@ goto leave;
 leave:
 rt_leave(p,2);
 return answer;}
-static Obj *fn106(Obj *a0,N a1,N a2){
+static Obj *fn107(Obj *a0,N a1,N a2){
 rt_enter();
 Obj *answer=0;
 Obj *p[6]={0};
@@ -18783,7 +19285,7 @@ goto leave;
 leave:
 rt_leave(p,6);
 return answer;}
-static N fn107(Obj *a0,Obj *a1,Obj *a2,N a3){
+static N fn108(Obj *a0,Obj *a1,Obj *a2,N a3){
 rt_enter();
 N answer=0;
 Obj *p[372]={0};
@@ -18956,12 +19458,12 @@ N v372=0;
 N v373=0;
 rt_put(&p[4],rt_copy(p[2]));
 rt_put(&p[5],rt_literal("if "));
-v6=fn105(p[4],p[5]);
+v6=fn106(p[4],p[5]);
 if(!v6)goto L21;
 v7=3LL;
 v8=0LL;
-rt_put(&p[9],fn106(p[4],v7,v8));
-rt_put(&p[10],fn108(p[9],v3));
+rt_put(&p[9],fn107(p[4],v7,v8));
+rt_put(&p[10],fn109(p[9],v3));
 rt_put(&p[11],fn37(p[10]));
 rt_put(&p[12],rt_copy(p[11]));
 rt_put(&p[13],rt_literal("if "));
@@ -18970,7 +19472,7 @@ rt_put(&p[15],rt_get_o(p[12],1));
 v16=rt_length(p[15]);
 v17=1LL;
 v18=rt_minus(v16,v17,0);
-rt_put(&p[19],fn109(p[12],v18));
+rt_put(&p[19],fn110(p[12],v18));
 rt_put(&p[20],rt_join(p[14],p[19]));
 rt_push_o(p[0],p[20]);
 v22=true;
@@ -18988,11 +19490,11 @@ answer=v28;
 goto leave;
 L29:
 rt_put(&p[29],rt_literal("for "));
-v30=fn105(p[4],p[29]);
+v30=fn106(p[4],p[29]);
 if(!v30)goto L81;
 v31=4LL;
 v32=0LL;
-rt_put(&p[33],fn106(p[4],v31,v32));
+rt_put(&p[33],fn107(p[4],v31,v32));
 rt_put(&p[34],rt_literal(" in "));
 rt_put(&p[35],r_zSplit(p[33],p[34]));
 rt_put(&p[36],rt_copy(p[35]));
@@ -19022,7 +19524,7 @@ rt_put(&p[55],rt_literal(")"));
 rt_put(&p[56],rt_join(p[54],p[55]));
 rt_put(&p[48],rt_copy(p[56]));
 L62:
-rt_put(&p[57],fn108(p[48],v3));
+rt_put(&p[57],fn109(p[48],v3));
 rt_put(&p[58],fn37(p[57]));
 rt_put(&p[12],rt_copy(p[58]));
 rt_put(&p[59],rt_literal("for each "));
@@ -19036,7 +19538,7 @@ rt_put(&p[66],rt_get_o(p[12],1));
 v67=rt_length(p[66]);
 v68=1LL;
 v69=rt_minus(v67,v68,0);
-rt_put(&p[70],fn109(p[12],v69));
+rt_put(&p[70],fn110(p[12],v69));
 rt_put(&p[71],rt_join(p[65],p[70]));
 rt_push_o(p[0],p[71]);
 v73=true;
@@ -19046,13 +19548,13 @@ L81:
 v74=v3;
 if(!v3)goto L86;
 rt_put(&p[75],rt_literal("let "));
-v76=fn105(p[4],p[75]);
+v76=fn106(p[4],p[75]);
 v74=v76;
 L86:
 if(!v74)goto L114;
 v77=4LL;
 v78=0LL;
-rt_put(&p[79],fn106(p[4],v77,v78));
+rt_put(&p[79],fn107(p[4],v77,v78));
 rt_put(&p[4],rt_copy(p[79]));
 rt_put(&p[80],rt_literal(": i64 = "));
 v81=0LL;
@@ -19075,7 +19577,7 @@ rt_put(&p[93],rt_join(p[91],p[92]));
 v94=8LL;
 v95=rt_plus(v83,v94,0);
 v96=0LL;
-rt_put(&p[97],fn106(p[4],v95,v96));
+rt_put(&p[97],fn107(p[4],v95,v96));
 rt_put(&p[98],rt_join(p[93],p[97]));
 rt_put(&p[4],rt_copy(p[98]));
 L114:
@@ -19090,7 +19592,7 @@ rt_put(&p[105],rt_literal("}"));
 rt_put(&p[106],rt_join(p[104],p[105]));
 rt_put(&p[107],rt_literal("\042,"));
 rt_put(&p[108],rt_join(p[106],p[107]));
-v109=fn105(p[4],p[108]);
+v109=fn106(p[4],p[108]);
 v99=v109;
 L127:
 if(!v99)goto L143;
@@ -19106,11 +19608,11 @@ rt_put(&p[118],rt_literal("\042,"));
 rt_put(&p[119],rt_join(p[117],p[118]));
 v120=r_zSize(p[119]);
 v121=0LL;
-rt_put(&p[122],fn106(p[4],v120,v121));
+rt_put(&p[122],fn107(p[4],v120,v121));
 rt_put(&p[123],rt_join(p[110],p[122]));
 rt_put(&p[4],rt_copy(p[123]));
 L143:
-rt_put(&p[124],fn108(p[4],v3));
+rt_put(&p[124],fn109(p[4],v3));
 rt_put(&p[125],rt_copy(p[124]));
 rt_put(&p[126],rt_literal(""));
 rt_put(&p[127],rt_copy(p[126]));
@@ -19178,7 +19680,7 @@ rt_put(&p[177],rt_join(p[175],p[176]));
 rt_put(&p[178],rt_get_o(p[125],0));
 v179=4LL;
 rt_put(&p[180],rt_get_o(p[178],v179));
-rt_put(&p[181],fn110(p[180]));
+rt_put(&p[181],fn111(p[180]));
 rt_put(&p[182],rt_join(p[177],p[181]));
 rt_push_o(p[0],p[182]);
 v184=true;
@@ -19250,7 +19752,7 @@ L272:
 if(!v232)goto L424;
 v235=1LL;
 v236=rt_get_i(p[223],v235);
-rt_put(&p[237],fn109(p[12],v236));
+rt_put(&p[237],fn110(p[12],v236));
 rt_put(&p[238],rt_copy(p[237]));
 v239=fn22(p[238]);
 rt_put(&p[240],rt_literal("expected a database variable"));
@@ -19274,7 +19776,7 @@ v256=2LL;
 v257=rt_get_i(p[223],v256);
 v258=3LL;
 v259=rt_get_i(p[223],v258);
-rt_put(&p[260],fn111(p[12],v257,v259));
+rt_put(&p[260],fn112(p[12],v257,v259));
 rt_put(&p[261],rt_join(p[255],p[260]));
 rt_push_o(p[0],p[261]);
 goto L422;
@@ -19326,13 +19828,13 @@ rt_put(&p[294],rt_literal(", "));
 rt_put(&p[295],rt_join(p[293],p[294]));
 v296=2LL;
 v297=rt_get_i(p[223],v296);
-rt_put(&p[298],fn109(p[12],v297));
+rt_put(&p[298],fn110(p[12],v297));
 rt_put(&p[299],rt_join(p[295],p[298]));
 rt_put(&p[300],rt_literal(", "));
 rt_put(&p[301],rt_join(p[299],p[300]));
 v302=3LL;
 v303=rt_get_i(p[223],v302);
-rt_put(&p[304],fn109(p[12],v303));
+rt_put(&p[304],fn110(p[12],v303));
 rt_put(&p[305],rt_join(p[301],p[304]));
 rt_put(&p[306],rt_literal(")"));
 rt_put(&p[307],rt_join(p[305],p[306]));
@@ -19401,7 +19903,7 @@ v361=rt_get_i(p[359],v360);
 rt_put(&p[362],rt_get_o(p[331],2));
 v363=2LL;
 v364=rt_get_i(p[362],v363);
-rt_put(&p[365],fn111(p[12],v361,v364));
+rt_put(&p[365],fn112(p[12],v361,v364));
 rt_put(&p[366],rt_join(p[358],p[365]));
 rt_push_o(p[0],p[366]);
 v318=rt_plus(v318,1,0);goto L373;
@@ -19411,7 +19913,7 @@ answer=v368;
 goto leave;
 L424:
 rt_put(&p[369],rt_join(p[1],p[127]));
-rt_put(&p[370],fn109(p[12],v215));
+rt_put(&p[370],fn110(p[12],v215));
 rt_put(&p[371],rt_join(p[369],p[370]));
 rt_push_o(p[0],p[371]);
 v373=true;
@@ -19420,7 +19922,7 @@ goto leave;
 leave:
 rt_leave(p,372);
 return answer;}
-static Obj *fn108(Obj *a0,N a1){
+static Obj *fn109(Obj *a0,N a1){
 rt_enter();
 Obj *answer=0;
 Obj *p[160]={0};
@@ -19795,7 +20297,7 @@ goto leave;
 leave:
 rt_leave(p,160);
 return answer;}
-static Obj *fn109(Obj *a0,N a1){
+static Obj *fn110(Obj *a0,N a1){
 rt_enter();
 Obj *answer=0;
 Obj *p[171]={0};
@@ -19898,7 +20400,7 @@ L23:
 rt_put(&p[19],rt_literal("str"));
 v20=rt_equal(p[10],p[19]);
 if(!v20)goto L28;
-rt_put(&p[21],fn110(p[8]));
+rt_put(&p[21],fn111(p[8]));
 answer=rt_copy(p[21]);
 goto leave;
 L28:
@@ -19907,7 +20409,7 @@ v23=rt_equal(p[10],p[22]);
 if(!v23)goto L38;
 v24=0LL;
 v25=rt_get_i(p[6],v24);
-rt_put(&p[26],fn109(p[0],v25));
+rt_put(&p[26],fn110(p[0],v25));
 rt_put(&p[27],rt_literal("."));
 rt_put(&p[28],rt_join(p[26],p[27]));
 rt_put(&p[29],rt_join(p[28],p[8]));
@@ -19923,7 +20425,7 @@ rt_put(&p[34],rt_literal(" "));
 rt_put(&p[35],rt_join(p[33],p[34]));
 v36=0LL;
 v37=rt_get_i(p[6],v36);
-rt_put(&p[38],fn109(p[0],v37));
+rt_put(&p[38],fn110(p[0],v37));
 rt_put(&p[39],rt_join(p[35],p[38]));
 rt_put(&p[40],rt_literal(")"));
 rt_put(&p[41],rt_join(p[39],p[40]));
@@ -19935,12 +20437,12 @@ v43=rt_equal(p[10],p[42]);
 if(!v43)goto L67;
 v44=0LL;
 v45=rt_get_i(p[6],v44);
-rt_put(&p[46],fn109(p[0],v45));
+rt_put(&p[46],fn110(p[0],v45));
 rt_put(&p[47],rt_literal("["));
 rt_put(&p[48],rt_join(p[46],p[47]));
 v49=1LL;
 v50=rt_get_i(p[6],v49);
-rt_put(&p[51],fn109(p[0],v50));
+rt_put(&p[51],fn110(p[0],v50));
 rt_put(&p[52],rt_join(p[48],p[51]));
 rt_put(&p[53],rt_literal("]"));
 rt_put(&p[54],rt_join(p[52],p[53]));
@@ -19953,7 +20455,7 @@ if(!v56)goto L87;
 rt_put(&p[57],rt_literal("("));
 v58=0LL;
 v59=rt_get_i(p[6],v58);
-rt_put(&p[60],fn109(p[0],v59));
+rt_put(&p[60],fn110(p[0],v59));
 rt_put(&p[61],rt_join(p[57],p[60]));
 rt_put(&p[62],rt_literal(" "));
 rt_put(&p[63],rt_join(p[61],p[62]));
@@ -19962,7 +20464,7 @@ rt_put(&p[65],rt_literal(" "));
 rt_put(&p[66],rt_join(p[64],p[65]));
 v67=1LL;
 v68=rt_get_i(p[6],v67);
-rt_put(&p[69],fn109(p[0],v68));
+rt_put(&p[69],fn110(p[0],v68));
 rt_put(&p[70],rt_join(p[66],p[69]));
 rt_put(&p[71],rt_literal(")"));
 rt_put(&p[72],rt_join(p[70],p[71]));
@@ -19997,7 +20499,7 @@ v95=v91<v94;
 if(!v95)goto L117;
 v96=v91;
 v97=rt_get_i(p[6],v96);
-rt_put(&p[98],fn109(p[0],v97));
+rt_put(&p[98],fn110(p[0],v97));
 rt_push_o(p[90],p[98]);
 v91=rt_plus(v91,1,0);goto L110;
 L117:
@@ -20110,7 +20612,7 @@ goto leave;
 leave:
 rt_leave(p,171);
 return answer;}
-static Obj *fn110(Obj *a0){
+static Obj *fn111(Obj *a0){
 rt_enter();
 Obj *answer=0;
 Obj *p[29]={0};
@@ -20176,7 +20678,7 @@ goto leave;
 leave:
 rt_leave(p,29);
 return answer;}
-static Obj *fn111(Obj *a0,N a1,N a2){
+static Obj *fn112(Obj *a0,N a1,N a2){
 rt_enter();
 Obj *answer=0;
 Obj *p[61]={0};
@@ -20253,7 +20755,7 @@ if(!v39)goto L64;
 v40=v34;
 rt_put(&p[41],rt_get_o(p[8],2));
 v42=rt_get_i(p[41],v40);
-rt_put(&p[43],fn109(p[0],v42));
+rt_put(&p[43],fn110(p[0],v42));
 rt_put(&p[44],rt_copy(p[43]));
 v45=fn22(p[44]);
 rt_put(&p[46],rt_literal("SQL needs a named parameter"));
@@ -20279,7 +20781,7 @@ goto leave;
 leave:
 rt_leave(p,61);
 return answer;}
-static Obj *fn112(Obj *a0,N a1){
+static Obj *fn113(Obj *a0,N a1){
 rt_enter();
 Obj *answer=0;
 Obj *p[10]={0};
@@ -20310,7 +20812,7 @@ goto leave;
 leave:
 rt_leave(p,10);
 return answer;}
-static Obj *fn113(Obj *a0,N a1){
+static Obj *fn114(Obj *a0,N a1){
 rt_enter();
 Obj *answer=0;
 Obj *p[99]={0};
@@ -20397,7 +20899,7 @@ L32:
 v28=0LL;
 rt_put(&p[29],rt_get_o(p[0],0));
 v30=rt_length(p[29]);
-v31=fn114(p[9],p[0],v28,v30);
+v31=fn115(p[9],p[0],v28,v30);
 v32=10LL;
 rt_put(&p[33],r_zChar(v32));
 rt_put(&p[34],rt_copy(p[33]));
@@ -20490,7 +20992,7 @@ goto leave;
 leave:
 rt_leave(p,99);
 return answer;}
-static N fn114(Obj *a0,Obj *a1,N a2,N a3){
+static N fn115(Obj *a0,Obj *a1,N a2,N a3){
 rt_enter();
 N answer=0;
 Obj *p[351]={0};
@@ -20668,21 +21170,21 @@ if(!v37)goto L55;
 v38=true;
 rt_set_i(p[0],5,v38);
 rt_put(&p[39],rt_literal("Access"));
-rt_put(&p[40],fn115(p[0],p[39]));
+rt_put(&p[40],fn116(p[0],p[39]));
 v41=rt_get_i(p[0],0);
 if(!v41)goto L53;
 rt_put(&p[42],rt_literal("let mut access = Access::default()"));
-v43=fn116(p[0],p[42]);
+v43=fn117(p[0],p[42]);
 goto L55;
 L53:
 rt_put(&p[44],rt_literal("access = Access(__file__)"));
-v45=fn116(p[0],p[44]);
+v45=fn117(p[0],p[44]);
 L55:
 rt_put(&p[46],rt_literal("access.allow("));
 rt_put(&p[47],rt_get_o(p[19],0));
 v48=1LL;
 rt_put(&p[49],rt_get_o(p[47],v48));
-rt_put(&p[50],fn118(p[49]));
+rt_put(&p[50],fn119(p[49]));
 rt_put(&p[51],rt_join(p[46],p[50]));
 rt_put(&p[52],rt_literal(", "));
 rt_put(&p[53],rt_join(p[51],p[52]));
@@ -20690,13 +21192,13 @@ rt_put(&p[54],rt_get_o(p[19],0));
 v55=2LL;
 rt_put(&p[56],rt_get_o(p[54],v55));
 rt_put(&p[57],fn29(p[56]));
-rt_put(&p[58],fn118(p[57]));
+rt_put(&p[58],fn119(p[57]));
 rt_put(&p[59],rt_join(p[53],p[58]));
 rt_put(&p[60],rt_literal(")"));
 rt_put(&p[61],rt_join(p[59],p[60]));
-rt_put(&p[62],fn119(p[0]));
+rt_put(&p[62],fn120(p[0]));
 rt_put(&p[63],rt_join(p[61],p[62]));
-v64=fn116(p[0],p[63]);
+v64=fn117(p[0],p[63]);
 goto L417;
 L75:
 rt_put(&p[65],rt_literal("for"));
@@ -20749,20 +21251,20 @@ v100=rt_ensure(v90,p[99]);
 rt_put(&p[101],rt_get_o(p[86],2));
 v102=1LL;
 v103=rt_get_i(p[101],v102);
-rt_put(&p[104],fn120(p[0],p[79],v103));
+rt_put(&p[104],fn121(p[0],p[79],v103));
 rt_put(&p[105],rt_get_o(p[104],0));
 rt_put(&p[106],rt_copy(p[105]));
 rt_put(&p[107],rt_get_o(p[86],2));
 v108=2LL;
 v109=rt_get_i(p[107],v108);
-rt_put(&p[110],fn120(p[0],p[79],v109));
+rt_put(&p[110],fn121(p[0],p[79],v109));
 rt_put(&p[111],rt_get_o(p[110],0));
 rt_put(&p[112],rt_copy(p[111]));
 rt_put(&p[113],rt_get_o(p[19],0));
 v114=2LL;
 rt_put(&p[115],rt_get_o(p[113],v114));
 rt_put(&p[116],rt_literal("number"));
-v117=fn124(p[0],p[115],p[116]);
+v117=fn125(p[0],p[115],p[116]);
 rt_put(&p[118],rt_literal("for "));
 rt_put(&p[119],rt_get_o(p[19],0));
 v120=2LL;
@@ -20795,12 +21297,12 @@ v139=rt_equal(p[23],p[138]);
 if(!v139)goto L176;
 v140=1LL;
 rt_put(&p[141],fn35(p[19],v140,v33));
-rt_put(&p[142],fn125(p[0],p[141]));
+rt_put(&p[142],fn126(p[0],p[141]));
 rt_put(&p[143],rt_get_o(p[142],0));
 rt_put(&p[144],rt_copy(p[143]));
 v145=rt_get_i(p[0],0);
 if(!v145)goto L173;
-rt_put(&p[146],fn123(p[144]));
+rt_put(&p[146],fn124(p[144]));
 rt_put(&p[144],rt_copy(p[146]));
 L173:
 rt_put(&p[147],rt_literal("if "));
@@ -20820,7 +21322,7 @@ rt_put(&p[156],rt_join(p[154],p[155]));
 rt_put(&p[73],rt_copy(p[156]));
 L187:
 rt_put(&p[157],rt_get_o(p[0],1));
-rt_put(&p[158],fn117(p[0]));
+rt_put(&p[158],fn118(p[0]));
 rt_put(&p[159],rt_join(p[158],p[73]));
 rt_put(&p[160],rt_literal(""));
 rt_put(&p[161],rt_literal(" "));
@@ -20832,7 +21334,7 @@ rt_push_o(p[157],p[165]);
 goto L204;
 L198:
 rt_put(&p[167],rt_get_o(p[0],1));
-rt_put(&p[168],fn117(p[0]));
+rt_put(&p[168],fn118(p[0]));
 rt_put(&p[169],rt_join(p[168],p[73]));
 rt_put(&p[170],rt_literal(":"));
 rt_put(&p[171],rt_join(p[169],p[170]));
@@ -20845,7 +21347,7 @@ rt_set_i(p[0],6,v175);
 v176=1LL;
 v177=rt_plus(v10,v176,0);
 v178=rt_get_i(p[14],4);
-v179=fn114(p[0],p[1],v177,v178);
+v179=fn115(p[0],p[1],v177,v178);
 v180=rt_get_i(p[0],6);
 v181=1LL;
 v182=rt_minus(v180,v181,0);
@@ -20872,7 +21374,7 @@ v184=v187;
 L234:
 if(!v184)goto L242;
 rt_put(&p[197],rt_get_o(p[0],1));
-rt_put(&p[198],fn117(p[0]));
+rt_put(&p[198],fn118(p[0]));
 rt_put(&p[199],rt_literal(""));
 rt_put(&p[200],rt_literal("}"));
 rt_put(&p[201],rt_join(p[199],p[200]));
@@ -20885,7 +21387,7 @@ rt_put(&p[204],fn13(p[19],v25));
 rt_put(&p[205],rt_literal("once"));
 v206=rt_equal(p[204],p[205]);
 if(!v206)goto L284;
-rt_put(&p[207],fn126(p[0],p[1],p[14],v25));
+rt_put(&p[207],fn127(p[0],p[1],p[14],v25));
 rt_put(&p[208],rt_copy(p[207]));
 v209=0LL;
 v210=1LL;
@@ -20898,18 +21400,18 @@ v214=v209<v213;
 if(!v214)goto L276;
 v215=v209;
 rt_put(&p[216],rt_get_o(p[0],1));
-rt_put(&p[217],fn117(p[0]));
+rt_put(&p[217],fn118(p[0]));
 rt_put(&p[218],rt_literal("    "));
 rt_put(&p[219],rt_join(p[217],p[218]));
 rt_put(&p[220],rt_literal("statement"));
-rt_put(&p[221],fn115(p[0],p[220]));
+rt_put(&p[221],fn116(p[0],p[220]));
 rt_put(&p[222],rt_join(p[219],p[221]));
 rt_put(&p[223],rt_literal("("));
 rt_put(&p[224],rt_join(p[222],p[223]));
 rt_put(&p[225],rt_get_o(p[1],0));
 rt_put(&p[226],rt_get_o(p[225],v215));
 rt_put(&p[227],rt_get_o(p[226],3));
-rt_put(&p[228],fn128(p[0],p[227]));
+rt_put(&p[228],fn129(p[0],p[227]));
 rt_put(&p[229],rt_join(p[224],p[228]));
 rt_put(&p[230],rt_literal("),"));
 rt_put(&p[231],rt_join(p[229],p[230]));
@@ -20920,9 +21422,9 @@ rt_put(&p[233],rt_literal("], "));
 rt_put(&p[234],rt_join(p[233],p[208]));
 rt_put(&p[235],rt_literal(")"));
 rt_put(&p[236],rt_join(p[234],p[235]));
-rt_put(&p[237],fn119(p[0]));
+rt_put(&p[237],fn120(p[0]));
 rt_put(&p[238],rt_join(p[236],p[237]));
-v239=fn116(p[0],p[238]);
+v239=fn117(p[0],p[238]);
 goto L417;
 L284:
 rt_put(&p[240],rt_get_o(p[14],3));
@@ -20935,28 +21437,28 @@ v245=2LL;
 v246=v25==v245;
 if(!v246)goto L296;
 rt_put(&p[247],rt_literal("rows"));
-rt_put(&p[248],fn127(p[0],p[23],p[247]));
+rt_put(&p[248],fn128(p[0],p[23],p[247]));
 rt_put(&p[244],rt_copy(p[248]));
 L296:
 rt_put(&p[249],rt_literal("sql"));
-rt_put(&p[250],fn115(p[0],p[249]));
+rt_put(&p[250],fn116(p[0],p[249]));
 rt_put(&p[251],rt_join(p[244],p[250]));
 rt_put(&p[252],rt_literal("("));
 rt_put(&p[253],rt_join(p[251],p[252]));
 rt_put(&p[254],rt_get_o(p[19],0));
 rt_put(&p[255],rt_get_o(p[254],v25));
-rt_put(&p[256],fn122(p[0],p[255]));
+rt_put(&p[256],fn123(p[0],p[255]));
 rt_put(&p[257],rt_join(p[253],p[256]));
 rt_put(&p[258],rt_literal(", "));
 rt_put(&p[259],rt_join(p[257],p[258]));
 rt_put(&p[260],rt_get_o(p[14],3));
-rt_put(&p[261],fn128(p[0],p[260]));
+rt_put(&p[261],fn129(p[0],p[260]));
 rt_put(&p[262],rt_join(p[259],p[261]));
 rt_put(&p[263],rt_literal(")"));
 rt_put(&p[264],rt_join(p[262],p[263]));
-rt_put(&p[265],fn119(p[0]));
+rt_put(&p[265],fn120(p[0]));
 rt_put(&p[266],rt_join(p[264],p[265]));
-v267=fn116(p[0],p[266]);
+v267=fn117(p[0],p[266]);
 goto L417;
 L316:
 rt_put(&p[268],rt_literal("print"));
@@ -20964,7 +21466,7 @@ v269=rt_equal(p[23],p[268]);
 if(!v269)goto L376;
 v270=1LL;
 rt_put(&p[271],fn35(p[19],v270,v33));
-rt_put(&p[272],fn125(p[0],p[271]));
+rt_put(&p[272],fn126(p[0],p[271]));
 rt_put(&p[273],rt_copy(p[272]));
 rt_put(&p[274],rt_literal(" text number bool display "));
 rt_put(&p[275],rt_literal(" "));
@@ -20984,10 +21486,10 @@ rt_put(&p[287],rt_literal("bool"));
 v288=rt_equal(p[286],p[287]);
 if(!v288)goto L349;
 rt_put(&p[289],rt_literal("title"));
-rt_put(&p[290],fn115(p[0],p[289]));
+rt_put(&p[290],fn116(p[0],p[289]));
 rt_put(&p[291],rt_literal("("));
 rt_put(&p[292],rt_join(p[290],p[291]));
-rt_put(&p[293],fn123(p[285]));
+rt_put(&p[293],fn124(p[285]));
 rt_put(&p[294],rt_join(p[292],p[293]));
 rt_put(&p[295],rt_literal(")"));
 rt_put(&p[296],rt_join(p[294],p[295]));
@@ -20997,7 +21499,7 @@ rt_put(&p[297],rt_get_o(p[273],1));
 rt_put(&p[298],rt_literal("number"));
 v299=rt_equal(p[297],p[298]);
 if(!v299)goto L355;
-rt_put(&p[300],fn123(p[285]));
+rt_put(&p[300],fn124(p[285]));
 rt_put(&p[285],rt_copy(p[300]));
 L355:
 rt_put(&p[301],rt_literal(""));
@@ -21012,7 +21514,7 @@ rt_put(&p[309],rt_join(p[307],p[308]));
 rt_put(&p[310],rt_join(p[309],p[285]));
 rt_put(&p[311],rt_literal(")"));
 rt_put(&p[312],rt_join(p[310],p[311]));
-v313=fn116(p[0],p[312]);
+v313=fn117(p[0],p[312]);
 goto L375;
 L369:
 rt_put(&p[314],rt_literal("print("));
@@ -21020,7 +21522,7 @@ rt_put(&p[315],rt_get_o(p[273],0));
 rt_put(&p[316],rt_join(p[314],p[315]));
 rt_put(&p[317],rt_literal(")"));
 rt_put(&p[318],rt_join(p[316],p[317]));
-v319=fn116(p[0],p[318]);
+v319=fn117(p[0],p[318]);
 L375:
 goto L417;
 L376:
@@ -21036,7 +21538,7 @@ rt_put(&p[325],rt_literal("unsupported portable statement "));
 rt_put(&p[326],rt_join(p[325],p[23]));
 v327=rt_ensure(v322,p[326]);
 rt_put(&p[328],fn35(p[19],v25,v33));
-rt_put(&p[329],fn125(p[0],p[328]));
+rt_put(&p[329],fn126(p[0],p[328]));
 rt_put(&p[330],rt_copy(p[329]));
 rt_put(&p[331],rt_literal(""));
 rt_put(&p[244],rt_copy(p[331]));
@@ -21063,12 +21565,12 @@ L409:
 rt_put(&p[345],rt_literal("unsupported portable binding"));
 v346=rt_ensure(v341,p[345]);
 rt_put(&p[347],rt_get_o(p[330],1));
-rt_put(&p[348],fn127(p[0],p[23],p[347]));
+rt_put(&p[348],fn128(p[0],p[23],p[347]));
 rt_put(&p[244],rt_copy(p[348]));
 L414:
 rt_put(&p[349],rt_get_o(p[330],0));
 rt_put(&p[350],rt_join(p[244],p[349]));
-v351=fn116(p[0],p[350]);
+v351=fn117(p[0],p[350]);
 L417:
 v7=rt_plus(v7,1,0);goto L8;
 L418:
@@ -21078,7 +21580,7 @@ goto leave;
 leave:
 rt_leave(p,351);
 return answer;}
-static Obj *fn115(Obj *a0,Obj *a1){
+static Obj *fn116(Obj *a0,Obj *a1){
 rt_enter();
 Obj *answer=0;
 Obj *p[7]={0};
@@ -21101,7 +21603,7 @@ goto leave;
 leave:
 rt_leave(p,7);
 return answer;}
-static N fn116(Obj *a0,Obj *a1){
+static N fn117(Obj *a0,Obj *a1){
 rt_enter();
 N answer=0;
 Obj *p[10]={0};
@@ -21118,7 +21620,7 @@ rt_put(&p[5],rt_literal(";"));
 rt_put(&p[3],rt_copy(p[5]));
 L6:
 rt_put(&p[6],rt_get_o(p[0],1));
-rt_put(&p[7],fn117(p[0]));
+rt_put(&p[7],fn118(p[0]));
 rt_put(&p[8],rt_join(p[7],p[1]));
 rt_put(&p[9],rt_join(p[8],p[3]));
 rt_push_o(p[6],p[9]);
@@ -21128,7 +21630,7 @@ goto leave;
 leave:
 rt_leave(p,10);
 return answer;}
-static Obj *fn117(Obj *a0){
+static Obj *fn118(Obj *a0){
 rt_enter();
 Obj *answer=0;
 Obj *p[4]={0};
@@ -21136,13 +21638,13 @@ rt_put(&p[0],rt_copy(a0));
 N v2=0;
 rt_put(&p[1],rt_literal("    "));
 v2=rt_get_i(p[0],6);
-rt_put(&p[3],fn112(p[1],v2));
+rt_put(&p[3],fn113(p[1],v2));
 answer=rt_copy(p[3]);
 goto leave;
 leave:
 rt_leave(p,4);
 return answer;}
-static Obj *fn118(Obj *a0){
+static Obj *fn119(Obj *a0){
 rt_enter();
 Obj *answer=0;
 Obj *p[21]={0};
@@ -21193,7 +21695,7 @@ goto leave;
 leave:
 rt_leave(p,21);
 return answer;}
-static Obj *fn119(Obj *a0){
+static Obj *fn120(Obj *a0){
 rt_enter();
 Obj *answer=0;
 Obj *p[4]={0};
@@ -21211,7 +21713,7 @@ goto leave;
 leave:
 rt_leave(p,4);
 return answer;}
-static Obj *fn120(Obj *a0,Obj *a1,N a2){
+static Obj *fn121(Obj *a0,Obj *a1,N a2){
 rt_enter();
 Obj *answer=0;
 Obj *p[391]={0};
@@ -21358,7 +21860,7 @@ L24:
 rt_put(&p[25],rt_literal("str"));
 v26=rt_equal(p[7],p[25]);
 if(!v26)goto L31;
-rt_put(&p[27],fn121(p[9]));
+rt_put(&p[27],fn122(p[9]));
 rt_put(&p[28],rt_literal("text"));
 rt_put(&p[29],rt_record());
 rt_add_o(p[29],p[27]);
@@ -21440,7 +21942,7 @@ v70=v66<v69;
 if(!v70)goto L111;
 v71=v66;
 v72=rt_get_i(p[11],v71);
-rt_put(&p[73],fn120(p[0],p[1],v72));
+rt_put(&p[73],fn121(p[0],p[1],v72));
 rt_put(&p[74],rt_copy(p[73]));
 rt_put(&p[75],rt_get_o(p[74],1));
 rt_put(&p[65],rt_copy(p[75]));
@@ -21464,7 +21966,7 @@ rt_push_o(p[63],p[84]);
 goto L110;
 L107:
 rt_put(&p[86],rt_get_o(p[74],0));
-rt_put(&p[87],fn122(p[0],p[86]));
+rt_put(&p[87],fn123(p[0],p[86]));
 rt_push_o(p[63],p[87]);
 L110:
 v66=rt_plus(v66,1,0);goto L83;
@@ -21496,7 +21998,7 @@ rt_put(&p[105],rt_get_o(p[63],v104));
 rt_put(&p[106],rt_join(p[103],p[105]));
 rt_put(&p[107],rt_literal(")"));
 rt_put(&p[108],rt_join(p[106],p[107]));
-rt_put(&p[109],fn119(p[0]));
+rt_put(&p[109],fn120(p[0]));
 rt_put(&p[110],rt_join(p[108],p[109]));
 rt_put(&p[111],rt_record());
 rt_add_o(p[111],p[110]);
@@ -21523,7 +22025,7 @@ rt_put(&p[118],rt_copy(p[121]));
 v122=rt_get_i(p[0],0);
 if(!v122)goto L160;
 rt_put(&p[123],rt_literal("text"));
-rt_put(&p[124],fn115(p[0],p[123]));
+rt_put(&p[124],fn116(p[0],p[123]));
 rt_put(&p[118],rt_copy(p[124]));
 L160:
 rt_put(&p[125],rt_literal("number"));
@@ -21553,13 +22055,13 @@ L179:
 v141=rt_get_i(p[0],0);
 if(!v141)goto L190;
 rt_put(&p[142],rt_literal("count"));
-rt_put(&p[143],fn115(p[0],p[142]));
+rt_put(&p[143],fn116(p[0],p[142]));
 rt_put(&p[118],rt_copy(p[143]));
 rt_put(&p[144],rt_literal("text"));
 v145=rt_equal(p[65],p[144]);
 if(!v145)goto L190;
 rt_put(&p[146],rt_literal("characters"));
-rt_put(&p[147],fn115(p[0],p[146]));
+rt_put(&p[147],fn116(p[0],p[146]));
 rt_put(&p[118],rt_copy(p[147]));
 L190:
 rt_put(&p[148],rt_literal("("));
@@ -21585,7 +22087,7 @@ v161=rt_equal(p[61],p[160]);
 v159=v161;
 L207:
 if(!v159)goto L214;
-rt_put(&p[162],fn115(p[0],p[61]));
+rt_put(&p[162],fn116(p[0],p[61]));
 rt_put(&p[163],rt_literal("()"));
 rt_put(&p[164],rt_join(p[162],p[163]));
 rt_put(&p[165],rt_literal("keys"));
@@ -21632,12 +22134,12 @@ rt_put(&p[192],rt_literal("expected literal assertion message"));
 v193=rt_ensure(v191,p[192]);
 v194=rt_get_i(p[0],0);
 if(!v194)goto L266;
-rt_put(&p[195],fn115(p[0],p[61]));
+rt_put(&p[195],fn116(p[0],p[61]));
 rt_put(&p[196],rt_literal("("));
 rt_put(&p[197],rt_join(p[195],p[196]));
 v198=0LL;
 rt_put(&p[199],rt_get_o(p[63],v198));
-rt_put(&p[200],fn123(p[199]));
+rt_put(&p[200],fn124(p[199]));
 rt_put(&p[201],rt_join(p[197],p[200]));
 rt_put(&p[202],rt_literal(", "));
 rt_put(&p[203],rt_join(p[201],p[202]));
@@ -21656,7 +22158,7 @@ L266:
 rt_put(&p[211],rt_literal("void"));
 rt_put(&p[65],rt_copy(p[211]));
 L268:
-rt_put(&p[212],fn115(p[0],p[61]));
+rt_put(&p[212],fn116(p[0],p[61]));
 rt_put(&p[213],rt_literal("("));
 rt_put(&p[214],rt_join(p[212],p[213]));
 rt_put(&p[215],rt_literal(", "));
@@ -21664,7 +22166,7 @@ rt_put(&p[216],r_zGlue(p[63],p[215]));
 rt_put(&p[217],rt_join(p[214],p[216]));
 rt_put(&p[218],rt_literal(")"));
 rt_put(&p[219],rt_join(p[217],p[218]));
-rt_put(&p[220],fn119(p[0]));
+rt_put(&p[220],fn120(p[0]));
 rt_put(&p[221],rt_join(p[219],p[220]));
 rt_put(&p[222],rt_record());
 rt_add_o(p[222],p[221]);
@@ -21679,7 +22181,7 @@ rt_put(&p[226],rt_literal("unsupported portable expression"));
 v227=rt_ensure(v225,p[226]);
 v228=0LL;
 v229=rt_get_i(p[11],v228);
-rt_put(&p[230],fn120(p[0],p[1],v229));
+rt_put(&p[230],fn121(p[0],p[1],v229));
 rt_put(&p[231],rt_copy(p[230]));
 rt_put(&p[232],rt_literal("un"));
 v233=rt_equal(p[7],p[232]);
@@ -21754,19 +22256,19 @@ rt_put(&p[280],rt_literal("row"));
 v281=rt_equal(p[279],p[280]);
 if(!v281)goto L369;
 rt_put(&p[282],rt_literal("field"));
-rt_put(&p[283],fn115(p[0],p[282]));
+rt_put(&p[283],fn116(p[0],p[282]));
 rt_put(&p[284],rt_literal("("));
 rt_put(&p[285],rt_join(p[283],p[284]));
 rt_put(&p[286],rt_get_o(p[231],0));
-rt_put(&p[287],fn122(p[0],p[286]));
+rt_put(&p[287],fn123(p[0],p[286]));
 rt_put(&p[288],rt_join(p[285],p[287]));
 rt_put(&p[289],rt_literal(", "));
 rt_put(&p[290],rt_join(p[288],p[289]));
-rt_put(&p[291],fn118(p[9]));
+rt_put(&p[291],fn119(p[9]));
 rt_put(&p[292],rt_join(p[290],p[291]));
 rt_put(&p[293],rt_literal(")"));
 rt_put(&p[294],rt_join(p[292],p[293]));
-rt_put(&p[295],fn119(p[0]));
+rt_put(&p[295],fn120(p[0]));
 rt_put(&p[296],rt_join(p[294],p[295]));
 rt_put(&p[297],rt_literal("display"));
 rt_put(&p[298],rt_record());
@@ -21811,7 +22313,7 @@ rt_put(&p[320],rt_literal("unsupported portable operation"));
 v321=rt_ensure(v319,p[320]);
 v322=1LL;
 v323=rt_get_i(p[11],v322);
-rt_put(&p[324],fn120(p[0],p[1],v323));
+rt_put(&p[324],fn121(p[0],p[1],v323));
 rt_put(&p[325],rt_copy(p[324]));
 rt_put(&p[326],rt_get_o(p[231],1));
 rt_put(&p[327],rt_get_o(p[325],1));
@@ -21863,7 +22365,7 @@ v354=v357;
 L442:
 if(!v354)goto L458;
 rt_put(&p[358],rt_literal("join"));
-rt_put(&p[359],fn115(p[0],p[358]));
+rt_put(&p[359],fn116(p[0],p[358]));
 rt_put(&p[360],rt_literal("(&"));
 rt_put(&p[361],rt_join(p[359],p[360]));
 rt_put(&p[362],rt_get_o(p[231],0));
@@ -21913,7 +22415,7 @@ goto leave;
 leave:
 rt_leave(p,391);
 return answer;}
-static Obj *fn121(Obj *a0){
+static Obj *fn122(Obj *a0){
 rt_enter();
 Obj *answer=0;
 Obj *p[39]={0};
@@ -21991,13 +22493,13 @@ rt_put(&p[8],rt_copy(p[37]));
 L45:
 v11=rt_plus(v11,1,0);goto L15;
 L46:
-rt_put(&p[38],fn118(p[8]));
+rt_put(&p[38],fn119(p[8]));
 answer=rt_copy(p[38]);
 goto leave;
 leave:
 rt_leave(p,39);
 return answer;}
-static Obj *fn122(Obj *a0,Obj *a1){
+static Obj *fn123(Obj *a0,Obj *a1){
 rt_enter();
 Obj *answer=0;
 Obj *p[5]={0};
@@ -22016,7 +22518,7 @@ goto leave;
 leave:
 rt_leave(p,5);
 return answer;}
-static Obj *fn123(Obj *a0){
+static Obj *fn124(Obj *a0){
 rt_enter();
 Obj *answer=0;
 Obj *p[17]={0};
@@ -22060,7 +22562,7 @@ goto leave;
 leave:
 rt_leave(p,17);
 return answer;}
-static N fn124(Obj *a0,Obj *a1,Obj *a2){
+static N fn125(Obj *a0,Obj *a1,Obj *a2){
 rt_enter();
 N answer=0;
 Obj *p[31]={0};
@@ -22123,7 +22625,7 @@ goto leave;
 leave:
 rt_leave(p,31);
 return answer;}
-static Obj *fn125(Obj *a0,Obj *a1){
+static Obj *fn126(Obj *a0,Obj *a1){
 rt_enter();
 Obj *answer=0;
 Obj *p[9]={0};
@@ -22138,13 +22640,13 @@ rt_put(&p[4],rt_get_o(p[3],1));
 v5=rt_length(p[4]);
 v6=1LL;
 v7=rt_minus(v5,v6,0);
-rt_put(&p[8],fn120(p[0],p[3],v7));
+rt_put(&p[8],fn121(p[0],p[3],v7));
 answer=rt_copy(p[8]);
 goto leave;
 leave:
 rt_leave(p,9);
 return answer;}
-static Obj *fn126(Obj *a0,Obj *a1,Obj *a2,N a3){
+static Obj *fn127(Obj *a0,Obj *a1,Obj *a2,N a3){
 rt_enter();
 Obj *answer=0;
 Obj *p[62]={0};
@@ -22197,9 +22699,9 @@ if(!v24)goto L31;
 v25=v20;
 rt_put(&p[26],rt_get_o(p[17],2));
 v27=rt_get_i(p[26],v25);
-rt_put(&p[28],fn120(p[0],p[10],v27));
+rt_put(&p[28],fn121(p[0],p[10],v27));
 rt_put(&p[29],rt_get_o(p[28],0));
-rt_put(&p[30],fn122(p[0],p[29]));
+rt_put(&p[30],fn123(p[0],p[29]));
 rt_push_o(p[19],p[30]);
 v20=rt_plus(v20,1,0);goto L21;
 L31:
@@ -22214,7 +22716,7 @@ rt_put(&p[38],rt_get_o(p[5],0));
 v39=0LL;
 rt_put(&p[40],rt_get_o(p[38],v39));
 rt_put(&p[41],rt_literal("text"));
-rt_put(&p[42],fn127(p[0],p[40],p[41]));
+rt_put(&p[42],fn128(p[0],p[40],p[41]));
 rt_put(&p[33],rt_copy(p[42]));
 rt_put(&p[43],rt_literal("True"));
 rt_put(&p[35],rt_copy(p[43]));
@@ -22225,10 +22727,10 @@ rt_put(&p[45],r_zLower(p[35]));
 rt_put(&p[35],rt_copy(p[45]));
 L50:
 rt_put(&p[46],rt_get_o(p[0],1));
-rt_put(&p[47],fn117(p[0]));
+rt_put(&p[47],fn118(p[0]));
 rt_put(&p[48],rt_join(p[47],p[33]));
 rt_put(&p[49],rt_literal("once"));
-rt_put(&p[50],fn115(p[0],p[49]));
+rt_put(&p[50],fn116(p[0],p[49]));
 rt_put(&p[51],rt_join(p[48],p[50]));
 rt_put(&p[52],rt_literal("("));
 rt_put(&p[53],rt_join(p[51],p[52]));
@@ -22238,7 +22740,7 @@ rt_put(&p[56],rt_join(p[53],p[55]));
 rt_put(&p[57],rt_literal(", "));
 rt_put(&p[58],rt_join(p[56],p[57]));
 rt_put(&p[59],rt_literal("["));
-rt_put(&p[60],fn122(p[0],p[59]));
+rt_put(&p[60],fn123(p[0],p[59]));
 rt_put(&p[61],rt_join(p[58],p[60]));
 rt_push_o(p[46],p[61]);
 answer=rt_copy(p[35]);
@@ -22246,7 +22748,7 @@ goto leave;
 leave:
 rt_leave(p,62);
 return answer;}
-static Obj *fn127(Obj *a0,Obj *a1,Obj *a2){
+static Obj *fn128(Obj *a0,Obj *a1,Obj *a2){
 rt_enter();
 Obj *answer=0;
 Obj *p[17]={0};
@@ -22256,7 +22758,7 @@ rt_put(&p[2],rt_copy(a2));
 N v3=0;
 N v4=0;
 N v6=0;
-v3=fn124(p[0],p[1],p[2]);
+v3=fn125(p[0],p[1],p[2]);
 v4=rt_get_i(p[0],0);
 if(!v4)goto L16;
 rt_put(&p[5],rt_literal("number"));
@@ -22283,7 +22785,7 @@ goto leave;
 leave:
 rt_leave(p,17);
 return answer;}
-static Obj *fn128(Obj *a0,Obj *a1){
+static Obj *fn129(Obj *a0,Obj *a1){
 rt_enter();
 Obj *answer=0;
 Obj *p[57]={0};
@@ -22369,7 +22871,7 @@ L50:
 v23=rt_plus(v23,1,0);goto L26;
 L51:
 rt_put(&p[45],rt_get_o(p[3],1));
-rt_put(&p[46],fn118(p[45]));
+rt_put(&p[46],fn119(p[45]));
 rt_put(&p[47],rt_literal(", "));
 rt_put(&p[48],rt_join(p[46],p[47]));
 rt_put(&p[49],rt_literal("["));
@@ -22378,14 +22880,14 @@ rt_put(&p[51],r_zGlue(p[22],p[50]));
 rt_put(&p[52],rt_join(p[49],p[51]));
 rt_put(&p[53],rt_literal("]"));
 rt_put(&p[54],rt_join(p[52],p[53]));
-rt_put(&p[55],fn122(p[0],p[54]));
+rt_put(&p[55],fn123(p[0],p[54]));
 rt_put(&p[56],rt_join(p[48],p[55]));
 answer=rt_copy(p[56]);
 goto leave;
 leave:
 rt_leave(p,57);
 return answer;}
-static N fn129(Obj *a0,N a1,Obj *a2,Obj *a3){
+static N fn130(Obj *a0,N a1,Obj *a2,Obj *a3){
 rt_enter();
 N answer=0;
 Obj *p[34]={0};
@@ -22420,7 +22922,7 @@ v5=v4==v1;
 if(!v5)goto L9;
 v6=0LL;
 v7=1LL;
-rt_put(&p[8],fn106(p[2],v6,v7));
+rt_put(&p[8],fn107(p[2],v6,v7));
 rt_print(p[8]);
 v9=true;
 answer=v9;
@@ -22445,7 +22947,7 @@ if(!v19)goto L29;
 v22=1LL;
 v23=rt_plus(v1,v22,0);
 rt_put(&p[24],rt_get_o(p[0],v23));
-v25=fn130(p[24],p[2],p[3]);
+v25=fn131(p[24],p[2],p[3]);
 answer=v25;
 goto leave;
 L29:
@@ -22463,7 +22965,7 @@ goto leave;
 leave:
 rt_leave(p,34);
 return answer;}
-static N fn130(Obj *a0,Obj *a1,Obj *a2){
+static N fn131(Obj *a0,Obj *a1,Obj *a2){
 rt_enter();
 N answer=0;
 Obj *p[102]={0};
@@ -22633,7 +23135,7 @@ goto leave;
 leave:
 rt_leave(p,102);
 return answer;}
-static Obj *fn131(Obj *a0){
+static Obj *fn132(Obj *a0){
 rt_enter();
 Obj *answer=0;
 Obj *p[263]={0};
@@ -22769,7 +23271,7 @@ v11=v7<v10;
 if(!v11)goto L19;
 rt_put(&p[12],rt_get_o(p[9],v7));
 rt_put(&p[13],rt_copy(p[12]));
-rt_put(&p[14],fn132(p[13]));
+rt_put(&p[14],fn133(p[13]));
 rt_put(&p[15],rt_literal(";"));
 rt_put(&p[16],rt_join(p[14],p[15]));
 rt_push_o(p[6],p[16]);
@@ -22812,11 +23314,11 @@ v43=v41>=v42;
 v38=v43;
 L52:
 if(!v38)goto L54;
-v44=fn134(p[13],v32);
+v44=fn135(p[13],v32);
 L54:
 v26=rt_plus(v26,1,0);goto L36;
 L55:
-rt_put(&p[45],fn132(p[13]));
+rt_put(&p[45],fn133(p[13]));
 rt_put(&p[46],rt_literal(""));
 rt_put(&p[47],rt_literal("{"));
 rt_put(&p[48],rt_join(p[46],p[47]));
@@ -22825,7 +23327,7 @@ rt_push_o(p[6],p[49]);
 rt_put(&p[51],rt_literal("rt_enter();"));
 rt_push_o(p[6],p[51]);
 rt_put(&p[53],rt_get_o(p[13],3));
-rt_put(&p[54],fn133(p[53]));
+rt_put(&p[54],fn134(p[53]));
 rt_put(&p[55],rt_literal("answer=0;"));
 rt_put(&p[56],rt_join(p[54],p[55]));
 rt_push_o(p[6],p[56]);
@@ -22891,7 +23393,7 @@ v100=fn62(p[99]);
 v101=!v100;
 if(!v101)goto L129;
 rt_put(&p[102],rt_literal("N "));
-rt_put(&p[103],fn136(p[13],v97));
+rt_put(&p[103],fn137(p[13],v97));
 rt_put(&p[104],rt_join(p[102],p[103]));
 rt_put(&p[105],rt_literal("=0;"));
 rt_put(&p[106],rt_join(p[104],p[105]));
@@ -22914,7 +23416,7 @@ rt_put(&p[119],rt_literal(")"));
 rt_put(&p[120],rt_join(p[118],p[119]));
 rt_put(&p[113],rt_copy(p[120]));
 L145:
-rt_put(&p[121],fn137(p[13],v97,p[113]));
+rt_put(&p[121],fn138(p[13],v97,p[113]));
 rt_push_o(p[6],p[121]);
 L147:
 v91=rt_plus(v91,1,0);goto L115;
@@ -23060,7 +23562,7 @@ v218=0LL;
 v219=rt_minus(v218,v217,0);
 v163=v219;
 L273:
-v220=fn138(p[6],p[13],p[172],v174);
+v220=fn139(p[6],p[13],p[172],v174);
 v164=rt_plus(v164,1,0);goto L205;
 L275:
 rt_put(&p[221],rt_get_o(p[13],7));
@@ -23116,7 +23618,7 @@ goto leave;
 leave:
 rt_leave(p,263);
 return answer;}
-static Obj *fn132(Obj *a0){
+static Obj *fn133(Obj *a0){
 rt_enter();
 Obj *answer=0;
 Obj *p[38]={0};
@@ -23146,7 +23648,7 @@ if(!v7)goto L19;
 v8=v3;
 rt_put(&p[9],rt_get_o(p[0],5));
 rt_put(&p[10],rt_get_o(p[9],v8));
-rt_put(&p[11],fn133(p[10]));
+rt_put(&p[11],fn134(p[10]));
 rt_put(&p[12],rt_literal("a"));
 rt_put(&p[13],rt_join(p[11],p[12]));
 rt_put(&p[14],rt_number(v8));
@@ -23163,7 +23665,7 @@ rt_push_o(p[2],p[20]);
 L25:
 rt_put(&p[22],rt_literal("static "));
 rt_put(&p[23],rt_get_o(p[0],3));
-rt_put(&p[24],fn133(p[23]));
+rt_put(&p[24],fn134(p[23]));
 rt_put(&p[25],rt_join(p[22],p[24]));
 rt_put(&p[26],rt_literal("fn"));
 rt_put(&p[27],rt_join(p[25],p[26]));
@@ -23182,7 +23684,7 @@ goto leave;
 leave:
 rt_leave(p,38);
 return answer;}
-static Obj *fn133(Obj *a0){
+static Obj *fn134(Obj *a0){
 rt_enter();
 Obj *answer=0;
 Obj *p[4]={0};
@@ -23200,7 +23702,7 @@ goto leave;
 leave:
 rt_leave(p,4);
 return answer;}
-static N fn134(Obj *a0,N a1){
+static N fn135(Obj *a0,N a1){
 rt_enter();
 N answer=0;
 Obj *p[209]={0};
@@ -23337,7 +23839,7 @@ N v198=0;
 N v203=0;
 N v204=0;
 N v209=0;
-v2=fn135(p[0],v1);
+v2=fn136(p[0],v1);
 if(!v2)goto L4;
 v3=true;
 answer=v3;
@@ -23666,7 +24168,7 @@ goto leave;
 leave:
 rt_leave(p,209);
 return answer;}
-static N fn135(Obj *a0,N a1){
+static N fn136(Obj *a0,N a1){
 rt_enter();
 N answer=0;
 Obj *p[114]={0};
@@ -23934,7 +24436,7 @@ goto leave;
 leave:
 rt_leave(p,114);
 return answer;}
-static Obj *fn136(Obj *a0,N a1){
+static Obj *fn137(Obj *a0,N a1){
 rt_enter();
 Obj *answer=0;
 Obj *p[13]={0};
@@ -23962,7 +24464,7 @@ goto leave;
 leave:
 rt_leave(p,13);
 return answer;}
-static Obj *fn137(Obj *a0,N a1,Obj *a2){
+static Obj *fn138(Obj *a0,N a1,Obj *a2){
 rt_enter();
 Obj *answer=0;
 Obj *p[20]={0};
@@ -23976,7 +24478,7 @@ rt_put(&p[4],rt_get_o(p[3],v1));
 v5=fn62(p[4]);
 if(!v5)goto L13;
 rt_put(&p[6],rt_literal("rt_put(&"));
-rt_put(&p[7],fn136(p[0],v1));
+rt_put(&p[7],fn137(p[0],v1));
 rt_put(&p[8],rt_join(p[6],p[7]));
 rt_put(&p[9],rt_literal(","));
 rt_put(&p[10],rt_join(p[8],p[9]));
@@ -23986,7 +24488,7 @@ rt_put(&p[13],rt_join(p[11],p[12]));
 answer=rt_copy(p[13]);
 goto leave;
 L13:
-rt_put(&p[14],fn136(p[0],v1));
+rt_put(&p[14],fn137(p[0],v1));
 rt_put(&p[15],rt_literal("="));
 rt_put(&p[16],rt_join(p[14],p[15]));
 rt_put(&p[17],rt_join(p[16],p[2]));
@@ -23997,7 +24499,7 @@ goto leave;
 leave:
 rt_leave(p,20);
 return answer;}
-static N fn138(Obj *a0,Obj *a1,Obj *a2,N a3){
+static N fn139(Obj *a0,Obj *a1,Obj *a2,N a3){
 rt_enter();
 N answer=0;
 Obj *p[235]={0};
@@ -24103,7 +24605,7 @@ if(!v13)goto L16;
 rt_put(&p[14],rt_get_o(p[2],2));
 v15=0LL;
 v16=rt_get_i(p[14],v15);
-rt_put(&p[17],fn136(p[1],v16));
+rt_put(&p[17],fn137(p[1],v16));
 rt_put(&p[7],rt_copy(p[17]));
 L16:
 rt_put(&p[18],rt_get_o(p[2],2));
@@ -24114,7 +24616,7 @@ if(!v21)goto L26;
 rt_put(&p[22],rt_get_o(p[2],2));
 v23=1LL;
 v24=rt_get_i(p[22],v23);
-rt_put(&p[25],fn136(p[1],v24));
+rt_put(&p[25],fn137(p[1],v24));
 rt_put(&p[9],rt_copy(p[25]));
 L26:
 rt_put(&p[26],rt_literal("goto L"));
@@ -24203,7 +24705,7 @@ v84=rt_equal(p[5],p[83]);
 if(!v84)goto L129;
 v85=rt_get_i(p[2],1);
 rt_put(&p[86],rt_literal("rt_record()"));
-rt_put(&p[87],fn137(p[1],v85,p[86]));
+rt_put(&p[87],fn138(p[1],v85,p[86]));
 rt_push_o(p[0],p[87]);
 v89=0LL;
 rt_put(&p[90],rt_get_o(p[2],2));
@@ -24215,16 +24717,16 @@ if(!v93)goto L127;
 v94=rt_get_i(p[91],v89);
 v95=v94;
 rt_put(&p[96],rt_literal("rt_add_"));
-rt_put(&p[97],fn139(p[1],v95));
+rt_put(&p[97],fn140(p[1],v95));
 rt_put(&p[98],rt_join(p[96],p[97]));
 rt_put(&p[99],rt_literal("("));
 rt_put(&p[100],rt_join(p[98],p[99]));
 v101=rt_get_i(p[2],1);
-rt_put(&p[102],fn136(p[1],v101));
+rt_put(&p[102],fn137(p[1],v101));
 rt_put(&p[103],rt_join(p[100],p[102]));
 rt_put(&p[104],rt_literal(","));
 rt_put(&p[105],rt_join(p[103],p[104]));
-rt_put(&p[106],fn136(p[1],v95));
+rt_put(&p[106],fn137(p[1],v95));
 rt_put(&p[107],rt_join(p[105],p[106]));
 rt_put(&p[108],rt_literal(");"));
 rt_put(&p[109],rt_join(p[107],p[108]));
@@ -24242,7 +24744,7 @@ rt_put(&p[114],rt_literal("rt_set_"));
 rt_put(&p[115],rt_get_o(p[2],2));
 v116=1LL;
 v117=rt_get_i(p[115],v116);
-rt_put(&p[118],fn139(p[1],v117));
+rt_put(&p[118],fn140(p[1],v117));
 rt_put(&p[119],rt_join(p[114],p[118]));
 rt_put(&p[120],rt_literal("("));
 rt_put(&p[121],rt_join(p[119],p[120]));
@@ -24268,7 +24770,7 @@ rt_put(&p[136],rt_literal("rt_push_"));
 rt_put(&p[137],rt_get_o(p[2],2));
 v138=1LL;
 v139=rt_get_i(p[137],v138);
-rt_put(&p[140],fn139(p[1],v139));
+rt_put(&p[140],fn140(p[1],v139));
 rt_put(&p[141],rt_join(p[136],p[140]));
 rt_put(&p[142],rt_literal("("));
 rt_put(&p[143],rt_join(p[141],p[142]));
@@ -24337,7 +24839,7 @@ v181=rt_equal(p[5],p[180]);
 v179=v181;
 L217:
 if(!v179)goto L220;
-v182=fn140(p[0],p[1],p[2],p[7]);
+v182=fn141(p[0],p[1],p[2],p[7]);
 answer=v182;
 goto leave;
 L220:
@@ -24373,7 +24875,7 @@ v201=rt_equal(p[5],p[200]);
 if(!v201)goto L256;
 rt_put(&p[202],rt_literal("if(!rt_begin("));
 rt_put(&p[203],rt_get_o(p[2],2));
-rt_put(&p[204],fn141(p[1],p[203]));
+rt_put(&p[204],fn142(p[1],p[203]));
 rt_put(&p[205],rt_join(p[202],p[204]));
 rt_put(&p[206],rt_literal("))"));
 rt_put(&p[207],rt_join(p[205],p[206]));
@@ -24396,7 +24898,7 @@ rt_put(&p[219],rt_join(p[217],p[218]));
 rt_put(&p[220],rt_join(p[214],p[219]));
 v221=rt_get_i(p[2],1);
 rt_put(&p[222],rt_literal("rt_string(\042rejected\042)"));
-rt_put(&p[223],fn137(p[1],v221,p[222]));
+rt_put(&p[223],fn138(p[1],v221,p[222]));
 rt_put(&p[224],rt_join(p[220],p[223]));
 rt_put(&p[225],rt_join(p[224],p[32]));
 rt_put(&p[226],rt_literal(""));
@@ -24409,8 +24911,8 @@ answer=v231;
 goto leave;
 L279:
 v232=rt_get_i(p[2],1);
-rt_put(&p[233],fn142(p[1],p[2],p[7],p[9],v3));
-rt_put(&p[234],fn137(p[1],v232,p[233]));
+rt_put(&p[233],fn143(p[1],p[2],p[7],p[9],v3));
+rt_put(&p[234],fn138(p[1],v232,p[233]));
 rt_push_o(p[0],p[234]);
 v236=true;
 answer=v236;
@@ -24418,7 +24920,7 @@ goto leave;
 leave:
 rt_leave(p,235);
 return answer;}
-static Obj *fn139(Obj *a0,N a1){
+static Obj *fn140(Obj *a0,N a1){
 rt_enter();
 Obj *answer=0;
 Obj *p[7]={0};
@@ -24440,7 +24942,7 @@ goto leave;
 leave:
 rt_leave(p,7);
 return answer;}
-static N fn140(Obj *a0,Obj *a1,Obj *a2,Obj *a3){
+static N fn141(Obj *a0,Obj *a1,Obj *a2,Obj *a3){
 rt_enter();
 N answer=0;
 Obj *p[156]={0};
@@ -24542,11 +25044,11 @@ rt_put(&p[41],rt_literal("hash"));
 v42=rt_equal(p[40],p[41]);
 if(!v42)goto L57;
 rt_put(&p[43],rt_literal("rt_hash_"));
-rt_put(&p[44],fn139(p[1],v39));
+rt_put(&p[44],fn140(p[1],v39));
 rt_put(&p[45],rt_join(p[43],p[44]));
 rt_put(&p[46],rt_literal("("));
 rt_put(&p[47],rt_join(p[45],p[46]));
-rt_put(&p[48],fn136(p[1],v39));
+rt_put(&p[48],fn137(p[1],v39));
 rt_put(&p[49],rt_join(p[47],p[48]));
 rt_put(&p[50],rt_literal(");"));
 rt_put(&p[51],rt_join(p[49],p[50]));
@@ -24554,7 +25056,7 @@ rt_push_o(p[0],p[51]);
 goto L71;
 L57:
 rt_put(&p[53],rt_literal("rt_bind_"));
-rt_put(&p[54],fn139(p[1],v39));
+rt_put(&p[54],fn140(p[1],v39));
 rt_put(&p[55],rt_join(p[53],p[54]));
 rt_put(&p[56],rt_literal("("));
 rt_put(&p[57],rt_join(p[55],p[56]));
@@ -24562,7 +25064,7 @@ rt_put(&p[58],rt_number(v36));
 rt_put(&p[59],rt_join(p[57],p[58]));
 rt_put(&p[60],rt_literal(","));
 rt_put(&p[61],rt_join(p[59],p[60]));
-rt_put(&p[62],fn136(p[1],v39));
+rt_put(&p[62],fn137(p[1],v39));
 rt_put(&p[63],rt_join(p[61],p[62]));
 rt_put(&p[64],rt_literal(");"));
 rt_put(&p[65],rt_join(p[63],p[64]));
@@ -24587,7 +25089,7 @@ rt_put(&p[79],r_zQuote(p[78]));
 rt_put(&p[80],rt_join(p[74],p[79]));
 rt_put(&p[81],rt_literal(")"));
 rt_put(&p[82],rt_join(p[80],p[81]));
-rt_put(&p[83],fn137(p[1],v70,p[82]));
+rt_put(&p[83],fn138(p[1],v70,p[82]));
 rt_push_o(p[0],p[83]);
 L91:
 rt_put(&p[85],rt_get_o(p[2],0));
@@ -24597,7 +25099,7 @@ if(!v87)goto L121;
 v88=rt_get_i(p[2],1);
 rt_put(&p[89],rt_literal("rt_first_"));
 v90=rt_get_i(p[2],1);
-rt_put(&p[91],fn139(p[1],v90));
+rt_put(&p[91],fn140(p[1],v90));
 rt_put(&p[92],rt_join(p[89],p[91]));
 rt_put(&p[93],rt_literal("("));
 rt_put(&p[94],rt_join(p[92],p[93]));
@@ -24618,7 +25120,7 @@ rt_put(&p[108],rt_number(v107));
 rt_put(&p[109],rt_join(p[105],p[108]));
 rt_put(&p[110],rt_literal(")"));
 rt_put(&p[111],rt_join(p[109],p[110]));
-rt_put(&p[112],fn137(p[1],v88,p[111]));
+rt_put(&p[112],fn138(p[1],v88,p[111]));
 rt_push_o(p[0],p[112]);
 L121:
 rt_put(&p[114],rt_get_o(p[2],0));
@@ -24678,7 +25180,7 @@ rt_put(&p[151],r_zQuote(p[150]));
 rt_put(&p[152],rt_join(p[146],p[151]));
 rt_put(&p[153],rt_literal(")"));
 rt_put(&p[154],rt_join(p[152],p[153]));
-rt_put(&p[155],fn137(p[1],v143,p[154]));
+rt_put(&p[155],fn138(p[1],v143,p[154]));
 rt_push_o(p[0],p[155]);
 L175:
 v157=true;
@@ -24687,7 +25189,7 @@ goto leave;
 leave:
 rt_leave(p,156);
 return answer;}
-static Obj *fn141(Obj *a0,Obj *a1){
+static Obj *fn142(Obj *a0,Obj *a1){
 rt_enter();
 Obj *answer=0;
 Obj *p[14]={0};
@@ -24709,7 +25211,7 @@ v7=v4<v6;
 if(!v7)goto L12;
 v8=rt_get_i(p[5],v4);
 v9=v8;
-rt_put(&p[10],fn136(p[0],v9));
+rt_put(&p[10],fn137(p[0],v9));
 rt_push_o(p[3],p[10]);
 v4=rt_plus(v4,1,0);goto L4;
 L12:
@@ -24720,7 +25222,7 @@ goto leave;
 leave:
 rt_leave(p,14);
 return answer;}
-static Obj *fn142(Obj *a0,Obj *a1,Obj *a2,Obj *a3,N a4){
+static Obj *fn143(Obj *a0,Obj *a1,Obj *a2,Obj *a3,N a4){
 rt_enter();
 Obj *answer=0;
 Obj *p[184]={0};
@@ -24941,7 +25443,7 @@ rt_put(&p[112],rt_copy(p[8]));
 L145:
 rt_put(&p[115],rt_literal("rt_get_"));
 v116=rt_get_i(p[1],1);
-rt_put(&p[117],fn139(p[0],v116));
+rt_put(&p[117],fn140(p[0],v116));
 rt_put(&p[118],rt_join(p[115],p[117]));
 rt_put(&p[119],rt_literal("("));
 rt_put(&p[120],rt_join(p[118],p[119]));
@@ -24969,7 +25471,7 @@ rt_put(&p[133],rt_join(p[132],p[8]));
 rt_put(&p[134],rt_literal("("));
 rt_put(&p[135],rt_join(p[133],p[134]));
 rt_put(&p[136],rt_get_o(p[1],2));
-rt_put(&p[137],fn141(p[0],p[136]));
+rt_put(&p[137],fn142(p[0],p[136]));
 rt_put(&p[138],rt_join(p[135],p[137]));
 rt_put(&p[139],rt_literal(")"));
 rt_put(&p[140],rt_join(p[138],p[139]));
@@ -24984,7 +25486,7 @@ rt_put(&p[144],rt_join(p[143],p[8]));
 rt_put(&p[145],rt_literal("("));
 rt_put(&p[146],rt_join(p[144],p[145]));
 rt_put(&p[147],rt_get_o(p[1],2));
-rt_put(&p[148],fn141(p[0],p[147]));
+rt_put(&p[148],fn142(p[0],p[147]));
 rt_put(&p[149],rt_join(p[146],p[148]));
 rt_put(&p[150],rt_literal(")"));
 rt_put(&p[151],rt_join(p[149],p[150]));
@@ -25032,7 +25534,7 @@ rt_put(&p[176],rt_join(p[175],p[6]));
 rt_put(&p[177],rt_literal("("));
 rt_put(&p[178],rt_join(p[176],p[177]));
 rt_put(&p[179],rt_get_o(p[1],2));
-rt_put(&p[180],fn141(p[0],p[179]));
+rt_put(&p[180],fn142(p[0],p[179]));
 rt_put(&p[181],rt_join(p[178],p[180]));
 rt_put(&p[182],rt_literal(")"));
 rt_put(&p[183],rt_join(p[181],p[182]));
@@ -25041,7 +25543,7 @@ goto leave;
 leave:
 rt_leave(p,184);
 return answer;}
-static N fn143(Obj *a0,Obj *a1){
+static N fn144(Obj *a0,Obj *a1){
 rt_enter();
 N answer=0;
 Obj *p[59]={0};
@@ -25164,17 +25666,17 @@ v15=rt_plus(v15,1,0);goto L17;
 L76:
 v8=rt_plus(v8,1,0);goto L9;
 L77:
-rt_put(&p[58],fn131(p[0]));
+rt_put(&p[58],fn132(p[0]));
 v59=r_zBuild(p[58],p[1],v3,v5,v7);
 answer=v59;
 goto leave;
 leave:
 rt_leave(p,59);
 return answer;}
-static N fn144(Obj *a0,Obj *a1,Obj *a2){
+static N fn145(Obj *a0,Obj *a1,Obj *a2){
 rt_enter();
 N answer=0;
-Obj *p[156]={0};
+Obj *p[150]={0};
 rt_put(&p[0],rt_copy(a0));
 rt_put(&p[1],rt_copy(a1));
 rt_put(&p[2],rt_copy(a2));
@@ -25188,87 +25690,82 @@ N v18=0;
 N v24=0;
 N v25=0;
 N v26=0;
-N v27=0;
 N v29=0;
-N v30=0;
-N v31=0;
 N v32=0;
-N v35=0;
+N v33=0;
+N v36=0;
+N v37=0;
 N v38=0;
 N v39=0;
+N v41=0;
 N v42=0;
 N v43=0;
 N v44=0;
-N v45=0;
-N v47=0;
-N v48=0;
 N v49=0;
 N v50=0;
+N v53=0;
+N v54=0;
 N v55=0;
 N v56=0;
 N v59=0;
 N v60=0;
-N v61=0;
-N v62=0;
+N v63=0;
+N v64=0;
 N v65=0;
 N v66=0;
-N v69=0;
-N v70=0;
+N v67=0;
+N v68=0;
 N v71=0;
 N v72=0;
-N v73=0;
-N v74=0;
 N v77=0;
 N v78=0;
+N v79=0;
+N v80=0;
+N v81=0;
+N v82=0;
 N v83=0;
 N v84=0;
 N v85=0;
 N v86=0;
 N v87=0;
 N v88=0;
-N v89=0;
 N v90=0;
-N v91=0;
-N v92=0;
 N v93=0;
 N v94=0;
-N v96=0;
-N v99=0;
-N v100=0;
+N v97=0;
+N v98=0;
+N v101=0;
+N v102=0;
 N v103=0;
 N v104=0;
-N v107=0;
+N v105=0;
 N v108=0;
 N v109=0;
 N v110=0;
 N v111=0;
-N v114=0;
+N v112=0;
 N v115=0;
 N v116=0;
 N v117=0;
 N v118=0;
 N v121=0;
 N v122=0;
-N v123=0;
-N v124=0;
+N v125=0;
 N v127=0;
 N v128=0;
+N v129=0;
+N v130=0;
 N v131=0;
-N v133=0;
 N v134=0;
 N v135=0;
-N v136=0;
-N v137=0;
+N v138=0;
 N v140=0;
 N v141=0;
+N v142=0;
+N v143=0;
 N v144=0;
-N v146=0;
-N v147=0;
 N v148=0;
-N v149=0;
 N v150=0;
-N v154=0;
-N v156=0;
 v3=fn90(p[0],p[1]);
 rt_put(&p[4],rt_literal(" linux-x86_64 linux-arm64 macos-arm64 macos-x86_64 windows-x86_64 "));
 rt_put(&p[5],rt_literal(" "));
@@ -25296,205 +25793,196 @@ rt_put(&p[23],rt_list());
 v24=0LL;
 v25=rt_get_i(p[0],6);
 v26=!v25;
-v27=v26;
-if(!v26)goto L34;
-rt_put(&p[28],rt_literal("linux-"));
+rt_put(&p[27],rt_record());
+rt_add_i(p[27],v14);
+rt_add_i(p[27],v18);
+rt_add_o(p[27],p[19]);
+rt_add_o(p[27],p[20]);
+rt_add_o(p[27],p[21]);
+rt_add_o(p[27],p[22]);
+rt_add_o(p[27],p[23]);
+rt_add_i(p[27],v24);
+rt_add_i(p[27],v26);
+rt_put(&p[28],rt_copy(p[27]));
 v29=0LL;
-v30=r_zFind(p[1],p[28],v29);
-v31=0LL;
-v32=v30==v31;
-v27=v32;
-L34:
-rt_put(&p[33],rt_record());
-rt_add_i(p[33],v14);
-rt_add_i(p[33],v18);
-rt_add_o(p[33],p[19]);
-rt_add_o(p[33],p[20]);
-rt_add_o(p[33],p[21]);
-rt_add_o(p[33],p[22]);
-rt_add_o(p[33],p[23]);
-rt_add_i(p[33],v24);
-rt_add_i(p[33],v27);
-rt_put(&p[34],rt_copy(p[33]));
-v35=0LL;
-rt_put(&p[36],rt_get_o(p[0],3));
-rt_put(&p[37],rt_copy(p[36]));
-L39:
-v38=rt_length(p[37]);
-v39=v35<v38;
-if(!v39)goto L165;
-rt_put(&p[40],rt_get_o(p[37],v35));
-rt_put(&p[41],rt_copy(p[40]));
-v42=rt_get_i(p[0],6);
-v43=!v42;
-if(!v43)goto L72;
-v44=0LL;
-v45=0LL;
-rt_put(&p[46],rt_get_o(p[41],7));
-v47=rt_length(p[46]);
-v48=v47;
-v44=v45;
-L53:
-v49=v44<v48;
-if(!v49)goto L72;
-v50=v44;
-rt_put(&p[51],rt_get_o(p[41],7));
-rt_put(&p[52],rt_get_o(p[51],v50));
-rt_put(&p[53],rt_get_o(p[52],0));
-rt_put(&p[54],rt_literal("query"));
-v55=rt_equal(p[53],p[54]);
-v56=v55;
-if(!v55)goto L69;
-rt_put(&p[57],rt_get_o(p[41],7));
-rt_put(&p[58],rt_get_o(p[57],v50));
-v59=rt_get_i(p[58],1);
-v60=0LL;
-v61=v59>=v60;
-v56=v61;
-L69:
-if(!v56)goto L71;
-v62=fn134(p[41],v50);
-L71:
-v44=rt_plus(v44,1,0);goto L53;
-L72:
-rt_put(&p[63],rt_get_o(p[34],5));
-rt_put(&p[64],rt_get_o(p[34],2));
-v65=r_zPosition(p[64]);
-rt_push_i(p[63],v65);
-rt_put(&p[67],rt_list());
-rt_set_o(p[34],4,p[67]);
-rt_put(&p[68],rt_list());
-rt_set_o(p[34],6,p[68]);
-v69=fn145(p[34],p[41]);
-v70=1LL;
-v71=0LL;
-v72=rt_minus(v71,v70,0);
-v73=v72;
-v74=0LL;
-rt_put(&p[75],rt_get_o(p[41],7));
-rt_put(&p[76],rt_copy(p[75]));
-L88:
-v77=rt_length(p[76]);
-v78=v74<v77;
-if(!v78)goto L137;
-rt_put(&p[79],rt_get_o(p[76],v74));
-rt_put(&p[80],rt_copy(p[79]));
-rt_put(&p[81],rt_get_o(p[34],6));
-rt_put(&p[82],rt_get_o(p[34],2));
-v83=r_zPosition(p[82]);
-rt_push_i(p[81],v83);
-v85=rt_get_i(p[80],5);
-v86=v85;
-v87=rt_get_i(p[0],6);
-if(!v87)goto L103;
-v88=0LL;
-v86=v88;
-L103:
-v89=rt_get_i(p[0],6);
-v90=!v89;
-v91=v90;
-if(!v90)goto L109;
-v92=v73!=v86;
-v91=v92;
-L109:
-if(!v91)goto L115;
-v93=0LL;
-v94=fn147(p[34],v93,v86);
-rt_put(&p[95],rt_literal("r_zLocation"));
-v96=fn149(p[34],p[95]);
-v73=v86;
-L115:
-rt_put(&p[97],rt_get_o(p[80],0));
-rt_put(&p[98],rt_literal("call"));
-v99=rt_equal(p[97],p[98]);
-v100=v99;
-if(v99)goto L124;
-rt_put(&p[101],rt_get_o(p[80],0));
-rt_put(&p[102],rt_literal("jump"));
-v103=rt_equal(p[101],p[102]);
-v100=v103;
-L124:
-v104=v100;
-if(v100)goto L130;
-rt_put(&p[105],rt_get_o(p[80],0));
-rt_put(&p[106],rt_literal("branch"));
-v107=rt_equal(p[105],p[106]);
-v104=v107;
-L130:
-if(!v104)goto L135;
-v108=1LL;
-v109=0LL;
-v110=rt_minus(v109,v108,0);
-v73=v110;
-L135:
-v111=fn154(p[34],p[41],p[80],v86);
-v74=rt_plus(v74,1,0);goto L88;
-L137:
-rt_put(&p[112],rt_get_o(p[34],6));
-rt_put(&p[113],rt_get_o(p[34],2));
-v114=r_zPosition(p[113]);
-rt_push_i(p[112],v114);
-v116=5LL;
-v117=0LL;
-v118=fn147(p[34],v116,v117);
-rt_put(&p[119],rt_get_o(p[34],6));
-rt_put(&p[120],rt_get_o(p[34],2));
-v121=r_zPosition(p[120]);
-rt_push_i(p[119],v121);
-v123=fn166(p[34],p[41]);
-v124=0LL;
-rt_put(&p[125],rt_get_o(p[34],4));
-rt_put(&p[126],rt_copy(p[125]));
-L152:
-v127=rt_length(p[126]);
-v128=v124<v127;
-if(!v128)goto L164;
-rt_put(&p[129],rt_get_o(p[126],v124));
-rt_put(&p[130],rt_copy(p[129]));
-v131=rt_get_i(p[130],0);
-rt_put(&p[132],rt_get_o(p[34],6));
-v133=rt_get_i(p[130],1);
-v134=rt_get_i(p[132],v133);
-v135=false;
-v136=fn157(p[34],v131,v134,v135);
-v124=rt_plus(v124,1,0);goto L152;
-L164:
-v35=rt_plus(v35,1,0);goto L39;
-L165:
-v137=0LL;
-rt_put(&p[138],rt_get_o(p[34],3));
-rt_put(&p[139],rt_copy(p[138]));
-L168:
-v140=rt_length(p[139]);
-v141=v137<v140;
-if(!v141)goto L180;
-rt_put(&p[142],rt_get_o(p[139],v137));
-rt_put(&p[143],rt_copy(p[142]));
-v144=rt_get_i(p[143],0);
-rt_put(&p[145],rt_get_o(p[34],5));
-v146=rt_get_i(p[143],1);
-v147=rt_get_i(p[145],v146);
-v148=true;
-v149=fn157(p[34],v144,v147,v148);
-v137=rt_plus(v137,1,0);goto L168;
-L180:
-v150=rt_get_i(p[34],8);
-if(!v150)goto L187;
-rt_put(&p[151],rt_get_o(p[34],2));
-rt_put(&p[152],rt_literal("-small"));
-rt_put(&p[153],rt_join(p[1],p[152]));
-v154=r_zImage(p[151],p[2],p[153]);
-answer=v154;
+rt_put(&p[30],rt_get_o(p[0],3));
+rt_put(&p[31],rt_copy(p[30]));
+L31:
+v32=rt_length(p[31]);
+v33=v29<v32;
+if(!v33)goto L157;
+rt_put(&p[34],rt_get_o(p[31],v29));
+rt_put(&p[35],rt_copy(p[34]));
+v36=rt_get_i(p[0],6);
+v37=!v36;
+if(!v37)goto L64;
+v38=0LL;
+v39=0LL;
+rt_put(&p[40],rt_get_o(p[35],7));
+v41=rt_length(p[40]);
+v42=v41;
+v38=v39;
+L45:
+v43=v38<v42;
+if(!v43)goto L64;
+v44=v38;
+rt_put(&p[45],rt_get_o(p[35],7));
+rt_put(&p[46],rt_get_o(p[45],v44));
+rt_put(&p[47],rt_get_o(p[46],0));
+rt_put(&p[48],rt_literal("query"));
+v49=rt_equal(p[47],p[48]);
+v50=v49;
+if(!v49)goto L61;
+rt_put(&p[51],rt_get_o(p[35],7));
+rt_put(&p[52],rt_get_o(p[51],v44));
+v53=rt_get_i(p[52],1);
+v54=0LL;
+v55=v53>=v54;
+v50=v55;
+L61:
+if(!v50)goto L63;
+v56=fn135(p[35],v44);
+L63:
+v38=rt_plus(v38,1,0);goto L45;
+L64:
+rt_put(&p[57],rt_get_o(p[28],5));
+rt_put(&p[58],rt_get_o(p[28],2));
+v59=r_zPosition(p[58]);
+rt_push_i(p[57],v59);
+rt_put(&p[61],rt_list());
+rt_set_o(p[28],4,p[61]);
+rt_put(&p[62],rt_list());
+rt_set_o(p[28],6,p[62]);
+v63=fn146(p[28],p[35]);
+v64=1LL;
+v65=0LL;
+v66=rt_minus(v65,v64,0);
+v67=v66;
+v68=0LL;
+rt_put(&p[69],rt_get_o(p[35],7));
+rt_put(&p[70],rt_copy(p[69]));
+L80:
+v71=rt_length(p[70]);
+v72=v68<v71;
+if(!v72)goto L129;
+rt_put(&p[73],rt_get_o(p[70],v68));
+rt_put(&p[74],rt_copy(p[73]));
+rt_put(&p[75],rt_get_o(p[28],6));
+rt_put(&p[76],rt_get_o(p[28],2));
+v77=r_zPosition(p[76]);
+rt_push_i(p[75],v77);
+v79=rt_get_i(p[74],5);
+v80=v79;
+v81=rt_get_i(p[0],6);
+if(!v81)goto L95;
+v82=0LL;
+v80=v82;
+L95:
+v83=rt_get_i(p[0],6);
+v84=!v83;
+v85=v84;
+if(!v84)goto L101;
+v86=v67!=v80;
+v85=v86;
+L101:
+if(!v85)goto L107;
+v87=0LL;
+v88=fn148(p[28],v87,v80);
+rt_put(&p[89],rt_literal("r_zLocation"));
+v90=fn150(p[28],p[89]);
+v67=v80;
+L107:
+rt_put(&p[91],rt_get_o(p[74],0));
+rt_put(&p[92],rt_literal("call"));
+v93=rt_equal(p[91],p[92]);
+v94=v93;
+if(v93)goto L116;
+rt_put(&p[95],rt_get_o(p[74],0));
+rt_put(&p[96],rt_literal("jump"));
+v97=rt_equal(p[95],p[96]);
+v94=v97;
+L116:
+v98=v94;
+if(v94)goto L122;
+rt_put(&p[99],rt_get_o(p[74],0));
+rt_put(&p[100],rt_literal("branch"));
+v101=rt_equal(p[99],p[100]);
+v98=v101;
+L122:
+if(!v98)goto L127;
+v102=1LL;
+v103=0LL;
+v104=rt_minus(v103,v102,0);
+v67=v104;
+L127:
+v105=fn155(p[28],p[35],p[74],v80);
+v68=rt_plus(v68,1,0);goto L80;
+L129:
+rt_put(&p[106],rt_get_o(p[28],6));
+rt_put(&p[107],rt_get_o(p[28],2));
+v108=r_zPosition(p[107]);
+rt_push_i(p[106],v108);
+v110=5LL;
+v111=0LL;
+v112=fn148(p[28],v110,v111);
+rt_put(&p[113],rt_get_o(p[28],6));
+rt_put(&p[114],rt_get_o(p[28],2));
+v115=r_zPosition(p[114]);
+rt_push_i(p[113],v115);
+v117=fn167(p[28],p[35]);
+v118=0LL;
+rt_put(&p[119],rt_get_o(p[28],4));
+rt_put(&p[120],rt_copy(p[119]));
+L144:
+v121=rt_length(p[120]);
+v122=v118<v121;
+if(!v122)goto L156;
+rt_put(&p[123],rt_get_o(p[120],v118));
+rt_put(&p[124],rt_copy(p[123]));
+v125=rt_get_i(p[124],0);
+rt_put(&p[126],rt_get_o(p[28],6));
+v127=rt_get_i(p[124],1);
+v128=rt_get_i(p[126],v127);
+v129=false;
+v130=fn158(p[28],v125,v128,v129);
+v118=rt_plus(v118,1,0);goto L144;
+L156:
+v29=rt_plus(v29,1,0);goto L31;
+L157:
+v131=0LL;
+rt_put(&p[132],rt_get_o(p[28],3));
+rt_put(&p[133],rt_copy(p[132]));
+L160:
+v134=rt_length(p[133]);
+v135=v131<v134;
+if(!v135)goto L172;
+rt_put(&p[136],rt_get_o(p[133],v131));
+rt_put(&p[137],rt_copy(p[136]));
+v138=rt_get_i(p[137],0);
+rt_put(&p[139],rt_get_o(p[28],5));
+v140=rt_get_i(p[137],1);
+v141=rt_get_i(p[139],v140);
+v142=true;
+v143=fn158(p[28],v138,v141,v142);
+v131=rt_plus(v131,1,0);goto L160;
+L172:
+v144=rt_get_i(p[28],8);
+if(!v144)goto L179;
+rt_put(&p[145],rt_get_o(p[28],2));
+rt_put(&p[146],rt_literal("-small"));
+rt_put(&p[147],rt_join(p[1],p[146]));
+v148=r_zImage(p[145],p[2],p[147]);
+answer=v148;
 goto leave;
-L187:
-rt_put(&p[155],rt_get_o(p[34],2));
-v156=r_zImage(p[155],p[2],p[1]);
-answer=v156;
+L179:
+rt_put(&p[149],rt_get_o(p[28],2));
+v150=r_zImage(p[149],p[2],p[1]);
+answer=v150;
 goto leave;
 leave:
-rt_leave(p,156);
+rt_leave(p,150);
 return answer;}
-static N fn145(Obj *a0,Obj *a1){
+static N fn146(Obj *a0,Obj *a1){
 rt_enter();
 N answer=0;
 Obj *p[86]={0};
@@ -25600,13 +26088,13 @@ L27:
 v22=rt_get_i(p[0],0);
 if(!v22)goto L38;
 v23=2847822835LL;
-v24=fn146(p[0],v23);
+v24=fn147(p[0],v23);
 v25=2835446773LL;
-v26=fn146(p[0],v25);
+v26=fn147(p[0],v25);
 v27=2852127732LL;
-v28=fn146(p[0],v27);
+v28=fn147(p[0],v27);
 v29=2852193269LL;
-v30=fn146(p[0],v29);
+v30=fn147(p[0],v29);
 goto L50;
 L38:
 rt_put(&p[31],rt_get_o(p[0],2));
@@ -25625,13 +26113,13 @@ L50:
 v43=0LL;
 v44=rt_get_i(p[0],7);
 v45=rt_plus(v44,v5,0);
-v46=fn147(p[0],v43,v45);
+v46=fn148(p[0],v43,v45);
 rt_put(&p[47],rt_literal("rt_frame"));
-v48=fn149(p[0],p[47]);
+v48=fn150(p[0],p[47]);
 v49=rt_get_i(p[0],0);
 if(!v49)goto L61;
 v50=2852127731LL;
-v51=fn146(p[0],v50);
+v51=fn147(p[0],v50);
 goto L65;
 L61:
 rt_put(&p[52],rt_get_o(p[0],2));
@@ -25654,7 +26142,7 @@ v63=4181721760LL;
 v64=1024LL;
 v65=rt_times(v61,v64,0);
 v66=rt_plus(v63,v65,0);
-v67=fn146(p[0],v66);
+v67=fn147(p[0],v66);
 goto L96;
 L81:
 rt_put(&p[68],rt_get_o(p[0],2));
@@ -25663,7 +26151,7 @@ v70=3LL;
 v71=r_zPut(p[68],v69,v70);
 v72=8LL;
 v73=rt_times(v61,v72,0);
-v74=fn146(p[0],v73);
+v74=fn147(p[0],v73);
 rt_put(&p[75],rt_get_o(p[1],5));
 rt_put(&p[76],rt_get_o(p[75],v61));
 v77=fn62(p[76]);
@@ -25678,9 +26166,9 @@ rt_put(&p[83],rt_get_o(p[82],v61));
 v84=fn62(p[83]);
 if(!v84)goto L102;
 rt_put(&p[85],rt_literal("rt_copy"));
-v86=fn149(p[0],p[85]);
+v86=fn150(p[0],p[85]);
 L102:
-v87=fn150(p[0],v61);
+v87=fn151(p[0],v61);
 v56=rt_plus(v56,1,0);goto L70;
 L104:
 v88=true;
@@ -25689,7 +26177,7 @@ goto leave;
 leave:
 rt_leave(p,86);
 return answer;}
-static N fn146(Obj *a0,N a1){
+static N fn147(Obj *a0,N a1){
 rt_enter();
 N answer=0;
 Obj *p[3]={0};
@@ -25706,7 +26194,7 @@ goto leave;
 leave:
 rt_leave(p,3);
 return answer;}
-static N fn147(Obj *a0,N a1,N a2){
+static N fn148(Obj *a0,N a1,N a2){
 rt_enter();
 N answer=0;
 Obj *p[55]={0};
@@ -25769,7 +26257,7 @@ N v56=0;
 N v57=0;
 v3=rt_get_i(p[0],0);
 if(!v3)goto L40;
-v4=fn148(v1);
+v4=fn149(v1);
 v5=v4;
 v6=3531603968LL;
 v7=0LL;
@@ -25779,7 +26267,7 @@ v10=32LL;
 v11=rt_times(v9,v10,0);
 v12=rt_plus(v6,v11,0);
 v13=rt_plus(v12,v5,0);
-v14=fn146(p[0],v13);
+v14=fn147(p[0],v13);
 v15=0LL;
 v16=1LL;
 v17=4LL;
@@ -25805,7 +26293,7 @@ v32=32LL;
 v33=rt_times(v25,v32,0);
 v34=rt_plus(v31,v33,0);
 v35=rt_plus(v34,v5,0);
-v36=fn146(p[0],v35);
+v36=fn147(p[0],v35);
 L38:
 v15=rt_plus(v15,1,0);goto L18;
 L39:
@@ -25838,7 +26326,7 @@ goto leave;
 leave:
 rt_leave(p,55);
 return answer;}
-static N fn148(N a0){
+static N fn149(N a0){
 rt_enter();
 N answer=0;
 Obj **p=NULL;
@@ -25859,7 +26347,7 @@ goto leave;
 leave:
 rt_leave(p,0);
 return answer;}
-static N fn149(Obj *a0,Obj *a1){
+static N fn150(Obj *a0,Obj *a1){
 rt_enter();
 N answer=0;
 Obj *p[43]={0};
@@ -25929,15 +26417,15 @@ v12=4181721744LL;
 v13=1024LL;
 v14=rt_times(v3,v13,0);
 v15=rt_plus(v12,v14,0);
-v16=fn146(p[0],v15);
+v16=fn147(p[0],v15);
 v17=3594453504LL;
-v18=fn146(p[0],v17);
+v18=fn147(p[0],v17);
 goto L57;
 L22:
 v19=rt_get_i(p[0],1);
 if(!v19)goto L46;
 v20=820806472LL;
-v21=fn146(p[0],v20);
+v21=fn147(p[0],v20);
 rt_put(&p[22],rt_get_o(p[0],2));
 v23=138047424844LL;
 v24=5LL;
@@ -25965,11 +26453,11 @@ v44=3LL;
 v45=r_zPut(p[42],v43,v44);
 v46=8LL;
 v47=rt_times(v3,v46,0);
-v48=fn146(p[0],v47);
+v48=fn147(p[0],v47);
 v49=rt_get_i(p[0],1);
 if(!v49)goto L57;
 v50=818185032LL;
-v51=fn146(p[0],v50);
+v51=fn147(p[0],v50);
 L57:
 v52=true;
 answer=v52;
@@ -25977,7 +26465,7 @@ goto leave;
 leave:
 rt_leave(p,43);
 return answer;}
-static N fn150(Obj *a0,N a1){
+static N fn151(Obj *a0,N a1){
 rt_enter();
 N answer=0;
 Obj *p[1]={0};
@@ -26011,21 +26499,21 @@ v5=4177527392LL;
 v6=1024LL;
 v7=rt_times(v1,v6,0);
 v8=rt_plus(v5,v7,0);
-v9=fn146(p[0],v8);
+v9=fn147(p[0],v8);
 goto L15;
 L11:
 v10=1LL;
-v11=fn151(p[0],v10,v1);
+v11=fn152(p[0],v10,v1);
 v12=4177526816LL;
-v13=fn146(p[0],v12);
+v13=fn147(p[0],v12);
 L15:
 goto L21;
 L16:
 v14=612665673LL;
-v15=fn146(p[0],v14);
+v15=fn147(p[0],v14);
 v16=8LL;
 v17=rt_times(v1,v16,0);
-v18=fn146(p[0],v17);
+v18=fn147(p[0],v17);
 L21:
 v19=true;
 answer=v19;
@@ -26033,7 +26521,7 @@ goto leave;
 leave:
 rt_leave(p,1);
 return answer;}
-static N fn151(Obj *a0,N a1,N a2){
+static N fn152(Obj *a0,N a1,N a2){
 rt_enter();
 N answer=0;
 Obj *p[21]={0};
@@ -26066,22 +26554,22 @@ N v26=0;
 N v27=0;
 v3=rt_get_i(p[0],0);
 if(!v3)goto L10;
-v4=fn147(p[0],v1,v2);
+v4=fn148(p[0],v1,v2);
 v5=2332036704LL;
 v6=65536LL;
 v7=rt_times(v1,v6,0);
 v8=rt_plus(v5,v7,0);
 v9=rt_plus(v8,v1,0);
-v10=fn146(p[0],v9);
+v10=fn147(p[0],v9);
 goto L26;
 L10:
-v11=fn152(p[0],v1);
+v11=fn153(p[0],v1);
 rt_put(&p[12],rt_get_o(p[0],2));
 v13=141LL;
 v14=1LL;
 v15=r_zPut(p[12],v13,v14);
 rt_put(&p[16],rt_get_o(p[0],2));
-v17=fn153(v1);
+v17=fn154(v1);
 v18=1LL;
 v19=r_zPut(p[16],v17,v18);
 rt_put(&p[20],rt_get_o(p[0],2));
@@ -26090,7 +26578,7 @@ v22=1LL;
 v23=r_zPut(p[20],v21,v22);
 v24=8LL;
 v25=rt_times(v2,v24,0);
-v26=fn146(p[0],v25);
+v26=fn147(p[0],v25);
 L26:
 v27=true;
 answer=v27;
@@ -26098,7 +26586,7 @@ goto leave;
 leave:
 rt_leave(p,21);
 return answer;}
-static N fn152(Obj *a0,N a1){
+static N fn153(Obj *a0,N a1){
 rt_enter();
 N answer=0;
 Obj *p[9]={0};
@@ -26132,7 +26620,7 @@ goto leave;
 leave:
 rt_leave(p,9);
 return answer;}
-static N fn153(N a0){
+static N fn154(N a0){
 rt_enter();
 N answer=0;
 Obj *p[2]={0};
@@ -26170,7 +26658,7 @@ goto leave;
 leave:
 rt_leave(p,2);
 return answer;}
-static N fn154(Obj *a0,Obj *a1,Obj *a2,N a3){
+static N fn155(Obj *a0,Obj *a1,Obj *a2,N a3){
 rt_enter();
 N answer=0;
 Obj *p[308]={0};
@@ -26437,7 +26925,7 @@ v31=rt_equal(p[5],p[30]);
 v29=v31;
 L40:
 if(!v29)goto L43;
-v32=fn155(p[0],p[1],p[2]);
+v32=fn156(p[0],p[1],p[2]);
 answer=v32;
 goto leave;
 L43:
@@ -26446,7 +26934,7 @@ v34=rt_equal(p[5],p[33]);
 if(!v34)goto L50;
 v35=rt_get_i(p[2],4);
 v36=false;
-v37=fn160(p[0],v35,v36);
+v37=fn161(p[0],v35,v36);
 answer=v37;
 goto leave;
 L50:
@@ -26456,18 +26944,18 @@ if(!v39)goto L69;
 v40=0LL;
 v41=0LL;
 v42=rt_get_i(p[11],v41);
-v43=fn158(p[0],v40,v42);
+v43=fn159(p[0],v40,v42);
 v44=1LL;
 v45=1LL;
-v46=fn147(p[0],v44,v45);
+v46=fn148(p[0],v44,v45);
 rt_put(&p[47],rt_literal("+"));
-v48=fn161(p[0],p[47],v3);
+v48=fn162(p[0],p[47],v3);
 v49=0LL;
 v50=rt_get_i(p[11],v49);
-v51=fn150(p[0],v50);
+v51=fn151(p[0],v50);
 v52=rt_get_i(p[2],4);
 v53=false;
-v54=fn160(p[0],v52,v53);
+v54=fn161(p[0],v52,v53);
 answer=v54;
 goto leave;
 L69:
@@ -26477,13 +26965,13 @@ if(!v56)goto L83;
 v57=5LL;
 v58=0LL;
 v59=rt_get_i(p[11],v58);
-v60=fn158(p[0],v57,v59);
+v60=fn159(p[0],v57,v59);
 rt_put(&p[61],rt_literal("and"));
 v62=!rt_equal(p[7],p[61]);
-v63=fn162(p[0],v62);
+v63=fn163(p[0],v62);
 v64=rt_get_i(p[2],4);
 v65=false;
-v66=fn160(p[0],v64,v65);
+v66=fn161(p[0],v64,v65);
 answer=v66;
 goto leave;
 L83:
@@ -26496,7 +26984,7 @@ v71=v69==v70;
 if(!v71)goto L94;
 v72=5LL;
 v73=0LL;
-v74=fn147(p[0],v72,v73);
+v74=fn148(p[0],v72,v73);
 goto L108;
 L94:
 rt_put(&p[75],rt_get_o(p[1],3));
@@ -26505,30 +26993,30 @@ if(!v76)goto L104;
 v77=0LL;
 v78=0LL;
 v79=rt_get_i(p[11],v78);
-v80=fn158(p[0],v77,v79);
+v80=fn159(p[0],v77,v79);
 rt_put(&p[81],rt_literal("rt_copy"));
-v82=fn149(p[0],p[81]);
+v82=fn150(p[0],p[81]);
 goto L108;
 L104:
 v83=5LL;
 v84=0LL;
 v85=rt_get_i(p[11],v84);
-v86=fn158(p[0],v83,v85);
+v86=fn159(p[0],v83,v85);
 L108:
 rt_put(&p[87],rt_get_o(p[1],7));
 v88=rt_length(p[87]);
 v89=1LL;
 v90=rt_plus(v88,v89,0);
 v91=false;
-v92=fn160(p[0],v90,v91);
+v92=fn161(p[0],v90,v91);
 answer=v92;
 goto leave;
 L115:
 rt_put(&p[93],rt_literal("call"));
 v94=rt_equal(p[5],p[93]);
 if(!v94)goto L121;
-v95=fn163(p[0],p[2]);
-v96=fn159(p[0],p[1],v9);
+v95=fn164(p[0],p[2]);
+v96=fn160(p[0],p[1],v9);
 answer=v96;
 goto leave;
 L121:
@@ -26536,8 +27024,8 @@ rt_put(&p[97],rt_literal("record"));
 v98=rt_equal(p[5],p[97]);
 if(!v98)goto L145;
 rt_put(&p[99],rt_literal("rt_record"));
-v100=fn149(p[0],p[99]);
-v101=fn159(p[0],p[1],v9);
+v100=fn150(p[0],p[99]);
+v101=fn160(p[0],p[1],v9);
 v102=0LL;
 rt_put(&p[103],rt_copy(p[11]));
 L129:
@@ -26547,13 +27035,13 @@ if(!v105)goto L143;
 v106=rt_get_i(p[103],v102);
 v107=v106;
 v108=0LL;
-v109=fn158(p[0],v108,v9);
+v109=fn159(p[0],v108,v9);
 v110=1LL;
-v111=fn158(p[0],v110,v107);
+v111=fn159(p[0],v110,v107);
 rt_put(&p[112],rt_literal("rt_add_"));
-rt_put(&p[113],fn139(p[1],v107));
+rt_put(&p[113],fn140(p[1],v107));
 rt_put(&p[114],rt_join(p[112],p[113]));
-v115=fn149(p[0],p[114]);
+v115=fn150(p[0],p[114]);
 v102=rt_plus(v102,1,0);goto L129;
 L143:
 v116=true;
@@ -26565,8 +27053,8 @@ v118=rt_equal(p[5],p[117]);
 if(!v118)goto L153;
 v119=5LL;
 v120=r_zNum(p[7]);
-v121=fn147(p[0],v119,v120);
-v122=fn150(p[0],v9);
+v121=fn148(p[0],v119,v120);
+v122=fn151(p[0],v9);
 answer=v122;
 goto leave;
 L153:
@@ -26576,9 +27064,9 @@ if(!v124)goto L163;
 v125=5LL;
 rt_put(&p[126],rt_literal("true"));
 v127=rt_equal(p[7],p[126]);
-v128=fn95(v127);
-v129=fn147(p[0],v125,v128);
-v130=fn150(p[0],v9);
+v128=fn96(v127);
+v129=fn148(p[0],v125,v128);
+v130=fn151(p[0],v9);
 answer=v130;
 goto leave;
 L163:
@@ -26586,10 +27074,10 @@ rt_put(&p[131],rt_literal("text"));
 v132=rt_equal(p[5],p[131]);
 if(!v132)goto L172;
 v133=0LL;
-v134=fn156(p[0],v133,p[7]);
+v134=fn157(p[0],v133,p[7]);
 rt_put(&p[135],rt_literal("rt_literal"));
-v136=fn149(p[0],p[135]);
-v137=fn159(p[0],p[1],v9);
+v136=fn150(p[0],p[135]);
+v137=fn160(p[0],p[1],v9);
 answer=v137;
 goto leave;
 L172:
@@ -26607,8 +27095,8 @@ if(!v140)goto L188;
 v145=5LL;
 v146=0LL;
 v147=rt_get_i(p[11],v146);
-v148=fn158(p[0],v145,v147);
-v149=fn150(p[0],v9);
+v148=fn159(p[0],v145,v147);
+v149=fn151(p[0],v9);
 answer=v149;
 goto leave;
 L188:
@@ -26618,9 +27106,9 @@ if(!v151)goto L198;
 v152=5LL;
 v153=0LL;
 v154=rt_get_i(p[11],v153);
-v155=fn158(p[0],v152,v154);
-v156=fn164(p[0]);
-v157=fn150(p[0],v9);
+v155=fn159(p[0],v152,v154);
+v156=fn165(p[0]);
+v157=fn151(p[0],v9);
 answer=v157;
 goto leave;
 L198:
@@ -26630,20 +27118,20 @@ if(!v159)goto L219;
 v160=0LL;
 v161=0LL;
 v162=rt_get_i(p[11],v161);
-v163=fn158(p[0],v160,v162);
+v163=fn159(p[0],v160,v162);
 v164=1LL;
 v165=r_zNum(p[7]);
-v166=fn147(p[0],v164,v165);
+v166=fn148(p[0],v164,v165);
 v167=2LL;
 v168=1LL;
 v169=rt_get_i(p[11],v168);
-v170=fn158(p[0],v167,v169);
+v170=fn159(p[0],v167,v169);
 rt_put(&p[171],rt_literal("rt_set_"));
 v172=1LL;
 v173=rt_get_i(p[11],v172);
-rt_put(&p[174],fn139(p[1],v173));
+rt_put(&p[174],fn140(p[1],v173));
 rt_put(&p[175],rt_join(p[171],p[174]));
-v176=fn149(p[0],p[175]);
+v176=fn150(p[0],p[175]);
 answer=v176;
 goto leave;
 L219:
@@ -26662,14 +27150,14 @@ v186=v182<v185;
 if(!v186)goto L235;
 v187=v182;
 v188=rt_get_i(p[11],v187);
-v189=fn158(p[0],v187,v188);
+v189=fn159(p[0],v187,v188);
 v182=rt_plus(v182,1,0);goto L229;
 L235:
 rt_put(&p[190],rt_literal("math"));
 v191=rt_equal(p[5],p[190]);
 if(!v191)goto L241;
-v192=fn161(p[0],p[7],v3);
-v193=fn150(p[0],v9);
+v192=fn162(p[0],p[7],v3);
+v193=fn151(p[0],v9);
 answer=v193;
 goto leave;
 L241:
@@ -26683,8 +27171,8 @@ rt_put(&p[199],rt_get_o(p[196],v198));
 rt_put(&p[200],rt_get_o(p[199],0));
 rt_put(&p[201],rt_literal("text"));
 v202=rt_equal(p[200],p[201]);
-v203=fn165(p[0],p[7],v202);
-v204=fn150(p[0],v9);
+v203=fn166(p[0],p[7],v202);
+v204=fn151(p[0],v9);
 answer=v204;
 goto leave;
 L254:
@@ -26694,9 +27182,9 @@ if(!v206)goto L264;
 rt_put(&p[207],rt_literal("rt_push_"));
 v208=1LL;
 v209=rt_get_i(p[11],v208);
-rt_put(&p[210],fn139(p[1],v209));
+rt_put(&p[210],fn140(p[1],v209));
 rt_put(&p[211],rt_join(p[207],p[210]));
-v212=fn149(p[0],p[211]);
+v212=fn150(p[0],p[211]);
 answer=v212;
 goto leave;
 L264:
@@ -26723,7 +27211,7 @@ L281:
 if(!v221)goto L286;
 rt_put(&p[224],rt_literal("rt_"));
 rt_put(&p[225],rt_join(p[224],p[5]));
-v226=fn149(p[0],p[225]);
+v226=fn150(p[0],p[225]);
 answer=v226;
 goto leave;
 L286:
@@ -26731,12 +27219,12 @@ rt_put(&p[227],rt_literal("begin"));
 v228=rt_equal(p[5],p[227]);
 if(!v228)goto L297;
 rt_put(&p[229],rt_literal("rt_begin"));
-v230=fn149(p[0],p[229]);
+v230=fn150(p[0],p[229]);
 v231=false;
-v232=fn162(p[0],v231);
+v232=fn163(p[0],v231);
 v233=rt_get_i(p[2],4);
 v234=false;
-v235=fn160(p[0],v233,v234);
+v235=fn161(p[0],v233,v234);
 answer=v235;
 goto leave;
 L297:
@@ -26744,9 +27232,9 @@ rt_put(&p[236],rt_literal("changed"));
 v237=rt_equal(p[5],p[236]);
 if(!v237)goto L328;
 rt_put(&p[238],rt_literal("rt_changed"));
-v239=fn149(p[0],p[238]);
+v239=fn150(p[0],p[238]);
 v240=true;
-v241=fn162(p[0],v240);
+v241=fn163(p[0],v240);
 v242=rt_get_i(p[0],0);
 v243=!v242;
 if(!v243)goto L311;
@@ -26756,21 +27244,21 @@ v246=1LL;
 v247=r_zPut(p[244],v245,v246);
 L311:
 v248=0LL;
-v249=fn146(p[0],v248);
+v249=fn147(p[0],v248);
 v250=v249;
 v251=0LL;
 rt_put(&p[252],rt_literal("rejected"));
-v253=fn156(p[0],v251,p[252]);
+v253=fn157(p[0],v251,p[252]);
 rt_put(&p[254],rt_literal("rt_literal"));
-v255=fn149(p[0],p[254]);
-v256=fn159(p[0],p[1],v9);
+v255=fn150(p[0],p[254]);
+v256=fn160(p[0],p[1],v9);
 v257=rt_get_i(p[2],4);
 v258=false;
-v259=fn160(p[0],v257,v258);
+v259=fn161(p[0],v257,v258);
 rt_put(&p[260],rt_get_o(p[0],2));
 v261=r_zPosition(p[260]);
 v262=false;
-v263=fn157(p[0],v250,v261,v262);
+v263=fn158(p[0],v250,v261,v262);
 answer=v263;
 goto leave;
 L328:
@@ -26832,10 +27320,10 @@ v297=rt_equal(p[5],p[296]);
 if(!v297)goto L381;
 v298=1LL;
 v299=r_zNum(p[7]);
-v300=fn147(p[0],v298,v299);
+v300=fn148(p[0],v298,v299);
 L381:
 rt_put(&p[301],rt_literal("rt_get_"));
-rt_put(&p[302],fn139(p[1],v9));
+rt_put(&p[302],fn140(p[1],v9));
 rt_put(&p[303],rt_join(p[301],p[302]));
 rt_put(&p[265],rt_copy(p[303]));
 L385:
@@ -26844,14 +27332,14 @@ v305=!rt_equal(p[265],p[304]);
 rt_put(&p[306],rt_literal("unhandled native opcode "));
 rt_put(&p[307],rt_join(p[306],p[5]));
 v308=rt_ensure(v305,p[307]);
-v309=fn149(p[0],p[265]);
-v310=fn159(p[0],p[1],v9);
+v309=fn150(p[0],p[265]);
+v310=fn160(p[0],p[1],v9);
 answer=v310;
 goto leave;
 leave:
 rt_leave(p,308);
 return answer;}
-static N fn155(Obj *a0,Obj *a1,Obj *a2){
+static N fn156(Obj *a0,Obj *a1,Obj *a2){
 rt_enter();
 N answer=0;
 Obj *p[108]={0};
@@ -26930,21 +27418,21 @@ v6=v5;
 if(!v6)goto L11;
 v7=0LL;
 rt_put(&p[8],rt_get_o(p[2],3));
-v9=fn156(p[0],v7,p[8]);
+v9=fn157(p[0],v7,p[8]);
 rt_put(&p[10],rt_literal("rt_query"));
-v11=fn149(p[0],p[10]);
+v11=fn150(p[0],p[10]);
 goto L21;
 L11:
 v12=0LL;
 rt_put(&p[13],rt_get_o(p[2],2));
 v14=0LL;
 v15=rt_get_i(p[13],v14);
-v16=fn158(p[0],v12,v15);
+v16=fn159(p[0],v12,v15);
 v17=1LL;
 rt_put(&p[18],rt_get_o(p[2],3));
-v19=fn156(p[0],v17,p[18]);
+v19=fn157(p[0],v17,p[18]);
 rt_put(&p[20],rt_literal("rt_stmt"));
-v21=fn149(p[0],p[20]);
+v21=fn150(p[0],p[20]);
 L21:
 rt_put(&p[22],rt_get_o(p[2],2));
 v23=rt_length(p[22]);
@@ -26970,21 +27458,21 @@ v36=rt_get_i(p[35],v34);
 v37=v36;
 if(!v6)goto L49;
 v38=0LL;
-v39=fn158(p[0],v38,v37);
+v39=fn159(p[0],v38,v37);
 rt_put(&p[40],rt_literal("rt_hash_"));
-rt_put(&p[41],fn139(p[1],v37));
+rt_put(&p[41],fn140(p[1],v37));
 rt_put(&p[42],rt_join(p[40],p[41]));
-v43=fn149(p[0],p[42]);
+v43=fn150(p[0],p[42]);
 goto L57;
 L49:
 v44=0LL;
-v45=fn147(p[0],v44,v34);
+v45=fn148(p[0],v44,v34);
 v46=1LL;
-v47=fn158(p[0],v46,v37);
+v47=fn159(p[0],v46,v37);
 rt_put(&p[48],rt_literal("rt_bind_"));
-rt_put(&p[49],fn139(p[1],v37));
+rt_put(&p[49],fn140(p[1],v37));
 rt_put(&p[50],rt_join(p[48],p[49]));
-v51=fn149(p[0],p[50]);
+v51=fn150(p[0],p[50]);
 L57:
 v30=rt_plus(v30,1,0);goto L35;
 L58:
@@ -26994,13 +27482,13 @@ v53=0LL;
 rt_put(&p[54],rt_get_o(p[2],2));
 v55=0LL;
 v56=rt_get_i(p[54],v55);
-v57=fn158(p[0],v53,v56);
+v57=fn159(p[0],v53,v56);
 v58=rt_get_i(p[2],1);
 v59=0LL;
 v60=v58<v59;
 if(!v60)goto L72;
 rt_put(&p[61],rt_literal("rt_execute"));
-v62=fn149(p[0],p[61]);
+v62=fn150(p[0],p[61]);
 answer=v62;
 goto leave;
 L72:
@@ -27020,7 +27508,7 @@ rt_put(&p[71],rt_get_o(p[1],5));
 v72=rt_get_i(p[2],4);
 rt_put(&p[73],rt_get_o(p[71],v72));
 rt_put(&p[74],rt_get_o(p[73],1));
-v75=fn156(p[0],v70,p[74]);
+v75=fn157(p[0],v70,p[74]);
 rt_put(&p[76],rt_get_o(p[2],0));
 rt_put(&p[77],rt_literal("first"));
 v78=rt_equal(p[76],p[77]);
@@ -27028,19 +27516,19 @@ if(!v78)goto L102;
 v79=2LL;
 rt_put(&p[80],rt_get_o(p[2],2));
 v81=rt_get_i(p[80],v24);
-v82=fn147(p[0],v79,v81);
+v82=fn148(p[0],v79,v81);
 rt_put(&p[83],rt_literal("rt_first_"));
 v84=rt_get_i(p[2],1);
-rt_put(&p[85],fn139(p[1],v84));
+rt_put(&p[85],fn140(p[1],v84));
 rt_put(&p[86],rt_join(p[83],p[85]));
-v87=fn149(p[0],p[86]);
+v87=fn150(p[0],p[86]);
 goto L104;
 L102:
 rt_put(&p[88],rt_literal("rt_count"));
-v89=fn149(p[0],p[88]);
+v89=fn150(p[0],p[88]);
 L104:
 v90=rt_get_i(p[2],1);
-v91=fn159(p[0],p[1],v90);
+v91=fn160(p[0],p[1],v90);
 answer=v91;
 goto leave;
 L107:
@@ -27049,7 +27537,7 @@ rt_put(&p[93],rt_get_o(p[1],5));
 v94=rt_get_i(p[2],1);
 rt_put(&p[95],rt_get_o(p[93],v94));
 rt_put(&p[96],rt_get_o(p[95],1));
-v97=fn156(p[0],v92,p[96]);
+v97=fn157(p[0],v92,p[96]);
 rt_put(&p[98],rt_literal("rt_rows"));
 rt_put(&p[99],rt_copy(p[98]));
 rt_put(&p[100],rt_get_o(p[2],0));
@@ -27066,9 +27554,9 @@ if(!v106)goto L127;
 rt_put(&p[107],rt_literal("rt_columns"));
 rt_put(&p[99],rt_copy(p[107]));
 L127:
-v108=fn149(p[0],p[99]);
+v108=fn150(p[0],p[99]);
 v109=rt_get_i(p[2],1);
-v110=fn159(p[0],p[1],v109);
+v110=fn160(p[0],p[1],v109);
 L130:
 v111=true;
 answer=v111;
@@ -27076,7 +27564,7 @@ goto leave;
 leave:
 rt_leave(p,108);
 return answer;}
-static N fn156(Obj *a0,N a1,Obj *a2){
+static N fn157(Obj *a0,N a1,Obj *a2){
 rt_enter();
 N answer=0;
 Obj *p[47]={0};
@@ -27128,7 +27616,7 @@ v3=rt_get_i(p[0],0);
 if(!v3)goto L6;
 v4=268435520LL;
 v5=rt_plus(v4,v1,0);
-v6=fn146(p[0],v5);
+v6=fn147(p[0],v5);
 goto L27;
 L6:
 rt_put(&p[7],rt_get_o(p[0],2));
@@ -27147,14 +27635,14 @@ v19=rt_get_i(p[12],v1);
 v20=1LL;
 v21=r_zPut(p[11],v19,v20);
 v22=5LL;
-v23=fn146(p[0],v22);
+v23=fn147(p[0],v22);
 rt_put(&p[24],rt_get_o(p[0],2));
 v25=233LL;
 v26=1LL;
 v27=r_zPut(p[24],v25,v26);
 L27:
 v28=0LL;
-v29=fn146(p[0],v28);
+v29=fn147(p[0],v28);
 v30=v29;
 rt_put(&p[31],rt_get_o(p[0],2));
 v32=r_zStringZ(p[31],p[2]);
@@ -27177,13 +27665,13 @@ L47:
 rt_put(&p[46],rt_get_o(p[0],2));
 v47=r_zPosition(p[46]);
 v48=false;
-v49=fn157(p[0],v30,v47,v48);
+v49=fn158(p[0],v30,v47,v48);
 answer=v49;
 goto leave;
 leave:
 rt_leave(p,47);
 return answer;}
-static N fn157(Obj *a0,N a1,N a2,N a3){
+static N fn158(Obj *a0,N a1,N a2,N a3){
 rt_enter();
 N answer=0;
 Obj *p[24]={0};
@@ -27251,7 +27739,7 @@ goto leave;
 leave:
 rt_leave(p,24);
 return answer;}
-static N fn158(Obj *a0,N a1,N a2){
+static N fn159(Obj *a0,N a1,N a2){
 rt_enter();
 N answer=0;
 Obj *p[31]={0};
@@ -27301,29 +27789,29 @@ v6=4181721696LL;
 v7=1024LL;
 v8=rt_times(v2,v7,0);
 v9=rt_plus(v6,v8,0);
-v10=fn148(v1);
+v10=fn149(v1);
 v11=rt_plus(v9,v10,0);
-v12=fn146(p[0],v11);
+v12=fn147(p[0],v11);
 goto L21;
 L13:
-v13=fn148(v1);
-v14=fn151(p[0],v13,v2);
+v13=fn149(v1);
+v14=fn152(p[0],v13,v2);
 v15=4181721088LL;
-v16=fn148(v1);
+v16=fn149(v1);
 v17=33LL;
 v18=rt_times(v16,v17,0);
 v19=rt_plus(v15,v18,0);
-v20=fn146(p[0],v19);
+v20=fn147(p[0],v19);
 L21:
 goto L38;
 L22:
-v21=fn152(p[0],v1);
+v21=fn153(p[0],v1);
 rt_put(&p[22],rt_get_o(p[0],2));
 v23=139LL;
 v24=1LL;
 v25=r_zPut(p[22],v23,v24);
 rt_put(&p[26],rt_get_o(p[0],2));
-v27=fn153(v1);
+v27=fn154(v1);
 v28=1LL;
 v29=r_zPut(p[26],v27,v28);
 rt_put(&p[30],rt_get_o(p[0],2));
@@ -27332,7 +27820,7 @@ v32=1LL;
 v33=r_zPut(p[30],v31,v32);
 v34=8LL;
 v35=rt_times(v2,v34,0);
-v36=fn146(p[0],v35);
+v36=fn147(p[0],v35);
 L38:
 v37=true;
 answer=v37;
@@ -27340,7 +27828,7 @@ goto leave;
 leave:
 rt_leave(p,31);
 return answer;}
-static N fn159(Obj *a0,Obj *a1,N a2){
+static N fn160(Obj *a0,Obj *a1,N a2){
 rt_enter();
 N answer=0;
 Obj *p[27]={0};
@@ -27386,14 +27874,14 @@ rt_put(&p[13],rt_get_o(p[12],v2));
 v14=fn62(p[13]);
 v15=!v14;
 if(!v15)goto L20;
-v16=fn150(p[0],v2);
+v16=fn151(p[0],v2);
 answer=v16;
 goto leave;
 L20:
 v17=rt_get_i(p[0],0);
 if(!v17)goto L25;
 v18=2852127713LL;
-v19=fn146(p[0],v18);
+v19=fn147(p[0],v18);
 goto L29;
 L25:
 rt_put(&p[20],rt_get_o(p[0],2));
@@ -27402,15 +27890,15 @@ v22=3LL;
 v23=r_zPut(p[20],v21,v22);
 L29:
 v24=0LL;
-v25=fn151(p[0],v24,v2);
+v25=fn152(p[0],v24,v2);
 rt_put(&p[26],rt_literal("rt_put"));
-v27=fn149(p[0],p[26]);
+v27=fn150(p[0],p[26]);
 answer=v27;
 goto leave;
 leave:
 rt_leave(p,27);
 return answer;}
-static N fn160(Obj *a0,N a1,N a2){
+static N fn161(Obj *a0,N a1,N a2){
 rt_enter();
 N answer=0;
 Obj *p[20]={0};
@@ -27448,7 +27936,7 @@ v11=1LL;
 v12=r_zPut(p[9],v10,v11);
 L13:
 v13=0LL;
-v14=fn146(p[0],v13);
+v14=fn147(p[0],v13);
 rt_put(&p[15],rt_record());
 rt_add_i(p[15],v14);
 rt_add_i(p[15],v1);
@@ -27468,7 +27956,7 @@ goto leave;
 leave:
 rt_leave(p,20);
 return answer;}
-static N fn161(Obj *a0,Obj *a1,N a2){
+static N fn162(Obj *a0,Obj *a1,N a2){
 rt_enter();
 N answer=0;
 Obj *p[18]={0};
@@ -27486,12 +27974,12 @@ N v14=0;
 N v16=0;
 N v18=0;
 v3=2LL;
-v4=fn147(p[0],v3,v2);
+v4=fn148(p[0],v3,v2);
 rt_put(&p[5],rt_literal("+"));
 v6=rt_equal(p[1],p[5]);
 if(!v6)goto L8;
 rt_put(&p[7],rt_literal("rt_add_num"));
-v8=fn149(p[0],p[7]);
+v8=fn150(p[0],p[7]);
 answer=v8;
 goto leave;
 L8:
@@ -27499,7 +27987,7 @@ rt_put(&p[9],rt_literal("-"));
 v10=rt_equal(p[1],p[9]);
 if(!v10)goto L14;
 rt_put(&p[11],rt_literal("rt_sub_num"));
-v12=fn149(p[0],p[11]);
+v12=fn150(p[0],p[11]);
 answer=v12;
 goto leave;
 L14:
@@ -27508,13 +27996,13 @@ v14=rt_equal(p[1],p[13]);
 rt_put(&p[15],rt_literal("unknown integer operation"));
 v16=rt_ensure(v14,p[15]);
 rt_put(&p[17],rt_literal("rt_product"));
-v18=fn149(p[0],p[17]);
+v18=fn150(p[0],p[17]);
 answer=v18;
 goto leave;
 leave:
 rt_leave(p,18);
 return answer;}
-static N fn162(Obj *a0,N a1){
+static N fn163(Obj *a0,N a1){
 rt_enter();
 N answer=0;
 Obj *p[16]={0};
@@ -27540,11 +28028,11 @@ v2=rt_get_i(p[0],0);
 if(!v2)goto L9;
 if(!v1)goto L6;
 v3=3019898944LL;
-v4=fn146(p[0],v3);
+v4=fn147(p[0],v3);
 goto L8;
 L6:
 v5=3036676160LL;
-v6=fn146(p[0],v5);
+v6=fn147(p[0],v5);
 L8:
 goto L23;
 L9:
@@ -27570,7 +28058,7 @@ goto leave;
 leave:
 rt_leave(p,16);
 return answer;}
-static N fn163(Obj *a0,Obj *a1){
+static N fn164(Obj *a0,Obj *a1){
 rt_enter();
 N answer=0;
 Obj *p[27]={0};
@@ -27613,16 +28101,16 @@ v8=v2;
 v9=5LL;
 rt_put(&p[10],rt_get_o(p[1],2));
 v11=rt_get_i(p[10],v8);
-v12=fn158(p[0],v9,v11);
+v12=fn159(p[0],v9,v11);
 v13=rt_get_i(p[0],7);
 v14=rt_plus(v13,v8,0);
-v15=fn150(p[0],v14);
+v15=fn151(p[0],v14);
 v2=rt_plus(v2,1,0);goto L6;
 L17:
 v16=rt_get_i(p[0],0);
 if(!v16)goto L22;
 v17=2853438432LL;
-v18=fn146(p[0],v17);
+v18=fn147(p[0],v17);
 goto L26;
 L22:
 rt_put(&p[19],rt_get_o(p[0],2));
@@ -27632,17 +28120,17 @@ v22=r_zPut(p[19],v20,v21);
 L26:
 v23=1LL;
 v24=rt_get_i(p[0],7);
-v25=fn151(p[0],v23,v24);
+v25=fn152(p[0],v23,v24);
 rt_put(&p[26],rt_get_o(p[1],3));
 v27=r_zNum(p[26]);
 v28=true;
-v29=fn160(p[0],v27,v28);
+v29=fn161(p[0],v27,v28);
 answer=v29;
 goto leave;
 leave:
 rt_leave(p,27);
 return answer;}
-static N fn164(Obj *a0){
+static N fn165(Obj *a0){
 rt_enter();
 N answer=0;
 Obj *p[5]={0};
@@ -27657,7 +28145,7 @@ N v8=0;
 v1=rt_get_i(p[0],0);
 if(!v1)goto L5;
 v2=3527409664LL;
-v3=fn146(p[0],v2);
+v3=fn147(p[0],v2);
 goto L9;
 L5:
 rt_put(&p[4],rt_get_o(p[0],2));
@@ -27671,7 +28159,7 @@ goto leave;
 leave:
 rt_leave(p,5);
 return answer;}
-static N fn165(Obj *a0,Obj *a1,N a2){
+static N fn166(Obj *a0,Obj *a1,N a2){
 rt_enter();
 N answer=0;
 Obj *p[60]={0};
@@ -27741,11 +28229,11 @@ N v76=0;
 N v77=0;
 if(!v2)goto L9;
 rt_put(&p[3],rt_literal("rt_equal"));
-v4=fn149(p[0],p[3]);
+v4=fn150(p[0],p[3]);
 rt_put(&p[5],rt_literal("!="));
 v6=rt_equal(p[1],p[5]);
 if(!v6)goto L7;
-v7=fn164(p[0]);
+v7=fn165(p[0]);
 L7:
 v8=true;
 answer=v8;
@@ -27773,7 +28261,7 @@ v27=rt_ensure(v25,p[26]);
 v28=rt_get_i(p[0],0);
 if(!v28)goto L52;
 v29=3942711327LL;
-v30=fn146(p[0],v29);
+v30=fn147(p[0],v29);
 v31=2594113504LL;
 rt_put(&p[32],rt_list());
 v33=1LL;
@@ -27792,7 +28280,7 @@ v45=rt_get_i(p[32],v23);
 v46=4096LL;
 v47=rt_times(v45,v46,0);
 v48=rt_plus(v31,v47,0);
-v49=fn146(p[0],v48);
+v49=fn147(p[0],v48);
 goto L79;
 L52:
 rt_put(&p[50],rt_get_o(p[0],2));
@@ -27821,7 +28309,7 @@ v72=rt_get_i(p[59],v23);
 v73=1LL;
 v74=r_zPut(p[58],v72,v73);
 v75=3233157056LL;
-v76=fn146(p[0],v75);
+v76=fn147(p[0],v75);
 L79:
 v77=true;
 answer=v77;
@@ -27829,7 +28317,7 @@ goto leave;
 leave:
 rt_leave(p,60);
 return answer;}
-static N fn166(Obj *a0,Obj *a1){
+static N fn167(Obj *a0,Obj *a1){
 rt_enter();
 N answer=0;
 Obj *p[43]={0};
@@ -27891,9 +28379,9 @@ L18:
 v16=rt_get_i(p[0],0);
 if(!v16)goto L25;
 v17=2852127714LL;
-v18=fn146(p[0],v17);
+v18=fn147(p[0],v17);
 v19=2853372896LL;
-v20=fn146(p[0],v19);
+v20=fn147(p[0],v19);
 goto L33;
 L25:
 rt_put(&p[21],rt_get_o(p[0],2));
@@ -27908,17 +28396,17 @@ L33:
 v29=1LL;
 rt_put(&p[30],rt_literal(""));
 rt_put(&p[31],r_zGlue(p[3],p[30]));
-v32=fn156(p[0],v29,p[31]);
+v32=fn157(p[0],v29,p[31]);
 rt_put(&p[33],rt_literal("rt_finish"));
-v34=fn149(p[0],p[33]);
+v34=fn150(p[0],p[33]);
 v35=rt_get_i(p[0],0);
 if(!v35)goto L48;
 v36=2839641077LL;
-v37=fn146(p[0],v36);
+v37=fn147(p[0],v36);
 v38=2831307763LL;
-v39=fn146(p[0],v38);
+v39=fn147(p[0],v38);
 v40=3596551104LL;
-v41=fn146(p[0],v40);
+v41=fn147(p[0],v40);
 goto L52;
 L48:
 rt_put(&p[42],rt_get_o(p[0],2));

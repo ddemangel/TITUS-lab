@@ -13,13 +13,15 @@ case "$(uname -s)/$(uname -m)" in
     cc=cc
     ssl=$(brew --prefix openssl@3)
     flags="$flags -I$ssl/include"
+    strip_flag="-Wl,-dead_strip"
     set -- "$ssl/lib/libcrypto.a" -lsqlite3 -lz -pthread -framework Security -framework CoreFoundation
     "$ssl/bin/openssl" version ;;
   MINGW*/x86_64|MSYS*/x86_64|UCRT*/x86_64)
     cc=gcc
     platform=windows-x86_64
     ext=.exe
-    flags="$flags -D_WIN32_WINNT=0x0601 -DWIN32_LEAN_AND_MEAN"
+    flags="$flags -D_WIN32_WINNT=0x0601 -DWIN32_LEAN_AND_MEAN -ffunction-sections -fdata-sections"
+    strip_flag="-Wl,--gc-sections"
     set -- "$dest/$platform/lib/titus/windows.o" -static -s -Wl,--stack,16777216 -lsqlite3 -lcrypto -lz -lwinpthread -lws2_32 -lcrypt32 -lbcrypt -ladvapi32 -luser32 -lgdi32
     pacman -Q mingw-w64-ucrt-x86_64-openssl mingw-w64-ucrt-x86_64-sqlite3 mingw-w64-ucrt-x86_64-zlib ;;
   *) echo "Use a native desktop runner" >&2; exit 1 ;;
@@ -34,6 +36,10 @@ fi
 "$cc" -std=c11 -O2 runtime/mkkit.c -o "build/mkkit$ext"
 "$cc" $flags runtime/image.c "$kit/rt.o" "$@" -o "build/host$ext"
 "build/mkkit$ext" "build/host$ext" "$kit/$platform.kit"
+"$cc" -std=c11 -DTITUS_SMALL -O2 runtime/mkkit.c -o "build/mkkit-small$ext"
+"$cc" $flags "$strip_flag" -DTITUS_SMALL runtime/image.c "$kit/rt.o" "$@" -o "build/small$ext"
+"build/mkkit-small$ext" "build/small$ext" "$kit/$platform-small.kit"
+ls -l "$kit"/*.kit
 "$cc" $flags seed.c "$kit/rt.o" "$@" -o "$out/bin/titus$ext"
 cp runtime/rt.h "$kit/"
 cp ../titus/apps/stock/main.titus "$kit/demo.titus"
@@ -41,6 +47,11 @@ sh tests/assets.sh "$kit"
 if test -n "$ext"; then
     objdump -p "$out/bin/titus$ext" | grep 'DLL Name' >build/imports
     cat build/imports
+    mkdir -p "$out/notices"
+    for package in openssl sqlite3 zlib winpthreads libwinpthread gcc-libs;do
+        dir="/ucrt64/share/licenses/$package"
+        if test -d "$dir";then cp -R "$dir" "$out/notices/";fi
+    done
     if grep -Ei 'sqlite|crypto-|zlib|winpthread|libgcc' build/imports; then exit 1;fi
 else
     otool -L "$out/bin/titus"

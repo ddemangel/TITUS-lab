@@ -4,7 +4,16 @@
 
 ## English
 
-**[Measured performance on Linux, Apple Silicon and Windows](comparison/results/) · [Reproduce the tests](comparison/)**
+**[Language and API](docs/api.md) · [Examples and deployment](docs/deploy.md) · [Platform status](docs/status.md) · [Private benchmarks](comparison/)**
+
+Run the five-line shop below, or type `printf 'print 0.1 + 0.2\n' | ./bin/titus play`. The latter prints `0.3`. In Windows PowerShell, use `'print 0.1 + 0.2' | .\bin\titus.exe play`. In the [local VS Code extension](editors/vscode/), select a complete example and use **TITUS: Play selection or buffer locally**. [Vim support](editors/vim/) includes file detection, two-space indentation and syntax highlighting.
+
+### New in 0.13
+
+- Run `titus demo shop` to register a buyer, sign one order and retry delivery. Use `titus demo database` for CSV import and a persistent SQLite database in a temporary project. The demos clean up their own files.
+- Recover from supported failures inside nested functions. Mix JSON-compatible items in a list and perform exact decimal arithmetic. Try [values.titus](selfhost/tests/values.titus) and [propagate.titus](selfhost/tests/propagate.titus).
+- Build a direct application with up to 8 MiB of code and literals. Small programs automatically use a compact kit when their operations fit. Load a private key password from a restricted file and check a closed SQLite backup using `check --against`.
+- Test Linux x86-64, Mac Apple Silicon and Windows x64 on native runners. The private development packages have no publisher signature or Apple notarization. The HTTP listener stays on loopback. A separate [local example](deploy/nginx.conf) checks TLS client certificates.
 
 **Private source tree.** The product archive is built separately. This tree keeps external baselines in [comparison](comparison/). Only the isolated test runner uses Rust and Python. To prepare a Linux working copy, run the following commands at the repository root. The remaining tutorials describe the built kit. Check the available GitHub Actions allowance before dispatching the [private tests](.github/workflows/private.yml).
 
@@ -15,7 +24,7 @@ cp -R selfhost/build/packed/* .
 ```
 
 
-**Private development build for Linux x86-64.** The [public release](https://github.com/ddemangel/TITUS/releases/tag/v0.10.1) remains 0.10.1. Use a separate directory for this experiment. Keep `bin/` and `lib/` together. The native runtime format changed, so rebuild applications from source. Earlier executables keep their original runtime. Keep private measurements out of public releases.
+**Private development build for Linux, Apple Silicon and Windows.** The [public release](https://github.com/ddemangel/TITUS/releases/tag/v0.10.1) remains 0.10.1. Use a separate directory for this experiment. Keep `bin/` and `lib/` together. The native runtime format changed, so rebuild applications from source. Earlier executables keep their original runtime. Keep private measurements out of public releases.
 
 ### A shop in five lines
 
@@ -41,7 +50,7 @@ From the extracted directory, run the following commands. The first example prin
 
 The [catalog](examples/quickstart/03_simple_shop.titus) handles an apostrophe in the product name. In the [signed order](examples/quickstart/04_orders_with_signature.titus), three delivery attempts create one sale. The [shop](titus/apps/shop/) runs a local client and server with disposable keys. Expect `applied`, two `replay` messages, HTTP 403 for a modified message, 409 for conflicting use of an order ID, then `8` items left. It demonstrates local ordering. Real payments and deployment require separate work.
 
-**Private comparison.** The signed order uses 20 nonblank source lines in TITUS, 35 in Python and 64 in Rust. On the final Linux run, its median time was 4.903 ms in TITUS, 39.272 ms in Python and 2.086 ms in Rust. This includes process startup and different library implementations. See the [complete results](comparison/results/) for the numerical tests and their limits.
+**Historical private comparison, 0.12.** The signed order uses 20 nonblank source lines in TITUS, 35 in Python and 64 in Rust. In that Linux run, its median time was 4.903 ms in TITUS, 39.272 ms in Python and 2.086 ms in Rust. This includes process startup and different library implementations. See the [complete results](comparison/results/) for the numerical tests and their limits.
 
 ### Add a shopping cart
 
@@ -101,11 +110,11 @@ print total
 
 The compiler recognises a zero-initialised accumulator followed immediately by a single addition of the new loop variable or its square over an integer list. It keeps general loops for other bodies, previously bound loop variables and guarded blocks. The specialised operation reads the original list once on the fast path. It allocates no list of products. Integer overflow raises an error. A typed empty list gives zero.
 
-### Build and test
+### Build and test on Linux
 
 The supplied compiler and native Linux programs need a compatible glibc. They were tested on Debian 13 x86-64. The optional AVX2 kernel is compiled ahead of time. The program checks the CPU and uses checked scalar C when necessary. LLVM only builds the two arithmetic kernels. The compiler still has the direct native generator, the C11 target and the interpreter.
 
-For a source build, use GNU Make, GCC, binutils, a POSIX shell and standard utilities, OpenSSL 3 with development headers, zlib, and SQLite 3. The packed configuration also uses static OpenSSL, zlib and Zstandard libraries. LLVM builds use `libLLVM.so.19.1`. The basic compiler, the tests and the demos need neither Python nor Rust. Language conversion remains in TITUS. Project export templates, editors and the 0.7 web studio are outside this archive.
+For a source build, use GNU Make, GCC, binutils, a POSIX shell and standard utilities, OpenSSL 3.5+ with development headers, zlib, and SQLite 3. The packed configuration also uses static OpenSSL, zlib and Zstandard libraries. LLVM builds use `libLLVM.so.19.1`. The basic compiler, the tests and the demos need neither Python nor Rust. Language conversion remains in TITUS. Project export templates and the 0.7 web studio are outside this archive.
 
 ```sh
 make test
@@ -122,7 +131,16 @@ Portable builds use system SQLite. The packed build uses the verified SQLite 3.5
 
 ## Français
 
-**[Performances mesurées sous Linux, sur Apple Silicon et sous Windows](comparison/results/) · [Reproduire les tests](comparison/)**
+**[Langage et API](docs/api.md) · [Exemples et déploiement](docs/deploy.md) · [État des plateformes](docs/status.md) · [Mesures privées](comparison/)**
+
+Essaie la boutique en cinq lignes ci-dessous, ou lance `printf 'print 0.1 + 0.2\n' | ./bin/titus play`. Le résultat est `0.3`. Dans PowerShell sous Windows, utilise `'print 0.1 + 0.2' | .\bin\titus.exe play`. Avec [l’extension locale VS Code](editors/vscode/), sélectionne un programme complet puis choisis **TITUS: Play selection or buffer locally**. [L’intégration Vim](editors/vim/) reconnaît les fichiers, règle l’indentation à deux espaces et colore la syntaxe.
+
+### Nouveautés de la 0.13
+
+- Lance `titus demo shop` pour enregistrer un acheteur, signer une commande et la transmettre plusieurs fois. Avec `titus demo database`, importe un CSV dans une base SQLite sur disque. Ces démonstrations suppriment leurs fichiers temporaires à la fin.
+- Intercepte les erreurs récupérables à travers plusieurs fonctions. Mélange des valeurs compatibles JSON dans une liste et calcule avec des décimaux exacts. Essaie [values.titus](selfhost/tests/values.titus) et [propagate.titus](selfhost/tests/propagate.titus).
+- Compile directement jusqu’à 8 Mio de code et de littéraux. Le compilateur choisit automatiquement un modèle compact pour les petits programmes compatibles. Charge le mot de passe des clés depuis un fichier protégé et vérifie une copie SQLite fermée avec `check --against`.
+- Les essais utilisent des machines Linux x86-64, Mac Apple Silicon et Windows x64. Les paquets de développement privés sont sans signature d’éditeur ni notarisation Apple. Le serveur HTTP écoute sur la boucle locale. Un [exemple séparé](deploy/nginx.conf) contrôle les certificats TLS des clients.
 
 **Dépôt privé de sources.** Les témoins externes se trouvent dans [comparison](comparison/), à l’écart du langage distribué. Seul le banc de comparaison utilise Rust et Python. Pour préparer la copie de travail Linux, exécute les commandes suivantes à la racine. Les tutoriels s’appliquent au kit construit. Vérifie le crédit GitHub Actions disponible avant de lancer les [tests privés](.github/workflows/private.yml).
 
@@ -133,7 +151,7 @@ cp -R selfhost/build/packed/* .
 ```
 
 
-**Version de développement privée pour Linux x86-64.** La [version publique](https://github.com/ddemangel/TITUS/releases/tag/v0.10.1) reste la 0.10.1. Décompresse cette archive dans un dossier séparé. Conserve `bin/` et `lib/` ensemble. Le format du moteur natif a changé. Recompile tes applications depuis leurs sources. Les anciens exécutables conservent le moteur qu’ils embarquent. Les mesures comparatives restent privées.
+**Version de développement privée pour Linux, Apple Silicon et Windows.** La [version publique](https://github.com/ddemangel/TITUS/releases/tag/v0.10.1) reste la 0.10.1. Décompresse cette archive dans un dossier séparé. Conserve `bin/` et `lib/` ensemble. Le format du moteur natif a changé. Recompile tes applications depuis leurs sources. Les anciens exécutables conservent le moteur qu’ils embarquent. Les mesures comparatives restent privées.
 
 ### Une boutique en cinq lignes
 
@@ -159,7 +177,7 @@ Lance les commandes suivantes depuis le dossier décompressé. Le premier exempl
 
 Le [catalogue](examples/quickstart/03_simple_shop.titus) traite un nom de produit avec une apostrophe. Dans la [commande signée](examples/quickstart/04_orders_with_signature.titus), trois tentatives aboutissent à une seule vente. La [boutique](titus/apps/shop/) utilise un client et un serveur locaux avec des clés temporaires. Tu dois voir `applied`, deux fois `replay`, HTTP 403 pour le message modifié, HTTP 409 pour la réutilisation conflictuelle du numéro de commande, puis `8` carnets restants. Les paiements réels et le déploiement restent à traiter séparément.
 
-**Comparaison privée.** La commande signée tient en 20 lignes de code non vides en TITUS, 35 en Python et 64 en Rust. Sur la dernière série Linux, sa durée médiane est de 4,903 ms en TITUS, 39,272 ms en Python et 2,086 ms en Rust. Le démarrage et les différences de bibliothèques comptent dans ce résultat. Consulte les [résultats complets](comparison/results/) pour les tests numériques et leurs limites.
+**Comparaison privée historique, 0.12.** La commande signée tient en 20 lignes de code non vides en TITUS, 35 en Python et 64 en Rust. Dans cette série Linux, sa durée médiane est de 4,903 ms en TITUS, 39,272 ms en Python et 2,086 ms en Rust. Le démarrage et les différences de bibliothèques comptent dans ce résultat. Consulte les [résultats complets](comparison/results/) pour les tests numériques et leurs limites.
 
 ### Ajouter un panier
 
@@ -219,11 +237,11 @@ print total
 
 Le compilateur reconnaît un total initialisé à zéro, suivi immédiatement d’une boucle sur une liste d’entiers. Son unique instruction ajoute la nouvelle variable d’itération ou son carré. Les autres corps de boucle, les variables déjà liées et les blocs protégés gardent le traitement général. Le chemin rapide parcourt la liste initiale une seule fois, sans créer de liste intermédiaire de produits. Un dépassement d’entier provoque une erreur. Une liste d’entiers vide donne zéro.
 
-### Reconstruire et tester
+### Reconstruire et tester sous Linux
 
 Le compilateur fourni et les programmes Linux natifs demandent une glibc compatible. Les essais ont été réalisés sur Debian 13 x86-64. Le noyau AVX2 est précompilé. Le programme vérifie le processeur et revient au calcul scalaire contrôlé en C si nécessaire. LLVM sert uniquement à compiler les deux noyaux arithmétiques. Le générateur natif direct, la cible C11 et l’interpréteur restent disponibles.
 
-Pour reconstruire depuis les sources, prévois GNU Make, GCC, binutils, un shell POSIX et ses utilitaires, OpenSSL 3 avec les en-têtes de développement, zlib et SQLite 3. La distribution autonome utilise aussi les bibliothèques statiques OpenSSL, zlib et Zstandard. La construction avec LLVM utilise `libLLVM.so.19.1`. Le compilateur, les essais et les démos fonctionnent sans Python ni Rust. La conversion reste écrite en TITUS. Les modèles d’export de projets, les éditeurs et le studio web 0.7 sont hors de cette archive.
+Pour reconstruire depuis les sources, prévois GNU Make, GCC, binutils, un shell POSIX et ses utilitaires, OpenSSL 3.5 ou supérieur avec les en-têtes de développement, zlib et SQLite 3. La distribution autonome utilise aussi les bibliothèques statiques OpenSSL, zlib et Zstandard. La construction avec LLVM utilise `libLLVM.so.19.1`. Le compilateur, les essais et les démos fonctionnent sans Python ni Rust. La conversion reste écrite en TITUS. Les modèles d’export de projets et le studio web 0.7 sont hors de cette archive.
 
 ```sh
 make test

@@ -1,0 +1,29 @@
+{
+  "name":"titus-language",
+  "displayName":"TITUS • Local tools",
+  "description":"TITUS syntax, snippets, run, verification, native check and build commands.",
+  "version":"0.13.0",
+  "publisher":"ddemangel",
+  "license":"MIT",
+  "private":true,
+  "engines":{"vscode":"^1.85.0"},
+  "categories":["Programming Languages","Snippets"],
+  "main":"./extension.cjs",
+  "activationEvents":["onLanguage:titus"],
+  "capabilities":{"untrustedWorkspaces":{"supported":false},"virtualWorkspaces":{"supported":false}},
+  "contributes":{
+    "languages":[{"id":"titus","aliases":["TITUS","titus"],"extensions":[".titus"],"configuration":"./language.json"}],
+    "grammars":[{"language":"titus","scopeName":"source.titus","path":"./syntax.json"}],
+    "snippets":[{"language":"titus","path":"./snippets.json"}],
+    "commands":[
+      {"command":"titus.play","title":"TITUS: Play selection or buffer locally"},
+      {"command":"titus.run","title":"TITUS: Run file"},
+      {"command":"titus.verify","title":"TITUS: Check diagnostics as JSON"},
+      {"command":"titus.check","title":"TITUS: Check native subset"},
+      {"command":"titus.build","title":"TITUS: Build native executable"}
+    ],
+    "configuration":{"title":"TITUS","properties":{"titus.executable":{"type":"string","default":"titus","scope":"machine","description":"TITUS executable, either its absolute path or titus on PATH."}}},
+    "configurationDefaults":{"[titus]":{"editor.tabSize":2,"editor.insertSpaces":true}},
+    "menus":{"editor/title":[{"command":"titus.run","when":"resourceLangId == titus && isWorkspaceTrusted","group":"navigation"}]}
+  }
+}
