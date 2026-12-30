@@ -227,3 +227,8 @@ int win_dispatch(const char *const *pairs,int count,int limit){
     }
     return 1;
 }
+int win_module_dir(const char *path){
+    DWORD attr=GetFileAttributesA(path);
+    return attr!=INVALID_FILE_ATTRIBUTES && (attr&FILE_ATTRIBUTE_DIRECTORY)
+        && !(attr&FILE_ATTRIBUTE_REPARSE_POINT);
+}

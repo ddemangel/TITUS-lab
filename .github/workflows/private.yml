@@ -95,6 +95,7 @@ jobs:
             sh selfhost/tests/reduction.sh
             sh selfhost/tests/performance.sh
             sh selfhost/tests/parallel-shop.sh
+            make -s LLVM=1 -C selfhost sanitize
             python3 comparison/acceptance.py bin/titus
             for m in run direct c11; do sh selfhost/tests/parity.sh "$m" > /tmp/checked;tail -1 /tmp/checked;done
             sh selfhost/tests/corpus.sh > /tmp/actual

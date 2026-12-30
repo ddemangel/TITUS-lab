@@ -4,6 +4,7 @@
 #include <unistd.h>
 #include <io.h>
 #include <direct.h>
+extern int win_module_dir(const char *);
 extern int win_database(const char *);
 extern int win_key(const char *,int);
 extern int win_build(const char *,const char *,size_t,const char *);

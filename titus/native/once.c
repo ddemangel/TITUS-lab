@@ -1,7 +1,5 @@
 /* Local SQLite receipts. Keep the byte framing identical to sql._fingerprint. */
-#ifndef TITUS_DESKTOP
 #include <openssl/evp.h>
-#endif
 
 static EVP_MD_CTX *once_hash_new(void) {
     EVP_MD_CTX *ctx = EVP_MD_CTX_new();

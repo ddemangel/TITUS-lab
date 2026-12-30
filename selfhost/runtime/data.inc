@@ -364,7 +364,7 @@ Obj *r_zModule(Obj *base,Obj *name){
     Obj *path=rt_string(base->bytes);
     extend_text(path,"/modules",8);
 #ifdef _WIN32
-    fail("modules require POSIX path checks");
+    if(!win_module_dir(path->bytes))fail("expected local modules directory");
 #else
     struct stat info;
     if(lstat(path->bytes,&info)!=0||!S_ISDIR(info.st_mode))fail("expected local modules directory");
