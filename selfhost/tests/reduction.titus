@@ -57,3 +57,28 @@ prior = 12
 for each v in values
   prior = prior + v * v
 ensure(prior == 37, "nonzero accumulator lost")
+
+# Check the vector tail, an excluded but valid value, the retry sentinel,
+# and overflows which would disappear if the input were reordered.
+for each size in [0, 1, 31, 32, 33, 34, 35, 36, 63, 64, 65, 4097]
+  nums = range(-17, size - 17)
+  ensure(sum(nums) == sum(range(-17, size - 17)), "wrong list sum")
+for each position in [0, 16, 31, 32, 34]
+  samples = []
+  for each j in range(0, 35)
+    if j == position
+      append(samples, -4611686018427387904)
+    else
+      append(samples, 0)
+  append(samples, -4611686018427387904)
+  ensure(sum(samples) == -4611686018427387904 * 2, "wrong scalar retry")
+for each width in [30, 31, 32, 33, 34, 35, 64]
+  tests = range(0, width)
+  append(tests, 9223372036854775807)
+  append(tests, -9223372036854775807)
+  recovered = false
+  try
+    print sum(tests)
+  catch issue
+    recovered = true
+  ensure(recovered, "prefix overflow skipped")

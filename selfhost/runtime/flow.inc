@@ -22,6 +22,37 @@ static void discard_guard(void){
 } while(0)
 #define SAFE_O(call) GUARDED(rt_string(""));Obj *out=(call);guard_end();return out
 #define SAFE_I(call) GUARDED(0);N out=(call);guard_end();return out
+N r_zSafeSum(Obj *xs){SAFE_I(rt_sum(xs));}
+N r_zSafeSeries(N lo,N hi){
+    N total;
+    if (range_total(lo,hi,&total)) return total;
+    /* A folded loop can expose its accumulator in catch. Find the longest
+       valid prefix without iterating billions of times on the error path. */
+#if defined(__SIZEOF_INT128__)
+    N end = lo;
+    total = 0;
+    while ((__int128)hi - end > 1) {
+        N mid = end + (N)(((__int128)hi - end) / 2);
+        N prefix;
+        if (range_total(lo,mid,&prefix)) {
+            end = mid;
+            total = prefix;
+        } else hi = mid;
+    }
+#endif
+    capture_fault("number too large");
+    return total;
+}
+Obj *r_zSafePack(Obj *s){SAFE_O(r_pack_text(s));}
+Obj *r_zSafeUnpack(Obj *s){SAFE_O(r_unpack_text(s));}
+Obj *r_zSafeEncrypt(Obj *s,Obj *k){
+    GUARDED((ERR_clear_error(),rt_string("")));
+    Obj *out=r_encrypt(s,k);guard_end();return out;
+}
+Obj *r_zSafeDecrypt(Obj *s,Obj *k){
+    GUARDED((ERR_clear_error(),rt_string("")));
+    Obj *out=r_decrypt(s,k);guard_end();return out;
+}
 Obj *r_zSafeData(Obj *s){SAFE_O(r_zData(s));}
 Obj *r_zSafePick(Obj *s,Obj *k){SAFE_O(r_zPick(s,k));}
 N r_zSafeInt(Obj *s){SAFE_I(r_zAsInt(s));}
@@ -76,7 +107,6 @@ Obj *r_zSqlAtom(Obj *o){
 
 /* Use the checked scalar loop if the speculative bound fails. */
 #if defined(TITUS_LLVM_AVX2) || defined(TITUS_DESKTOP)
-#include "reduction.h"
 _Static_assert(sizeof(Item)==8 && sizeof(N)==8, "expected 64-bit list slots");
 #ifdef TITUS_LLVM_AVX2
 extern N tt_squares_avx2(const Item *items, N count, uint64_t bound);

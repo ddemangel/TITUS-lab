@@ -35,3 +35,55 @@ try
 catch issue
   print "wrong"
 print multiply(7)
+
+# Check data-dependent library failures inside and outside a function.
+function checkedTotal(values)
+  return sum(values)
+function decodePacket(packet)
+  return unpack_text(packet)
+function openEnvelope(packet, key)
+  return decrypt(packet, key)
+print checkedTotal([1, 2, 3])
+try
+  print checkedTotal([9223372036854775807, 1, -1])
+catch issue
+  print "intermediate overflow"
+try
+  print sum(range(-5000000000, 5000000000))
+catch issue
+  print "range overflow"
+partial = 10
+try
+  partial = 0
+  for each i in range(9223372036854775804, 9223372036854775807)
+    partial = partial + i
+catch issue
+  print partial
+try
+  print decodePacket("tp1z:00001000:00")
+catch issue
+  print "bad packet"
+keys = encryption_keys()
+other = encryption_keys()
+box = encrypt("stored", keys.public)
+try
+  print encrypt("test", "invalid")
+catch issue
+  print "bad recipient"
+failures = 0
+for each attempt in range(0, 12)
+  try
+    print openEnvelope(box, other.private)
+  catch issue
+    failures = failures + 1
+  try
+    print openEnvelope("invalid", keys.private)
+  catch issue
+    failures = failures + 1
+  try
+    ensure(openEnvelope(box, keys.private) == "stored", "decryption mismatch")
+    ensure(decodePacket(pack_text("ok")) == "ok", "text mismatch")
+  catch issue
+    print "unexpected failure"
+print failures
+print decodePacket(pack_text("done"))

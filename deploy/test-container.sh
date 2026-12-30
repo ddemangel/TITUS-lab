@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-image=titus-lab:0.13.0-dev
+image=titus-lab:0.13.1-dev
 docker build -q -t "$image" -f deploy/Dockerfile selfhost/build/packed
 isolated(){
     docker run --rm -i --network none --read-only --cap-drop ALL --security-opt no-new-privileges \

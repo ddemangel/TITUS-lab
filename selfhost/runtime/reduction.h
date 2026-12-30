@@ -14,7 +14,25 @@ static inline uint64_t tt_bound(uint64_t n) {
     return UINT64_C(1) << ((leading - 1) / 2);
 }
 
+/* The sum needs one factor instead of two. For n in [2^k, 2^(k+1)),
+   b = 2^(62-k) gives n*b < 2^63 even if every input equals -b. */
+static inline uint64_t tt_sum_bound(uint64_t n) {
+    if (n < 32 || n > INT64_MAX) return 0;
+    return UINT64_C(1) << (__builtin_clzll(n) - 1);
+}
+
 #if defined(TITUS_DESKTOP) || defined(TITUS_TEST_REDUCTION)
+static inline int64_t tt_portable_sum(const Item *x, int64_t n, uint64_t bound) {
+    uint64_t flags = 0, sum = 0;
+    for (int64_t j = 0; j < n; ++j) {
+        uint64_t a = (uint64_t)x[j].i;
+        flags |= a + bound;
+        sum += a;
+    }
+    if (flags >= 2 * bound) return INT64_MIN;
+    return sum <= INT64_MAX ? (int64_t)sum : -1 - (int64_t)~sum;
+}
+
 /* The desktop compiler can vectorise these independent unsigned operations.
    All speculative arithmetic is defined even for invalid input. Only
    publish a result when every value satisfied the bound. */

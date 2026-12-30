@@ -1,6 +1,6 @@
 # CLI, target selection and project layout are part of the TITUS program.
 function helpText()
-  print "TITUS 0.13.0-dev"
+  print "TITUS 0.13.1-dev"
   print "  titus demo [orders|stock|batch|shop|api|stream|database]"
   print "  titus spec --json     titus check - --json"
   print "  titus [run|check] FILE.titus"
@@ -69,7 +69,7 @@ function buildNative(app, dest)
         if op.data == "database"
           sqlite = true
         else
-          if op.data == "pack_text" or op.data == "unpack_text"
+          if has(" pack_text unpack_text zSafePack zSafeUnpack ", " " + op.data + " ")
             compression = true
           else
             if not has(" read_lines read_text write_text number ", " " + op.data + " ")
@@ -138,7 +138,7 @@ function command(args)
   if jsonMode
     zDiagnostic()
   if action == "--version" or action == "-V"
-    print "TITUS 0.13.0-dev"
+    print "TITUS 0.13.1-dev"
     return true
   if action == "--help" or action == "help" or action == "-h"
     return helpText()

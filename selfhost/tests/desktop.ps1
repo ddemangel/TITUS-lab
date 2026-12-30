@@ -12,9 +12,9 @@ function Invoke-TitusNative {
 $work = Join-Path ([System.IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString())
 New-Item $work -ItemType Directory | Out-Null
 try {
-    if ((Invoke-TitusNative --version) -ne 'TITUS 0.13.0-dev') { throw 'Unexpected version' }
+    if ((Invoke-TitusNative --version) -ne 'TITUS 0.13.1-dev') { throw 'Unexpected version' }
     $spec = (Invoke-TitusNative spec --json) | ConvertFrom-Json
-    if ($spec.version -ne '0.13.0-dev') { throw 'Unexpected spec version' }
+    if ($spec.version -ne '0.13.1-dev') { throw 'Unexpected spec version' }
     $check = (Invoke-TitusNative check $src --json) | ConvertFrom-Json
     if ($check.ok -ne $true) { throw 'Stock program failed validation' }
     if ((Invoke-TitusNative demo stock) -ne $expected) { throw 'Demo result mismatch' }

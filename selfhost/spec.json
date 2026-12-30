@@ -1,6 +1,6 @@
 {
   "language": "TITUS",
-  "version": "0.13.0-dev",
+  "version": "0.13.1-dev",
   "profile": "native",
   "scope": "Editor and agent quick reference. The compiler decides acceptance.",
   "extension": ".titus",

@@ -117,7 +117,21 @@ function step(f, op, dest, args, data)
 
 function emitOp(f, op, k, args, data)
   d = reg(f, k, "")
+  if f.guarded and op == "sum"
+    op = "builtin"
+    data = "zSafeSum"
+  if f.guarded and op == "series"
+    op = "builtin"
+    data = "zSafeSeries"
   if f.guarded and op == "builtin"
+    if data == "pack_text"
+      data = "zSafePack"
+    if data == "unpack_text"
+      data = "zSafeUnpack"
+    if data == "encrypt"
+      data = "zSafeEncrypt"
+    if data == "decrypt"
+      data = "zSafeDecrypt"
     if data == "zCmp"
       data = "zSafeCmp"
     if data == "zAsBool"

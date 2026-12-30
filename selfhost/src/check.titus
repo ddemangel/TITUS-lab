@@ -52,7 +52,12 @@ function foldSeries(app, f, pos, first, limit)
   dest = requireType(f, variable(f, a[0]), "number")
   reg(f, kindOf("number"), indexName)
   f.line = body.n
-  step(f, "series", dest, [first, limit], "")
+  if f.guarded
+    # Assign the last valid prefix before jumping to the handler.
+    step(f, "builtin", dest, [first, limit], "zSafeSeries")
+    errorEdge(f)
+  else
+    step(f, "series", dest, [first, limit], "")
   return true
 
 # A read-only iteration over a typed integer list. Only a fresh induction

@@ -161,7 +161,33 @@ Obj *rt_range(N lo, N hi) {
     return xs;
 }
 N rt_series(N a, N b) { return sum_range(a, b); }
-N rt_sum(Obj *o) { return sum_ints(o); }
+#if defined(TITUS_LLVM_AVX2) || defined(TITUS_DESKTOP)
+#include "reduction.h"
+#ifdef TITUS_LLVM_AVX2
+extern N tt_sum_avx2(const Item *items, N count, uint64_t bound);
+#endif
+#endif
+N rt_sum(Obj *o) {
+#if defined(TITUS_LLVM_AVX2) || defined(TITUS_DESKTOP)
+    uint64_t b = tt_sum_bound(o->len);
+    if (b && o->kind == INTS && (uint64_t)o->items[0].i + b < 2*b) {
+        N count = o->len - o->len % 4;
+#ifdef TITUS_LLVM_AVX2
+        if (!__builtin_cpu_supports("avx2")) return sum_ints(o);
+        N total = tt_sum_avx2(o->items,count,b);
+#else
+        N total = tt_portable_sum(o->items,count,b);
+#endif
+        /* Reject a speculative sum in its entirety. Replaying in order
+           preserves the first overflow even if later terms cancel it. */
+        if (total != LLONG_MIN) {
+            for (N i = count; i < o->len; ++i) total = add(total,o->items[i].i);
+            return total;
+        }
+    }
+#endif
+    return sum_ints(o);
+}
 N rt_ensure(N b, Obj *msg) {
     if (!b)
         fail(msg->bytes);

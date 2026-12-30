@@ -137,6 +137,12 @@ function hostCall(dest, name, args, slots)
   if name == "zSafeItemO"
     dest.obj = zSafeItemO(slots[args[0]].obj, slots[args[1]].n)
     return true
+  if name == "zSafeSum"
+    dest.n = zSafeSum(slots[args[0]].obj)
+    return true
+  if name == "zSafeSeries"
+    dest.n = zSafeSeries(slots[args[0]].n, slots[args[1]].n)
+    return true
   if name == "zSafeDot"
     dest.n = zSafeDot(slots[args[0]].obj, slots[args[1]].obj)
     return true
@@ -246,6 +252,18 @@ function hostCall(dest, name, args, slots)
     return true
   if name == "number"
     dest.n = zNum(first)
+    return true
+  if name == "zSafePack"
+    dest.obj = zHandle(zSafePack(first))
+    return true
+  if name == "zSafeUnpack"
+    dest.obj = zHandle(zSafeUnpack(first))
+    return true
+  if name == "zSafeEncrypt"
+    dest.obj = zHandle(zSafeEncrypt(first, zView(slots[args[1]].obj)))
+    return true
+  if name == "zSafeDecrypt"
+    dest.obj = zHandle(zSafeDecrypt(first, slots[args[1]].obj))
     return true
   if name == "pack_text"
     dest.obj = zHandle(zPack(first))

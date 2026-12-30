@@ -17,7 +17,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: stock
-          image: titus-lab:0.13.0-dev
+          image: titus-lab:0.13.1-dev
           imagePullPolicy: Never
           args: [demo, stock]
           securityContext:
