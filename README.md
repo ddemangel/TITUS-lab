@@ -15,7 +15,7 @@ Run the five-line shop below, or type `printf 'print 0.1 + 0.2\n' | ./bin/titus 
 - Build a direct application with up to 8 MiB of code and literals. Small programs automatically use a compact kit when their operations fit. Load a private key password from a restricted file and check a closed SQLite backup using `check --against`.
 - Test Linux x86-64, Mac Apple Silicon and Windows x64 on native runners. The private development packages have no publisher signature or Apple notarization. The HTTP listener stays on loopback. A separate [local example](deploy/nginx.conf) checks TLS client certificates.
 
-**Private source tree.** The product archive is built separately. This tree keeps external baselines in [comparison](comparison/). Only the isolated test runner uses Rust and Python. To prepare a Linux working copy, run the following commands at the repository root. The remaining tutorials describe the built kit. Check the available GitHub Actions allowance before dispatching the [private tests](.github/workflows/private.yml).
+**Private source tree.** The product archive is built separately. This tree keeps external baselines in [comparison](comparison/). Rust and Python are confined to private tests and benchmarks. To prepare a Linux working copy, run the following commands at the repository root. The remaining tutorials describe the built kit. Check the available GitHub Actions allowance before dispatching the [private tests](.github/workflows/private.yml).
 
 ```sh
 sh vendor/get.sh
@@ -50,7 +50,7 @@ From the extracted directory, run the following commands. The first example prin
 
 The [catalog](examples/quickstart/03_simple_shop.titus) handles an apostrophe in the product name. In the [signed order](examples/quickstart/04_orders_with_signature.titus), three delivery attempts create one sale. The [shop](titus/apps/shop/) runs a local client and server with disposable keys. Expect `applied`, two `replay` messages, HTTP 403 for a modified message, 409 for conflicting use of an order ID, then `8` items left. It demonstrates local ordering. Real payments and deployment require separate work.
 
-**Historical private comparison, 0.12.** The signed order uses 20 nonblank source lines in TITUS, 35 in Python and 64 in Rust. In that Linux run, its median time was 4.903 ms in TITUS, 39.272 ms in Python and 2.086 ms in Rust. This includes process startup and different library implementations. See the [complete results](comparison/results/) for the numerical tests and their limits.
+**Private comparison, 0.13.** The [signed order](bench/orders.titus) uses 20 lines in TITUS, 35 in Python and 64 in Rust, excluding blanks, comments and dependencies. Over 31 Linux runs, the median time was 4.895 ms in TITUS, 39.634 ms in Python and 2.140 ms in Rust. Process startup, different libraries and storage formats contribute to these times. See [measurements on all three platforms](comparison/results/0.13.md) and [the 0.12 results](comparison/results/README.md).
 
 ### Add a shopping cart
 
@@ -79,7 +79,7 @@ The second program also gives `1480`. The `column` function returns an independe
 - Repeated orders reuse private SQLite statements per connection. The [shop test](bench/shop.titus) sends each of 5,000 orders twice. The stock update and receipt remain in the same transaction.
 - Eligible integer queries use a separate contiguous array for each column. The compiler keeps ordinary records for code that can share, mutate, return or index the result.
 - Native calls reuse register slots in a 32 KiB arena per thread. Larger frames use the heap. Objects returned to the caller retain their independent reference counts.
-- A new LLVM kernel processes integer dot products on AVX2. Scalar C checks values outside the vector bounds. The build remains usable without LLVM.
+- On Linux, an LLVM kernel processes integer dot products on AVX2. Scalar C checks values outside the vector bounds. The build remains usable without LLVM.
 
 The allowed integer range depends on the number of items. For 32,768 items, both operands may range from −8,388,608 to 8,388,607. The fast path checks the entire input block before accepting its result. If any value fails that bound, the scalar loop checks every operation in order. The desktop builds apply the same bound in C. On Windows x64, the runtime selects the AVX2 variant only when the operating system reports support.
 
@@ -142,7 +142,7 @@ Essaie la boutique en cinq lignes ci-dessous, ou lance `printf 'print 0.1 + 0.2\
 - Compile directement jusqu’à 8 Mio de code et de littéraux. Le compilateur choisit automatiquement un modèle compact pour les petits programmes compatibles. Charge le mot de passe des clés depuis un fichier protégé et vérifie une copie SQLite fermée avec `check --against`.
 - Les essais utilisent des machines Linux x86-64, Mac Apple Silicon et Windows x64. Les paquets de développement privés sont sans signature d’éditeur ni notarisation Apple. Le serveur HTTP écoute sur la boucle locale. Un [exemple séparé](deploy/nginx.conf) contrôle les certificats TLS des clients.
 
-**Dépôt privé de sources.** Les témoins externes se trouvent dans [comparison](comparison/), à l’écart du langage distribué. Seul le banc de comparaison utilise Rust et Python. Pour préparer la copie de travail Linux, exécute les commandes suivantes à la racine. Les tutoriels s’appliquent au kit construit. Vérifie le crédit GitHub Actions disponible avant de lancer les [tests privés](.github/workflows/private.yml).
+**Dépôt privé de sources.** Les témoins externes se trouvent dans [comparison](comparison/), à l’écart du langage distribué. Rust et Python restent réservés aux tests et aux mesures privés. Pour préparer la copie de travail Linux, exécute les commandes suivantes à la racine. Les tutoriels s’appliquent au kit construit. Vérifie le crédit GitHub Actions disponible avant de lancer les [tests privés](.github/workflows/private.yml).
 
 ```sh
 sh vendor/get.sh
@@ -177,7 +177,7 @@ Lance les commandes suivantes depuis le dossier décompressé. Le premier exempl
 
 Le [catalogue](examples/quickstart/03_simple_shop.titus) traite un nom de produit avec une apostrophe. Dans la [commande signée](examples/quickstart/04_orders_with_signature.titus), trois tentatives aboutissent à une seule vente. La [boutique](titus/apps/shop/) utilise un client et un serveur locaux avec des clés temporaires. Tu dois voir `applied`, deux fois `replay`, HTTP 403 pour le message modifié, HTTP 409 pour la réutilisation conflictuelle du numéro de commande, puis `8` carnets restants. Les paiements réels et le déploiement restent à traiter séparément.
 
-**Comparaison privée historique, 0.12.** La commande signée tient en 20 lignes de code non vides en TITUS, 35 en Python et 64 en Rust. Dans cette série Linux, sa durée médiane est de 4,903 ms en TITUS, 39,272 ms en Python et 2,086 ms en Rust. Le démarrage et les différences de bibliothèques comptent dans ce résultat. Consulte les [résultats complets](comparison/results/) pour les tests numériques et leurs limites.
+**Comparaison privée, 0.13.** La [commande signée](bench/orders.titus) tient en 20 lignes en TITUS, 35 en Python et 64 en Rust, hors lignes vides, commentaires et dépendances. Sur 31 essais Linux, la médiane est de 4,895 ms en TITUS, 39,634 ms en Python et 2,140 ms en Rust. Le démarrage, les bibliothèques et les formats de stockage influencent ces durées. Consulte les [mesures sur les trois systèmes](comparison/results/0.13.md) et les [résultats de la 0.12](comparison/results/README.md).
 
 ### Ajouter un panier
 
@@ -206,7 +206,7 @@ Ce second programme donne aussi `1480`. La fonction `column` fournit une copie i
 - La boutique réutilise les requêtes SQLite privées sur chaque connexion. Le [test de boutique](bench/shop.titus) livre chaque commande deux fois pour 5 000 commandes distinctes. Le stock et le reçu restent dans la même transaction.
 - Pour les requêtes entières admissibles, chaque colonne dispose de son propre tableau contigu. Le compilateur conserve les enregistrements ordinaires quand le programme peut partager, modifier, retourner ou indexer le résultat.
 - Les appels natifs réutilisent une zone de 32 Kio par fil pour les registres. Les appels trop volumineux passent sur le tas. Les objets retournés conservent leurs propres références.
-- Un nouveau noyau LLVM traite les produits scalaires entiers sur AVX2. Le calcul contrôlé en C prend le relais pour les valeurs hors limites. La compilation reste possible sans LLVM.
+- Sous Linux, un noyau LLVM traite les produits scalaires entiers sur AVX2. Le calcul contrôlé en C prend le relais pour les valeurs hors limites. La compilation reste possible sans LLVM.
 
 La plage d’entiers admissible dépend de la taille du tableau. Pour 32 768 termes, les deux opérandes peuvent aller de −8 388 608 à 8 388 607. Le calcul rapide vérifie le bloc entier avant de retenir la somme. Si une valeur dépasse la borne, le calcul scalaire reprend chaque opération dans l’ordre. Le profil de bureau applique la même borne en C. Sous Windows x64, le moteur sélectionne AVX2 uniquement lorsque le système confirme sa disponibilité.
 

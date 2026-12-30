@@ -2,6 +2,8 @@
 
 **Internal preview · Préversion interne** · [API](api.md) · [Deployment / Déploiement](deploy.md) · [Private CI / Validation privée](../.github/workflows/private.yml)
 
+[Native test run / Tests natifs](https://github.com/ddemangel/TITUS-lab/actions/runs/52668174892) · [Tested code / Code testé](https://github.com/ddemangel/TITUS-lab/tree/1bdf235d63c7a5467cdab46b5cb1a586442c33c0)
+
 ## English
 
 The external review mixes three generations. The 0.10 public preview, the 0.12 private build and this branch have different capabilities. The previous lab already ran programs on [native machines](https://github.com/ddemangel/TITUS-lab/actions/runs/52586376333) after cross-compiling the desktop kits. In 0.13 the three hosts build and run their own kits. This distinction matters when diagnosing missing functionality.
