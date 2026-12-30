@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>TITUS 0.13.1-dev · Manuel / Manual</title>
+<title>TITUS 0.14.0-dev · Manuel / Manual</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#142d40;background:#f9faf7;font:16px/1.65 system-ui,sans-serif}
 header{background:#102e40;color:#effbf9}header>div,#wrap{max-width:1220px;margin:auto;padding:0 4vw}
@@ -31,7 +31,7 @@ th,td{border-bottom:1px solid #cfdddc;padding:12px;vertical-align:top}th{backgro
 @media(max-width:780px){pre{white-space:pre-wrap;overflow-wrap:anywhere}#wrap{display:block}aside{position:static;padding:18px 0 0}nav{display:flex;gap:4px;overflow:auto;padding:10px 0}nav b,#title{display:none}nav a{white-space:nowrap;background:#ecf0ee}main{padding-top:15px}th,td{padding:9px;font-size:14px}td code{font-size:13px}header>div{min-height:60px}}
 @media print{aside,header,button{display:none}#wrap{display:block}main{padding:0}article[hidden]{display:block}pre{white-space:pre-wrap}}
 </style></head>
-<body><header><div><a id="brand" href="#fr-start">TITUS</a><span class="ver">0.13.1-dev</span><span id="title">Manuel hors ligne</span>
+<body><header><div><a id="brand" href="#fr-start">TITUS</a><span class="ver">0.14.0-dev</span><span id="title">Manuel hors ligne</span>
 <div class="lang"><a lang="fr" data-lang="fr" href="#fr-start">FR</a><a lang="en" data-lang="en" href="#en-start">EN</a></div></div></header>
 <div id="wrap"><aside><input type="search" autocomplete="off" placeholder="Rechercher une commande…" aria-label="Recherche"><div id="counter" role="status"></div><nav></nav></aside>
 <main><p id="empty" hidden></p><div lang="fr" class="book"><article data-id="start" data-group="Premiers pas"><div class="kicker">Premiers pas</div><h2>Essayer TITUS</h2><p class="lead">Choisis un exemple, enregistre son fichier dans le dossier du kit et lance-le dans ton terminal.</p><pre><code>./bin/titus run 01_sign_message.titus</code></pre><p>Dans PowerShell, utilise <code>.\bin\titus.exe run 01_sign_message.titus</code>. Le premier exemple affiche <code>True</code> puis <code>False</code>. La signature ne correspond plus au message modifié.</p><p class="notice">Le navigateur affiche le code. TITUS l’exécute sur ta machine. Utilise des données de test.</p><details open><summary>Signer un message</summary><div class="file"><b>01_sign_message.titus</b><button type="button" class="save" data-file="01_sign_message.titus">Enregistrer ↓</button></div><pre><code># Sign the approval. Keep the private key in memory.
@@ -114,6 +114,90 @@ else
   cents: number
 cart = [Line(2, 650), Line(1, 180)]
 print dot(column(cart, &quot;units&quot;), column(cart, &quot;cents&quot;))
+</code></pre></details><details><summary>Modifier un objet et intercepter les erreurs</summary><div class="file"><b>dynamic.titus</b><button type="button" class="save" data-file="dynamic.titus">Enregistrer ↓</button></div><pre><code>allow database &quot;:memory:&quot;
+function smallest(xs)
+  return min(xs)
+function invoice(info, key, amount)
+  return put(info, key, amount)
+function decodeBad(data)
+  return len(csv_parse(data))
+original = object()
+key = &quot;résultat&quot;
+detail = put(original, key, 1480)
+row = put(detail, &quot;items&quot;, [2, 1, 2])
+row = put(row, &quot;nested&quot;, detail)
+saved = invoice(row, key, 1200)
+ensure(len(original) == 0, &quot;source was mutated&quot;)
+ensure(number(row[key]) == 1480, &quot;previous revision&quot;)
+ensure(number(saved[key]) == 1200, &quot;replacement&quot;)
+ensure(number(saved.nested[key]) == 1480, &quot;nested object&quot;)
+ensure(number(saved.items[1]) == 1, &quot;list&quot;)
+ensure(has_key(saved, &quot;items&quot;), &quot;missing key&quot;)
+ensure(len(keys(saved)) == 3, &quot;keys&quot;)
+clean = remove(saved, &quot;items&quot;)
+ensure(not has_key(clean, &quot;items&quot;), &quot;remove failed&quot;)
+ensure(json_text(remove(clean, &quot;items&quot;)) == json_text(clean), &quot;remove absent key&quot;)
+print keys(clean)[0]
+print len(clean)
+readings = range(-35, 38)
+append(readings, 7)
+print smallest(readings)
+print max(readings)
+print count_equal(readings, 7)
+print count_equal(range(4,4), 4)
+try
+  print smallest(range(3, 2))
+catch issue
+  print &quot;empty&quot;
+try
+  print decodeBad(&quot;a,a&quot;)
+catch issue
+  print &quot;csv&quot;
+try
+  print len(json_parse(&quot;12&quot;))
+catch issue
+  print &quot;scalar&quot;
+try
+  print remove(json_parse(&quot;[]&quot;), &quot;missing&quot;)
+catch issue
+  print &quot;wrong shape&quot;
+db = database(&quot;:memory:&quot;)
+db sql
+  CREATE TABLE receipts (id INTEGER PRIMARY KEY)
+db sql
+  INSERT INTO receipts VALUES (1)
+try
+  db sql
+    INSERT INTO receipts VALUES (1)
+catch issue
+  print &quot;duplicate&quot;
+db sql
+  INSERT INTO receipts VALUES (2)
+receipts = db sql
+  SELECT id FROM receipts ORDER BY id
+print len(receipts)
+</code></pre></details><details><summary>Vérifier 128 commandes individuelles</summary><div class="file"><b>session.titus</b><button type="button" class="save" data-file="session.titus">Enregistrer ↓</button></div><pre><code># One order at a time. Every sale has a distinct message and two new key pairs.
+allow database &quot;:memory:&quot;
+db = database(&quot;:memory:&quot;)
+db sql
+  CREATE TABLE orders (id INTEGER PRIMARY KEY, box TEXT NOT NULL)
+accepted = 0
+for each index in range(0, 128)
+  author = signing_keys()
+  recipient = encryption_keys()
+  order = &quot;42 | 2 carnets | &quot; + text(index)
+  proof = sign(order, author.private)
+  ensure(verify(order, proof, author.public), &quot;signature rejected&quot;)
+  ensure(not verify(order + &quot;0&quot;, proof, author.public), &quot;changed message accepted&quot;)
+  box = encrypt(order, recipient.public)
+  db sql
+    INSERT INTO orders VALUES ({index}, {box})
+  rows = db sql
+    SELECT box FROM orders WHERE id = {index}
+  ensure(len(rows) == 1, &quot;order missing&quot;)
+  ensure(decrypt(rows[0].box, recipient.private) == order, &quot;different order&quot;)
+  accepted = accepted + 1
+print accepted
 </code></pre></details><details><summary>Additionner une liste</summary><div class="file"><b>sum.titus</b><button type="button" class="save" data-file="sum.titus">Enregistrer ↓</button></div><pre><code># Materialise the list once. Each pass reads every value.
 values = range(-16384, 16384)
 answer = 0
@@ -196,32 +280,45 @@ print answer
 <td>Déclare les champs dans l’ordre du constructeur. Voir la <a href="../examples/invoice.titus">facture</a>. Pour une clé dynamique, utilise <code>json_parse(s)[key]</code>.</td>
 </tr>
 <tr class="odd">
+<td><code>object()</code>, <code>put(map, key, value)</code>, <code>remove(map, key)</code></td>
+<td>Crée ou modifie un objet JSON en préservant l’original. Une nouvelle clé vient en dernier. Le remplacement garde sa position. Retirer une clé absente conserve le contenu. Limite de 1 024 champs par objet.</td>
+</tr>
+<tr class="even">
+<td><code>keys(map)</code>, <code>has_key(map, key)</code>, <code>len(map)</code></td>
+<td>Liste les clés texte, vérifie la présence d’une clé ou compte les champs. Lis avec <code>map[key]</code> et intercepte les absences. <code>len</code> compte aussi les éléments d’un tableau JSON. Un scalaire JSON n’a pas de longueur. <a href="../selfhost/tests/dynamic.titus">Exemple exécutable</a></td>
+</tr>
+<tr class="odd">
+<td><code>min(xs)</code>, <code>max(xs)</code>, <code>count_equal(xs, n)</code></td>
+<td>Listes d’entiers signés sur 64 bits. Sur une liste typée vide, le minimum et le maximum déclenchent une erreur récupérable et le compteur renvoie zéro.</td>
+</tr>
+<tr class="even">
 <td><code>column(rows, "field")</code>, <code>sum(xs)</code>, <code>sum_squares(xs)</code>, <code>dot(xs, ys)</code></td>
 <td>Copie une colonne entière, additionne des entiers, des carrés ou les produits de deux listes de même taille. Chaque intermédiaire doit tenir sur 64 bits signés.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>json_parse</code>, <code>json_text</code>, <code>csv_parse</code>, <code>csv_text</code></td>
 <td>Analyse ou sérialise en mémoire. Les clés JSON en double sont refusées. Les champs des lignes CSV sont des textes.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>read_text</code>, <code>read_lines</code>, <code>read_base64</code>, <code>read_json</code>, <code>read_csv</code></td>
 <td>Exigent <code>allow read "fichier"</code> avec le nom exact à côté de la source. Utilise Base64 pour les données binaires.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>write_text</code>, <code>write_base64</code>, <code>write_json</code>, <code>write_csv</code></td>
 <td>Exigent <code>allow write "fichier"</code>. Passe le nom et la valeur. Le moteur crée exclusivement un nouveau fichier.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>pack_text(s)</code>, <code>unpack_text(packet)</code></td>
 <td>Compresse ou restaure un message UTF-8 de 16 Mio au plus. Un paquet conserve le texte brut si le compresser augmente sa taille.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>try</code>, <code>catch issue</code>, <code>ensure(test, reason)</code></td>
-<td>Les erreurs protégées de calcul, d’indice, de conversion, de JSON, de HTTP, d’assertion et de certaines transactions remontent à travers les fonctions. Le gestionnaire reçoit la ligne d’origine. Un gestionnaire plus proche peut traiter l’erreur. Les erreurs fatales d’entrée-sortie, de fournisseur de clés, de mémoire, de processus et certaines erreurs SQL peuvent encore arrêter le programme.</td>
+<td>Les erreurs protégées de calcul, d’indice, de conversion, de JSON, de CSV, de HTTP, d’assertion, de lecture de fichiers, d’écriture exclusive, de signature et d’exécution d’écritures SQLite remontent à travers les fonctions. Le gestionnaire reçoit la ligne d’origine. Un gestionnaire plus proche peut traiter l’erreur. Les erreurs fatales d’entrée-sortie, de fournisseur de clés, de mémoire, de processus et certaines erreurs SQL peuvent encore arrêter le programme.</td>
 </tr>
 </tbody>
 </table></div>
-</article><article data-id="errors" data-group="Référence"><div class="kicker">Référence</div><h2>Reprendre après une erreur</h2><p>Sous <code>try</code>, les échecs de <code>sum(xs)</code>, <code>sum(range(lo,hi))</code>, <code>pack_text</code>, <code>unpack_text</code>, <code>encrypt</code> et <code>decrypt</code> peuvent remonter à l’appelant. En cas de paquet invalide ou d’échec de déchiffrement, le programme rejoint <code>catch</code> sans renvoyer de texte déchiffré. Une signature invalide conduit normalement <code>verify</code> à renvoyer <code>False</code>. Vérifie ce résultat avant toute écriture. Une erreur applicative en dehors d’une transaction explicite laisse en place les écritures antérieures.</p>
+</article><article data-id="errors" data-group="Référence"><div class="kicker">Référence</div><h2>Reprendre après une erreur</h2><p>Une clé SQLite en double lors d’une écriture ordinaire peut être interceptée. Les instructions indépendantes déjà validées restent enregistrées. Utilise <code>once</code> pour regrouper la modification du stock et le reçu. Une signature non conforme renvoie <code>False</code>. Un refus de permission à la compilation, un défaut de configuration du serveur ou un échec d’ouverture de la base restent hors de ce mécanisme.</p>
+<p>Sous <code>try</code>, les échecs de <code>sum(xs)</code>, <code>sum(range(lo,hi))</code>, <code>pack_text</code>, <code>unpack_text</code>, <code>encrypt</code> et <code>decrypt</code> peuvent remonter à l’appelant. En cas de paquet invalide ou d’échec de déchiffrement, le programme rejoint <code>catch</code> sans renvoyer de texte déchiffré. Une signature invalide conduit normalement <code>verify</code> à renvoyer <code>False</code>. Vérifie ce résultat avant toute écriture. Une erreur applicative en dehors d’une transaction explicite laisse en place les écritures antérieures.</p>
 <pre class="titus"><code>function total(xs)
   return sum(xs)
 try
@@ -237,6 +334,7 @@ print total([10, 4])</code></pre>
 <li><code>sha256(text)</code> et <code>file_sha256("file")</code> calculent une empreinte. La variante fichier exige une permission de lecture. <code>save_key("file", private)</code>, <code>load_signing_keys("file")</code> et <code>load_encryption_keys("file")</code> exigent une permission de clé et une <a href="#secrets">source de mot de passe</a>. <code>secret(x)</code> est un marqueur masqué qui ne conserve pas le secret.</li>
 <li><code>allow network "http://127.0.0.1:8765"</code> autorise cette origine précise. Utilise <code>get_json(url)</code>, <code>post_json(url, value)</code> ou leurs variantes <code>_async</code>. <code>wait(ticket)</code> consomme le résultat. <code>wait_any(tickets)</code> renvoie un indice prêt. <code>cancel(ticket)</code> ferme la requête locale. <code>get_json_many(urls)</code> et <code>get_json_stream(urls, width)</code> traitent plusieurs réponses. <a href="../titus/apps/api/client.titus">Client</a></li>
 <li><code>allow listen</code> et <code>serve_json(origin, handler, count)</code> ouvrent une écoute locale. Avec zéro, le serveur continue à servir. Le gestionnaire reçoit la méthode, le chemin et le corps JSON. Un enregistrement avec <code>status</code> et <code>data</code> fixe le statut HTTP. <a href="../titus/apps/api/server.titus">Serveur</a></li>
+<li>En HTTPS, la permission et la configuration de l’opérateur doivent correspondre sur le protocole, l’adresse et le port. Le moteur authentifie les deux parties. Le gestionnaire reçoit l’empreinte du certificat client dans <code>request.peer</code> et le rôle attribué dans <code>request.role</code>. Ces champs sont absents en HTTP simple. <a href="../selfhost/tests/identity.titus">Exemple avec identités</a> · <a href="#secrets">Configuration</a></li>
 </ul>
 </article><article data-id="install" data-group="Déploiement"><div class="kicker">Déploiement</div><h2>Premier lancement</h2><p>Extrais tout le kit privé dans un nouveau dossier. Garde <code>bin</code> et <code>lib</code> ensemble. Lance <code>./bin/titus --version</code> puis <code>./bin/titus demo shop</code>. Dans PowerShell, utilise <code>.\bin\titus.exe</code>. Tu dois voir une vente, deux reprises, deux requêtes refusées et huit carnets restants. Chaque démo utilise un projet temporaire. Pour conserver les données, copie <a href="../titus/apps/database/">l’exemple de base de données</a> dans un dossier accessible en écriture. Lance ces commandes pour importer puis relire les données dans deux processus.</p>
 <pre class="sh"><code>./bin/titus run titus/apps/database/import.titus
@@ -249,10 +347,48 @@ print total([10, 4])</code></pre>
 </ul>
 </article><article data-id="secrets" data-group="Déploiement"><div class="kicker">Déploiement</div><h2>Fichiers secrets</h2><p>L’opérateur peut fournir le mot de passe des clés privées via <code>TITUS_KEY_PASSWORD_FILE</code>. Il faut 32 octets aléatoires encodés sur 64 caractères hexadécimaux minuscules. Une fin de ligne LF ou CRLF est acceptée. Garde ce fichier à l’écart du programme, du dépôt, des démos et de la sauvegarde des clés chiffrées. Sous POSIX, réserve l’accès au propriétaire du processus, dans un répertoire privé, sur un fichier ordinaire à lien unique, sans lien symbolique. Sous Windows, utilise un fichier NTFS avec pour propriétaire l’utilisateur du processus et une liste de contrôle d’accès protégée, explicite et limitée à ce compte. Configure les droits avant d’écrire le mot de passe. Les droits hérités ou partagés provoquent un refus.</p>
 <p>Choisis une seule source de mot de passe. La variable historique <code>TITUS_KEY_PASSWORD</code> reste compatible. Restreins l’accès aux processus et aux journaux. Prévois séparément la gestion centralisée, la rotation, les sauvegardes et la reprise après incident. Avant une rotation, vérifie que les anciennes clés restent récupérables. Le moteur relit la source à chaque opération sur une clé persistante. Réserve les démos aux données jetables.</p>
-</article><article data-id="http" data-group="Déploiement"><div class="kicker">Déploiement</div><h2>HTTP et TLS</h2><p>Les clients et serveurs TITUS restent limités à <code>127.0.0.1</code>. Le <a href="../deploy/nginx.conf">profil nginx</a> écoute sur le port local 9443 et relaie les appels vers 8765. Il exige un certificat signé par l’autorité configurée. L’application reste responsable des rôles et de l’autorisation des commandes. Un autre processus du même espace réseau peut joindre directement le serveur interne. Isole cet espace avant d’envisager une entrée extérieure.</p>
+</article><article data-id="http" data-group="Déploiement"><div class="kicker">Déploiement</div><h2>HTTP et TLS</h2><p><strong>Essayer le HTTPS natif.</strong> Sous Linux ou macOS avec OpenSSL 3, lance <code>sh deploy/test-native-tls.sh</code> à la racine du kit extrait. Le script génère des certificats temporaires dans un dossier privé, démarre le <a href="../selfhost/tests/identity.titus">serveur</a> et utilise le client natif avec deux identités. Le résultat attendu est <code>buyer 200</code> puis <code>reader 403</code>. Le script supprime les clés à la fin. Sous Windows, le laboratoire vérifie ces rôles avec <code>python comparison/https.py platforms/windows-x86_64/bin/titus.exe</code> après compilation native.</p>
+<p><strong>Configurer un service isolé.</strong> Déclare l’origine exacte avec <code>allow listen "https://127.0.0.1:8765"</code> ou <code>allow network "https://127.0.0.1:8765"</code>. HTTP et HTTPS demandent des autorisations distinctes. Configure les valeurs suivantes en dehors des sources.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Paramètre</th>
+<th>Serveur</th>
+<th>Client</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Origine autorisée sans chemin</td>
+<td><code>TITUS_TLS_SERVER_ORIGIN</code></td>
+<td><code>TITUS_TLS_CLIENT_ORIGIN</code></td>
+</tr>
+<tr class="even">
+<td>Chaîne PEM, certificat final en premier</td>
+<td><code>TITUS_TLS_SERVER_CERT</code></td>
+<td><code>TITUS_TLS_CLIENT_CERT</code></td>
+</tr>
+<tr class="odd">
+<td>Clé PEM privée réservée au propriétaire</td>
+<td><code>TITUS_TLS_SERVER_KEY</code></td>
+<td><code>TITUS_TLS_CLIENT_KEY</code></td>
+</tr>
+<tr class="even">
+<td>Autorités de confiance pour le correspondant</td>
+<td><code>TITUS_TLS_CLIENT_CA</code></td>
+<td><code>TITUS_TLS_SERVER_CA</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Pour un port temporaire, l’origine du serveur se termine par <code>:0</code>. Le client utilise le port affiché. Le certificat serveur doit identifier l’adresse IP 127.0.0.1. Sur le serveur, donne à <code>TITUS_TLS_ROLES</code> une liste de couples <code>empreinte=rôle</code> séparés par des virgules. Utilise le SHA-256 du certificat client final au format DER, avec 64 caractères hexadécimaux minuscules sans séparateur. Prévois de 1 à 64 empreintes distinctes. Un rôle contient de 1 à 32 lettres ASCII, chiffres, tirets ou traits de soulignement. Une identité inconnue est refusée. L’application contrôle le rôle pour chaque action. Les en-têtes et le corps de la requête ne peuvent pas l’attribuer.</p>
+<p>Utilise des chemins explicites dans un répertoire de confiance. La clé TLS doit être lisible sans demande de mot de passe, avec les mêmes contrôles de fichier privé que les clés persistantes et une limite de 64 Kio. Sépare-la des clés des commandes TITUS. Lors d’un remplacement ou retrait, actualise la liste des rôles et redémarre le serveur. La révocation automatique, la gestion des comptes et la propriété des ressources restent à traiter séparément.</p>
+<p>Le serveur reçoit simultanément jusqu’à 16 requêtes partielles. Le cumul de leurs corps déclarés est limité à 32 Mio. Le délai de réception est d’environ cinq secondes. Les traitements et l’envoi des réponses restent séquentiels. Mesure les longues réponses sur ta charge réelle.</p>
+<p><strong>SQLite.</strong> Laisse <code>TITUS_SQLITE_JOURNAL</code> absent pour conserver le fonctionnement habituel. Sur une nouvelle base locale dans un répertoire privé accessible en écriture, <code>TITUS_SQLITE_JOURNAL=wal</code> active WAL avec <code>synchronous=FULL</code>. Le mode de journalisation persiste après redémarrage. Prévois les fichiers auxiliaires. Utilise l’API de sauvegarde SQLite pour obtenir un instantané cohérent, puis une copie fermée avec journal classique pour <code>check --against</code>. Évite de copier uniquement le fichier principal d’une base ouverte. La recherche d’un reçu absent est répétée sous verrou d’écriture.</p>
+<p><strong>Relais facultatif.</strong></p>
+<p>Les clients et serveurs TITUS restent limités à <code>127.0.0.1</code>. Le <a href="../deploy/nginx.conf">profil nginx</a> écoute sur le port local 9443 et relaie les appels vers 8765. Il exige un certificat signé par l’autorité configurée. L’application reste responsable des rôles et de l’autorisation des commandes. Un autre processus du même espace réseau peut joindre directement le serveur interne. Isole cet espace avant d’envisager une entrée extérieure.</p>
 <p>Sur une machine Linux de test isolée avec nginx, OpenSSL, curl et les deux ports libres, lance <code>sh deploy/test-tls.sh</code>. Le script génère des certificats temporaires, vérifie la configuration, exige le refus d’une requête sans certificat puis contrôle une écriture et une lecture authentifiées. Il supprime ses fichiers à la fin. La limite HTTP par défaut est de 1 Mio. <code>TITUS_HTTP_MAX_BYTES</code> accepte de 1 024 à 16 777 216 octets. La limite <code>client_max_body_size</code> du relais s’applique séparément. Évalue la mémoire cumulée des requêtes, les délais, le renouvellement des certificats et les journaux avant tout changement.</p>
 </article><article data-id="isolation" data-group="Déploiement"><div class="kicker">Déploiement</div><h2>Isolation des processus</h2><p><code>allow</code> vérifie les ressources au niveau du langage. Pour ajouter une frontière Linux, lance <code>sh deploy/test-container.sh</code> depuis les sources privées sur l’hôte de compilation avec Docker et le kit compilé. Le test utilise un compte non privilégié, un système de fichiers en lecture seule, sans réseau externe ni capacités supplémentaires, avec une limite de 256 Mio, un processeur et 32 processus. Le <a href="../deploy/job.yaml">Job Kubernetes</a> suppose une image privée préchargée et désactive les jetons du compte de service. Aucun déploiement sur cluster n’a été réalisé. Prévois une politique réseau et un environnement d’exécution appropriés. Ces contrôles seuls restent insuffisants pour un service public exécutant du code inconnu.</p>
-</article><article data-id="platforms" data-group="Suivi"><div class="kicker">Suivi</div><h2>Plateformes et limites</h2><p>En 0.13.1, les essais de la boutique native vérifient la vente unique par identifiant signé, la répétition, les conflits, le stock et les reçus après redémarrage. La reprise couvre les sommes, les textes compressés et le chiffrement ou déchiffrement de messages individuels.</p>
+</article><article data-id="platforms" data-group="Suivi"><div class="kicker">Suivi</div><h2>Plateformes et limites</h2><p>Les tests 0.14 contrôlent les envois concurrents de commandes signées, les conflits, le stock, la persistance des reçus et le redémarrage. Le TLS 1.3 natif est testé avec des identités temporaires. Six calculs entiers utilisent LLVM sous Linux x86-64 compatible. Les autres opérations conservent les chemins natif, C11 et interprété existants.</p>
 <p>La critique mélange trois générations. La préversion publique 0.10, la 0.12 privée et cette branche ont des capacités différentes. Le laboratoire 0.12 exécutait déjà des programmes sur <a href="https://github.com/ddemangel/TITUS-lab/actions/runs/52586376333">des machines natives</a> après compilation croisée des versions de bureau. Avec la 0.13, chaque système construit et exécute son propre kit.</p>
 <div class="scroll"><table>
 <thead>
@@ -271,12 +407,12 @@ print total([10, 4])</code></pre>
 <td>Les bibliothèques natives assurent les clés OpenSSL, la signature, la vérification, le chiffrement, la persistance, Base64 et zlib. Des scénarios ciblés passent dans l’interpréteur, en natif et en C11. Linux conserve une couverture historique plus large. Mac Intel, Linux ARM, les partages réseau et les chemins Windows hors de la page de codes locale restent à vérifier.</td>
 </tr>
 <tr class="odd">
-<td>HTTP</td>
-<td>Les origines sont explicites, la boucle locale est obligatoire et la limite est réglable. Le relais TLS facultatif vérifie les certificats clients. Il reste à développer un client Internet général, un serveur HTTPS natif, les identités utilisateur et la gestion des rôles par ressource.</td>
+<td>HTTP et HTTPS</td>
+<td>Boucle locale. Le moteur gère 16 connexions entrantes et exécute les traitements successivement. Le TLS mutuel associe une empreinte client à un rôle après validation de la chaîne. Le programme décide de chaque action. Pas d’accès Internet général, d’annuaire utilisateur, de connexion par mot de passe ni de révocation automatique.</td>
 </tr>
 <tr class="even">
 <td>Erreurs et nombres</td>
-<td>Les opérations protégées peuvent remonter jusqu’au bloc de récupération de l’appelant en libérant les variables locales. Les calculs refusent les pertes de précision. Les listes mixtes utilisent des valeurs JSON. Les structures typées restent fixes. Certaines erreurs système ou de bibliothèque interrompent encore le programme.</td>
+<td>Les opérations protégées peuvent remonter jusqu’au bloc de récupération de l’appelant en libérant les variables locales. Les calculs refusent les pertes de précision. Les listes mixtes utilisent des valeurs JSON. Les objets JSON acceptent l’ajout et le retrait de champs. Les structures typées restent fixes. Certaines erreurs système ou de bibliothèque interrompent encore le programme.</td>
 </tr>
 <tr class="odd">
 <td>Compatibilité</td>
@@ -300,7 +436,7 @@ print total([10, 4])</code></pre>
 </tr>
 </tbody>
 </table></div>
-</article><article data-id="links" data-group="Suivi"><div class="kicker">Suivi</div><h2>Références</h2><p><a href="https://www.sqlite.org/c3ref/deserialize.html">SQLite read-only deserialization</a> · <a href="https://www.sqlite.org/pragma.html#pragma_table_xinfo">SQLite column metadata</a> · <a href="https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_verify_client">nginx TLS</a> · <a href="https://docs.docker.com/engine/containers/run/">Docker</a> · <a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/">Kubernetes</a> · <a href="https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-DSA/">OpenSSL ML-DSA</a> · <a href="https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-KEM/">OpenSSL ML-KEM</a></p>
+</article><article data-id="links" data-group="Suivi"><div class="kicker">Suivi</div><h2>Références</h2><p><a href="https://www.sqlite.org/c3ref/deserialize.html">SQLite read-only deserialization</a> · <a href="https://www.sqlite.org/pragma.html#pragma_table_xinfo">SQLite column metadata</a> · <a href="https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_verify_client">nginx TLS</a> · <a href="https://docs.docker.com/engine/containers/run/">Docker</a> · <a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/">Kubernetes</a> · <a href="https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-DSA/">OpenSSL ML-DSA</a> · <a href="https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-KEM/">OpenSSL ML-KEM</a> · <a href="https://sqlite.org/wal.html">SQLite WAL</a> · <a href="https://sqlite.org/pragma.html#pragma_synchronous">SQLite synchronous</a> · <a href="https://docs.openssl.org/3.5/man3/SSL_CTX_set_verify/">OpenSSL TLS</a> · <a href="https://docs.openssl.org/3.5/man3/X509_VERIFY_PARAM_set_flags/">OpenSSL IP</a> · <a href="https://docs.openssl.org/3.5/man7/EVP_KDF-HKDF/">OpenSSL HKDF</a></p>
 <h3 id="github-linguist">GitHub Linguist</h3>
 <p>La rubrique Languages dépend du registre externe de GitHub. Tu peux concevoir le langage seul. Pour faire reconnaître une extension de sources comme <code>.titus</code>, Linguist demande au moins 2 000 fichiers indexés sur l’année, hors forks, répartis entre différents auteurs et projets. Les résultats concentrés chez un seul auteur peuvent être filtrés. Publier des bibliothèques utiles, aider les premiers utilisateurs et recueillir des exemples indépendants apportera des preuves d’usage. Le compilateur C généré est déclaré comme tel et les sources conservent leurs véritables extensions.</p>
 </article></div><div lang="en" class="book" hidden><article data-id="start" data-group="Get started"><div class="kicker">Get started</div><h2>Try TITUS</h2><p class="lead">Pick a sample, save it in the kit directory and run it in your terminal.</p><pre><code>./bin/titus run 01_sign_message.titus</code></pre><p>In PowerShell, use <code>.\bin\titus.exe run 01_sign_message.titus</code>. The first example prints <code>True</code> then <code>False</code>. The signature no longer matches the edited message.</p><p class="notice">The browser displays the code. TITUS runs it on your machine. Use test data.</p><details open><summary>Sign a message</summary><div class="file"><b>01_sign_message.titus</b><button type="button" class="save" data-file="01_sign_message.titus">Save file ↓</button></div><pre><code># Sign the approval. Keep the private key in memory.
@@ -383,6 +519,90 @@ else
   cents: number
 cart = [Line(2, 650), Line(1, 180)]
 print dot(column(cart, &quot;units&quot;), column(cart, &quot;cents&quot;))
+</code></pre></details><details><summary>Edit an object and recover from errors</summary><div class="file"><b>dynamic.titus</b><button type="button" class="save" data-file="dynamic.titus">Save file ↓</button></div><pre><code>allow database &quot;:memory:&quot;
+function smallest(xs)
+  return min(xs)
+function invoice(info, key, amount)
+  return put(info, key, amount)
+function decodeBad(data)
+  return len(csv_parse(data))
+original = object()
+key = &quot;résultat&quot;
+detail = put(original, key, 1480)
+row = put(detail, &quot;items&quot;, [2, 1, 2])
+row = put(row, &quot;nested&quot;, detail)
+saved = invoice(row, key, 1200)
+ensure(len(original) == 0, &quot;source was mutated&quot;)
+ensure(number(row[key]) == 1480, &quot;previous revision&quot;)
+ensure(number(saved[key]) == 1200, &quot;replacement&quot;)
+ensure(number(saved.nested[key]) == 1480, &quot;nested object&quot;)
+ensure(number(saved.items[1]) == 1, &quot;list&quot;)
+ensure(has_key(saved, &quot;items&quot;), &quot;missing key&quot;)
+ensure(len(keys(saved)) == 3, &quot;keys&quot;)
+clean = remove(saved, &quot;items&quot;)
+ensure(not has_key(clean, &quot;items&quot;), &quot;remove failed&quot;)
+ensure(json_text(remove(clean, &quot;items&quot;)) == json_text(clean), &quot;remove absent key&quot;)
+print keys(clean)[0]
+print len(clean)
+readings = range(-35, 38)
+append(readings, 7)
+print smallest(readings)
+print max(readings)
+print count_equal(readings, 7)
+print count_equal(range(4,4), 4)
+try
+  print smallest(range(3, 2))
+catch issue
+  print &quot;empty&quot;
+try
+  print decodeBad(&quot;a,a&quot;)
+catch issue
+  print &quot;csv&quot;
+try
+  print len(json_parse(&quot;12&quot;))
+catch issue
+  print &quot;scalar&quot;
+try
+  print remove(json_parse(&quot;[]&quot;), &quot;missing&quot;)
+catch issue
+  print &quot;wrong shape&quot;
+db = database(&quot;:memory:&quot;)
+db sql
+  CREATE TABLE receipts (id INTEGER PRIMARY KEY)
+db sql
+  INSERT INTO receipts VALUES (1)
+try
+  db sql
+    INSERT INTO receipts VALUES (1)
+catch issue
+  print &quot;duplicate&quot;
+db sql
+  INSERT INTO receipts VALUES (2)
+receipts = db sql
+  SELECT id FROM receipts ORDER BY id
+print len(receipts)
+</code></pre></details><details><summary>Verify 128 individual orders</summary><div class="file"><b>session.titus</b><button type="button" class="save" data-file="session.titus">Save file ↓</button></div><pre><code># One order at a time. Every sale has a distinct message and two new key pairs.
+allow database &quot;:memory:&quot;
+db = database(&quot;:memory:&quot;)
+db sql
+  CREATE TABLE orders (id INTEGER PRIMARY KEY, box TEXT NOT NULL)
+accepted = 0
+for each index in range(0, 128)
+  author = signing_keys()
+  recipient = encryption_keys()
+  order = &quot;42 | 2 carnets | &quot; + text(index)
+  proof = sign(order, author.private)
+  ensure(verify(order, proof, author.public), &quot;signature rejected&quot;)
+  ensure(not verify(order + &quot;0&quot;, proof, author.public), &quot;changed message accepted&quot;)
+  box = encrypt(order, recipient.public)
+  db sql
+    INSERT INTO orders VALUES ({index}, {box})
+  rows = db sql
+    SELECT box FROM orders WHERE id = {index}
+  ensure(len(rows) == 1, &quot;order missing&quot;)
+  ensure(decrypt(rows[0].box, recipient.private) == order, &quot;different order&quot;)
+  accepted = accepted + 1
+print accepted
 </code></pre></details><details><summary>Sum a list</summary><div class="file"><b>sum.titus</b><button type="button" class="save" data-file="sum.titus">Save file ↓</button></div><pre><code># Materialise the list once. Each pass reads every value.
 values = range(-16384, 16384)
 answer = 0
@@ -465,32 +685,45 @@ print answer
 <td>Fields are declared in constructor order. See <a href="../examples/invoice.titus">invoice</a>. Dynamic object keys can be read with <code>json_parse(s)[key]</code>.</td>
 </tr>
 <tr class="odd">
+<td><code>object()</code>, <code>put(map, key, value)</code>, <code>remove(map, key)</code></td>
+<td>Create or edit an immutable JSON object. A new key goes last. Replacing a key keeps its position. Removing a missing key leaves the same contents. Up to 1,024 fields per object.</td>
+</tr>
+<tr class="even">
+<td><code>keys(map)</code>, <code>has_key(map, key)</code>, <code>len(map)</code></td>
+<td>Get a list of text keys, test membership or count the fields. Read with <code>map[key]</code> and catch missing fields. <code>len</code> also counts JSON array elements. A scalar has no JSON length. <a href="../selfhost/tests/dynamic.titus">Working example</a></td>
+</tr>
+<tr class="odd">
+<td><code>min(xs)</code>, <code>max(xs)</code>, <code>count_equal(xs, n)</code></td>
+<td>Signed 64-bit integer lists. An empty typed list raises a recoverable error for either extreme and gives a count of zero.</td>
+</tr>
+<tr class="even">
 <td><code>column(rows, "field")</code>, <code>sum(xs)</code>, <code>sum_squares(xs)</code>, <code>dot(xs, ys)</code></td>
 <td>Snapshot one integer field, add integers, add squares or add products of equal-length integer lists. Each intermediate result must fit a signed 64-bit integer.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>json_parse</code>, <code>json_text</code>, <code>csv_parse</code>, <code>csv_text</code></td>
 <td>Parse or serialize in memory. JSON input rejects duplicate keys. CSV yields rows with text fields.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>read_text</code>, <code>read_lines</code>, <code>read_base64</code>, <code>read_json</code>, <code>read_csv</code></td>
 <td>Require an exact literal <code>allow read "filename"</code> grant. The filename is local to the source directory. Use Base64 for binary data.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>write_text</code>, <code>write_base64</code>, <code>write_json</code>, <code>write_csv</code></td>
 <td>Require <code>allow write "filename"</code>. Pass filename and value. The runtime creates a new file exclusively.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>pack_text(s)</code>, <code>unpack_text(packet)</code></td>
 <td>Compress or restore a UTF-8 message up to 16 MiB. Packets may retain the original text if compression would increase size.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>try</code>, <code>catch issue</code>, <code>ensure(test, reason)</code></td>
-<td>Protected arithmetic, indexing, supported conversions, JSON, HTTP, assertions and selected transactional failures can transfer control through user calls. The handler gets a text diagnostic with the original line. A nearer handler can consume the error. Fatal I/O, key provider, memory, process and unsupported SQL failures may still terminate execution.</td>
+<td>Protected arithmetic, indexing, supported conversions, JSON, CSV, HTTP, assertions, local file reads, exclusive writes, signing and SQLite write-step failures can transfer control through user calls. The handler gets a text diagnostic with the original line. A nearer handler can consume the error. Fatal I/O, key provider, memory, process and unsupported SQL failures may still terminate execution.</td>
 </tr>
 </tbody>
 </table></div>
-</article><article data-id="errors" data-group="Reference"><div class="kicker">Reference</div><h2>Recovery after an error</h2><p>A protected call can fail inside <code>sum(xs)</code>, <code>sum(range(lo,hi))</code>, <code>pack_text</code>, <code>unpack_text</code>, <code>encrypt</code> or <code>decrypt</code>. An invalid packet or decryption error transfers control to <code>catch</code> without returning a plaintext value. An invalid signature normally returns <code>False</code> from <code>verify</code>. Check the result before changing any data. An application error outside an explicit transaction does not undo earlier writes.</p>
+</article><article data-id="errors" data-group="Reference"><div class="kicker">Reference</div><h2>Recovery after an error</h2><p>A duplicate SQLite key during an ordinary write can be caught. Earlier standalone statements remain committed. Use <code>once</code> to group receipt and order changes. A signature mismatch returns <code>False</code>. Permission errors detected by <code>check</code>, a bad listener configuration and failures to open a database remain outside this recovery path.</p>
+<p>A protected call can fail inside <code>sum(xs)</code>, <code>sum(range(lo,hi))</code>, <code>pack_text</code>, <code>unpack_text</code>, <code>encrypt</code> or <code>decrypt</code>. An invalid packet or decryption error transfers control to <code>catch</code> without returning a plaintext value. An invalid signature normally returns <code>False</code> from <code>verify</code>. Check the result before changing any data. An application error outside an explicit transaction does not undo earlier writes.</p>
 <pre class="titus"><code>function total(xs)
   return sum(xs)
 try
@@ -506,6 +739,7 @@ print total([10, 4])</code></pre>
 <li><code>sha256(text)</code> and <code>file_sha256("file")</code> calculate a digest. The file variant needs a read grant. <code>save_key("file", private)</code>, <code>load_signing_keys("file")</code> and <code>load_encryption_keys("file")</code> need an explicit key grant and a <a href="#secrets">password source</a>. <code>secret(x)</code> is a redacted placeholder. It provides no recoverable secret store.</li>
 <li><code>allow network "http://127.0.0.1:8765"</code> authorizes precisely this origin. Use <code>get_json(url)</code>, <code>post_json(url, value)</code> or their <code>_async</code> variants. <code>wait(ticket)</code> consumes the result. <code>wait_any(tickets)</code> returns a ready index. <code>cancel(ticket)</code> closes the local request. Use <code>get_json_many(urls)</code> or <code>get_json_stream(urls, width)</code> to read several responses. <a href="../titus/apps/api/client.titus">Client</a></li>
 <li><code>allow listen</code> and <code>serve_json(origin, handler, count)</code> use a local listener. A count of zero keeps serving. The handler receives method, path and JSON body. A record with fields <code>status</code> and <code>data</code> selects the HTTP status. <a href="../titus/apps/api/server.titus">Server</a></li>
+<li>For HTTPS, the grant and the operator configuration must agree on scheme, IP and port. The runtime authenticates both peers. The handler gets a client certificate fingerprint in <code>request.peer</code> and an operator-assigned role in <code>request.role</code>. These fields are absent over plain HTTP. <a href="../selfhost/tests/identity.titus">Identity handler</a> · <a href="#secrets">Configuration</a></li>
 </ul>
 </article><article data-id="install" data-group="Deployment"><div class="kicker">Deployment</div><h2>First run</h2><p>Extract the entire private kit to a fresh folder. Keep <code>bin</code> and <code>lib</code> together. From that folder run <code>./bin/titus --version</code> and <code>./bin/titus demo shop</code>. In PowerShell use <code>.\bin\titus.exe</code>. One new sale, two replays, two rejected requests and eight notebooks remaining are the expected results. Each demo uses a temporary project. For lasting data copy <a href="../titus/apps/database/">the database example</a> to a writable directory and run the importer, then the reader. Both commands below use the same project files.</p>
 <pre class="sh"><code>./bin/titus run titus/apps/database/import.titus
@@ -516,12 +750,50 @@ print total([10, 4])</code></pre>
 <li><strong>Windows x64.</strong> Run the portable EXE directly. In the extracted tree, <code>packaging/install-windows.ps1</code> copies the kit to a new versioned folder below LocalAppData, checks the version and runs the stock example. No PATH change is needed. Native source builds use MSYS2 UCRT64, GCC, OpenSSL 3.5+, SQLite and zlib. Run <code>sh selfhost/desktop/build.sh</code> from the repository root.</li>
 <li>A direct build uses its local native kit. The optional C11 route needs the matching compiler, headers and development libraries. On Mac the link step looks for the Homebrew static OpenSSL library under <code>/opt/homebrew</code>. On Windows use the UCRT64 GCC directory on a trusted PATH. Build each target on its intended machine.</li>
 </ul>
-</article><article data-id="secrets" data-group="Deployment"><div class="kicker">Deployment</div><h2>Secret files</h2><p>A trusted operator can supply the private-key password through <code>TITUS_KEY_PASSWORD_FILE</code>. The file contains 32 random bytes encoded as exactly 64 lowercase hexadecimal characters. One LF or CRLF is accepted at the end. Store the file outside the program, repository, temporary demo and backup of the encrypted keys. On POSIX use a private directory, the process owner, no group or other permissions, one regular file link, and no symbolic link. On Windows, use an NTFS file with an explicit, protected access list for the process user and the same user as owner. Provision it before writing the value. Inherited or shared entries are rejected. The <a href="https://github.com/ddemangel/TITUS-lab/blob/d9425246d609061268c267286e8b1cc34bfc8f66/comparison/acceptance.py">private test</a> uses a transient fixture. No password is included.</p>
+</article><article data-id="secrets" data-group="Deployment"><div class="kicker">Deployment</div><h2>Secret files</h2><p>A trusted operator can supply the private-key password through <code>TITUS_KEY_PASSWORD_FILE</code>. The file contains 32 random bytes encoded as exactly 64 lowercase hexadecimal characters. One LF or CRLF is accepted at the end. Store the file outside the program, repository, temporary demo and backup of the encrypted keys. On POSIX use a private directory, the process owner, no group or other permissions, one regular file link, and no symbolic link. On Windows, use an NTFS file with an explicit, protected access list for the process user and the same user as owner. Provision it before writing the value. Inherited or shared entries are rejected. The <a href="https://github.com/ddemangel/TITUS-lab/blob/ffb57c9769ede84b1ee73b08d0228d04c5008bc0/comparison/acceptance.py">private test</a> uses a transient fixture. No password is included.</p>
 <p>Set exactly one password source. The earlier <code>TITUS_KEY_PASSWORD</code> environment variable remains available for compatibility. Restrict process access and logs. File permissions do not replace a secret manager, rotation, backup and incident procedures. Before rotation, test that the previous keys remain recoverable. The runtime reads the selected source on each key operation. Keep production credentials away from all demos.</p>
-</article><article data-id="http" data-group="Deployment"><div class="kicker">Deployment</div><h2>HTTP and TLS</h2><p><code>127.0.0.1</code> is the network boundary for TITUS clients and servers. Use a remote access gateway only after separate authorization. The private <a href="../deploy/nginx.conf">nginx profile</a> listens on loopback port 9443 and forwards to 8765. It requires a certificate issued by a configured client CA. This verifies client certificates. Role checks and authorization of each order remain application responsibilities. Other local processes can reach the backend if they share its network namespace. Isolate that namespace before attaching an external listener.</p>
+</article><article data-id="http" data-group="Deployment"><div class="kicker">Deployment</div><h2>HTTP and TLS</h2><p><strong>Run the native example.</strong> On Linux or macOS with OpenSSL 3 available, run <code>sh deploy/test-native-tls.sh</code> from the extracted kit. It generates short-lived test certificates in a private directory, starts the <a href="../selfhost/tests/identity.titus">server</a> and connects twice with the native client. Expect <code>buyer 200</code> and <code>reader 403</code>. The credentials disappear on exit. On Windows the private source tests run the same roles through <code>python comparison/https.py platforms/windows-x86_64/bin/titus.exe</code> after the native build.</p>
+<p><strong>Configure an isolated service.</strong> Give the program one exact <code>allow listen "https://127.0.0.1:8765"</code> or <code>allow network "https://127.0.0.1:8765"</code> grant. HTTP and HTTPS have separate grants. Configure the following values outside the source.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Setting</th>
+<th>Server</th>
+<th>Client</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Granted origin, no path</td>
+<td><code>TITUS_TLS_SERVER_ORIGIN</code></td>
+<td><code>TITUS_TLS_CLIENT_ORIGIN</code></td>
+</tr>
+<tr class="even">
+<td>PEM chain, leaf first</td>
+<td><code>TITUS_TLS_SERVER_CERT</code></td>
+<td><code>TITUS_TLS_CLIENT_CERT</code></td>
+</tr>
+<tr class="odd">
+<td>Owner-only PEM private key</td>
+<td><code>TITUS_TLS_SERVER_KEY</code></td>
+<td><code>TITUS_TLS_CLIENT_KEY</code></td>
+</tr>
+<tr class="even">
+<td>Trusted issuer file for peers</td>
+<td><code>TITUS_TLS_CLIENT_CA</code></td>
+<td><code>TITUS_TLS_SERVER_CA</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>For an ephemeral listener the server origin ends in <code>:0</code>. Use the printed port for clients. The server certificate must identify the IP address 127.0.0.1. Set <code>TITUS_TLS_ROLES</code> on the server to comma-separated <code>fingerprint=role</code> entries. Use SHA-256 of the DER leaf certificate, 64 lowercase hex characters, no colons. Supply 1–64 unique fingerprints and role names of 1–32 ASCII letters, digits, underscores or hyphens. Unknown identities are rejected. The application must check the role for each operation. Request headers and body fields cannot set it.</p>
+<p>Use explicit paths in a trusted directory. TLS keys must be readable without a password prompt, with the same private file checks as persisted keys and a 64 KiB limit. Keep the TLS keys separate from TITUS order keys. Refresh the role list and restart the listener when replacing or removing a certificate. No automatic revocation or account lifecycle is provided. A generic login system and resource ownership checks remain separate work.</p>
+<p>The server accepts up to 16 simultaneous partial requests with a 32 MiB sum of declared body sizes. The input deadline is about five seconds. Handlers and response writes still run one at a time. Test long responses on your workload.</p>
+<p><strong>SQLite.</strong> Leave <code>TITUS_SQLITE_JOURNAL</code> unset for existing behaviour. On a new local database in a trusted writable directory, <code>TITUS_SQLITE_JOURNAL=wal</code> requests WAL and <code>synchronous=FULL</code>. The journal mode persists across restarts. Allow for the side files. Use the SQLite backup API for a consistent snapshot, then prepare a closed rollback-journal copy for <code>check --against</code>. Do not copy a live main file alone. The receipt lookup rechecks misses under the writer lock.</p>
+<p><strong>Optional proxy.</strong></p>
+<p><code>127.0.0.1</code> is the network boundary for TITUS clients and servers. Use a remote access gateway only after separate authorization. The private <a href="../deploy/nginx.conf">nginx profile</a> listens on loopback port 9443 and forwards to 8765. It requires a certificate issued by a configured client CA. This verifies client certificates. Role checks and authorization of each order remain application responsibilities. Other local processes can reach the backend if they share its network namespace. Isolate that namespace before attaching an external listener.</p>
 <p>Run <code>sh deploy/test-tls.sh</code> on an isolated Linux test host with nginx, OpenSSL and curl installed and those two ports available. The script creates disposable certificates, checks the configuration, rejects a request without a client certificate, then verifies an authenticated POST and GET. It removes its temporary directory on exit. The default HTTP message limit is 1 MiB. <code>TITUS_HTTP_MAX_BYTES</code> accepts a decimal value from 1,024 to 16,777,216 inclusive. The proxy’s <code>client_max_body_size</code> is an independent ceiling. Review concurrent memory consumption, timeouts, certificate renewal and log policy before changing either.</p>
 </article><article data-id="isolation" data-group="Deployment"><div class="kicker">Deployment</div><h2>Process isolation</h2><p><code>allow</code> checks resource use in the language. For an additional Linux boundary use <code>sh deploy/test-container.sh</code> from the private source tree on the build host with Docker and the packed output. It tests a non-root identity with read-only files, no external network, no added privileges, dropped capabilities, 256 MiB of memory, one CPU and 32 processes. A local <a href="../deploy/job.yaml">Kubernetes Job</a> is provided for inspection. It expects a preloaded private image and disables service account tokens. It has not been applied to a cluster. Supply a namespace-level network policy and a suitable runtime before use. These controls alone are insufficient for a public untrusted-code service.</p>
-</article><article data-id="platforms" data-group="Status"><div class="kicker">Status</div><h2>Platforms and limits</h2><p>In 0.13.1, the native shop tests one sale per signed ID, identical retries, conflicting requests, stock and receipts after restart. Recovery includes sums, compressed packets and single-message encryption and decryption.</p>
+</article><article data-id="platforms" data-group="Status"><div class="kicker">Status</div><h2>Platforms and limits</h2><p>The 0.14 suite verifies concurrent deliveries of signed orders, conflict detection, stock, persistent receipts and restart. Native TLS 1.3 tests use disposable client identities. Six integer operations use LLVM on compatible Linux x86-64 systems. Other operations retain the existing native, C11 and interpreter paths.</p>
 <p>The external review mixes three generations. The 0.10 public preview, the 0.12 private build and this branch have different capabilities. The previous lab already ran programs on <a href="https://github.com/ddemangel/TITUS-lab/actions/runs/52586376333">native machines</a> after cross-compiling the desktop kits. In 0.13 the three hosts build and run their own kits. This distinction matters when diagnosing missing functionality.</p>
 <div class="scroll"><table>
 <thead>
@@ -540,12 +812,12 @@ print total([10, 4])</code></pre>
 <td>OpenSSL key generation, signing, verification, encryption, key persistence, Base64 and zlib use native libraries. The test matrix exercises the interpreter, native images and C11 on selected workloads. Linux has wider historical coverage. Mac Intel, Linux ARM, network shares and Windows path encodings beyond the host code page remain unverified.</td>
 </tr>
 <tr class="odd">
-<td>HTTP</td>
-<td>Numeric loopback, explicit origins and a configurable message limit. The optional TLS proxy checks client certificates. There is no general Internet client, native HTTPS listener, end-user identity service or per-resource role engine.</td>
+<td>HTTP and HTTPS</td>
+<td>Loopback origins only. The runtime multiplexes 16 incoming connections and invokes handlers serially. Native mutual TLS uses pinned client certificate fingerprints after chain verification. The program still decides each action. No general Internet access, user directory, password login or automatic revocation.</td>
 </tr>
 <tr class="even">
 <td>Errors and numbers</td>
-<td>Checked operations can propagate to a caller's catch block via normal function cleanup. Exact arithmetic rejects excess precision. Mixed lists use JSON values. Static record layouts remain fixed. Some library and system errors still exit.</td>
+<td>Checked operations can propagate to a caller's catch block via normal function cleanup. Exact arithmetic rejects excess precision. Mixed lists use JSON values. JSON objects can acquire and lose fields at runtime. Typed record layouts remain fixed. Some library and system errors still exit.</td>
 </tr>
 <tr class="odd">
 <td>Historical compatibility</td>
@@ -569,7 +841,7 @@ print total([10, 4])</code></pre>
 </tr>
 </tbody>
 </table></div>
-</article><article data-id="links" data-group="Status"><div class="kicker">Status</div><h2>References</h2><p><a href="https://www.sqlite.org/c3ref/deserialize.html">SQLite read-only deserialization</a> · <a href="https://www.sqlite.org/pragma.html#pragma_table_xinfo">SQLite column metadata</a> · <a href="https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_verify_client">nginx TLS</a> · <a href="https://docs.docker.com/engine/containers/run/">Docker</a> · <a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/">Kubernetes</a> · <a href="https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-DSA/">OpenSSL ML-DSA</a> · <a href="https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-KEM/">OpenSSL ML-KEM</a></p>
+</article><article data-id="links" data-group="Status"><div class="kicker">Status</div><h2>References</h2><p><a href="https://www.sqlite.org/c3ref/deserialize.html">SQLite read-only deserialization</a> · <a href="https://www.sqlite.org/pragma.html#pragma_table_xinfo">SQLite column metadata</a> · <a href="https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_verify_client">nginx TLS</a> · <a href="https://docs.docker.com/engine/containers/run/">Docker</a> · <a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/">Kubernetes</a> · <a href="https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-DSA/">OpenSSL ML-DSA</a> · <a href="https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-KEM/">OpenSSL ML-KEM</a> · <a href="https://sqlite.org/wal.html">SQLite WAL</a> · <a href="https://sqlite.org/pragma.html#pragma_synchronous">SQLite synchronous</a> · <a href="https://docs.openssl.org/3.5/man3/SSL_CTX_set_verify/">OpenSSL TLS</a> · <a href="https://docs.openssl.org/3.5/man3/X509_VERIFY_PARAM_set_flags/">OpenSSL IP</a> · <a href="https://docs.openssl.org/3.5/man7/EVP_KDF-HKDF/">OpenSSL HKDF</a></p>
 <h3 id="github-linguist">GitHub Linguist</h3>
 <p>The GitHub sidebar uses an <a href="https://github.com/github-linguist/linguist/blob/main/lib/linguist/languages.yml">upstream language registry</a>. A repository setting cannot register TITUS. For a common source extension, the <a href="https://github.com/github-linguist/linguist/blob/main/CONTRIBUTING.md">contribution criteria</a> require at least 2,000 files indexed over the last year, excluding forks, and genuine distribution across unrelated owners and projects. Owner-heavy results can be filtered. Track adoption by independent users and maintain an editor grammar. The generated bootstrap is marked as generated. Source files keep their genuine extensions.</p>
 </article></div></main></div>

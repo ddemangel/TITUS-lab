@@ -12,6 +12,8 @@ const sample = [
   ['examples/quickstart/03_simple_shop.titus','Interroger SQLite','Query SQLite'],
   ['examples/quickstart/04_orders_with_signature.titus','Éviter une double vente','Prevent duplicate orders'],
   ['examples/invoice.titus','Calculer une facture','Calculate an invoice'],
+  ['selfhost/tests/dynamic.titus','Modifier un objet et intercepter les erreurs','Edit an object and recover from errors'],
+  ['bench/session.titus','Vérifier 128 commandes individuelles','Verify 128 individual orders'],
   ['bench/sum.titus','Additionner une liste','Sum a list']
 ]
 function convert(input){
@@ -19,7 +21,7 @@ function convert(input){
   return html.replaceAll('<table>', '<div class="scroll"><table>').replaceAll('</table>', '</table></div>')
     .replaceAll('href="deploy.md"', 'href="#secrets"')
     .replaceAll('href="index.html"', 'href="#start"')
-    .replaceAll('href="../comparison/acceptance.py"', 'href="https://github.com/ddemangel/TITUS-lab/blob/d9425246d609061268c267286e8b1cc34bfc8f66/comparison/acceptance.py"')
+    .replaceAll('href="../comparison/acceptance.py"', 'href="https://github.com/ddemangel/TITUS-lab/blob/ffb57c9769ede84b1ee73b08d0228d04c5008bc0/comparison/acceptance.py"')
 }
 function page(lang){
   const fr = lang === 'fr'

@@ -1,6 +1,6 @@
 # Private comparisons / Comparaisons privées
 
-**[0.13.1 results and signed shop / Résultats 0.13.1 et boutique signée](results/0.13.1.md)** · **[0.13 results and raw samples / Résultats 0.13 et mesures brutes](results/0.13.md)** · [0.12 archive / Archives 0.12](results/README.md)
+**[0.14 results / Résultats 0.14](results/0.14.md)** · **[0.13.1 results and signed shop / Résultats 0.13.1 et boutique signée](results/0.13.1.md)** · **[0.13 results and raw samples / Résultats 0.13 et mesures brutes](results/0.13.md)** · [0.12 archive / Archives 0.12](results/README.md)
 
 ## English
 
@@ -44,4 +44,20 @@ for name in sum numeric wide dot orders; do
   bin/titus build "$src" -o "$temp/dev-$name"
   (cd "$temp" && TITUS_BENCH_SEED=1314 TITUS_BENCH_CASE=$name ./measure lab dev)
 done
+```
+
+
+## Reproduce 0.14 / Reproduire la 0.14
+
+Build both packed Linux versions in separate folders. Run these commands from the 0.14 project with `PREVIOUS` pointing to the 0.13.1 CLI. Each run creates a private temporary directory. Leave `TITUS_SQLITE_JOURNAL` unset for the comparison. The load driver sets it only for the WAL variant. The final command creates a new memory sample file on Linux.
+
+Reconstruis les deux versions Linux dans des dossiers séparés. Lance ces commandes depuis le projet 0.14 avec `PREVIOUS` pointant sur le compilateur 0.13.1. Les essais utilisent des répertoires temporaires privés. Laisse la variable `TITUS_SQLITE_JOURNAL` absente. Le pilote l’active pour la variante WAL. La dernière commande crée un nouveau relevé mémoire sous Linux.
+
+```sh
+python3 comparison/https.py bin/titus
+python3 comparison/transactions.py bin/titus --reference "$PREVIOUS" --rounds 41
+python3 comparison/load.py bin/titus --reference "$PREVIOUS" --clients 1 --orders 256 --rounds 9
+python3 comparison/load.py bin/titus --reference "$PREVIOUS" --clients 4 --orders 512 --rounds 9
+python3 comparison/load.py bin/titus --reference "$PREVIOUS" --clients 8 --orders 8192 --windows 8
+python3 comparison/load.py bin/titus --clients 8 --orders 16000 --deliveries 6 --wal-only --windows 12 --memory memory.tsv
 ```

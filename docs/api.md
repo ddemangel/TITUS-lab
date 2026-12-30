@@ -1,4 +1,4 @@
-# TITUS 0.13.1-dev · Reference / Référence
+# TITUS 0.14.0-dev · Reference / Référence
 
 [English](#english) · [Français](#français) · [Specification / Spécification](../selfhost/spec.json) · [Sources](../selfhost/src/) · [Examples / Exemples](../examples/)
 
@@ -29,14 +29,19 @@ Start with `bin/titus demo stock` or `bin/titus.exe demo stock`. A program uses 
 | `a + b`, `a - b`, `a * b`, `a / b` | If either operand is decimal, arithmetic permits 38 integer and 28 fractional digits. Redundant trailing zeros are removed from arithmetic results. Integer division returns an exact finite decimal. Excess precision, overflow and zero denominators signal errors. Literal display and comparison preserve longer values. |
 | `range(lo, hi)`, `append(xs, x)`, `xs[i]` | The upper bound is excluded and indexing starts at zero. Typed homogeneous lists retain their type. Mixed literals use JSON-compatible values. Access by index, extract numeric items with `number` and use `json_text` to serialize. |
 | `type Line`, `Line(2, 650)`, `x.cents` | Fields are declared in constructor order. See [invoice](../examples/invoice.titus). Dynamic object keys can be read with `json_parse(s)[key]`. |
+| `object()`, `put(map, key, value)`, `remove(map, key)` | Create or edit an immutable JSON object. A new key goes last. Replacing a key keeps its position. Removing a missing key leaves the same contents. Up to 1,024 fields per object. |
+| `keys(map)`, `has_key(map, key)`, `len(map)` | Get a list of text keys, test membership or count the fields. Read with `map[key]` and catch missing fields. `len` also counts JSON array elements. A scalar has no JSON length. [Working example](../selfhost/tests/dynamic.titus) |
+| `min(xs)`, `max(xs)`, `count_equal(xs, n)` | Signed 64-bit integer lists. An empty typed list raises a recoverable error for either extreme and gives a count of zero. |
 | `column(rows, "field")`, `sum(xs)`, `sum_squares(xs)`, `dot(xs, ys)` | Snapshot one integer field, add integers, add squares or add products of equal-length integer lists. Each intermediate result must fit a signed 64-bit integer. |
 | `json_parse`, `json_text`, `csv_parse`, `csv_text` | Parse or serialize in memory. JSON input rejects duplicate keys. CSV yields rows with text fields. |
 | `read_text`, `read_lines`, `read_base64`, `read_json`, `read_csv` | Require an exact literal `allow read "filename"` grant. The filename is local to the source directory. Use Base64 for binary data. |
 | `write_text`, `write_base64`, `write_json`, `write_csv` | Require `allow write "filename"`. Pass filename and value. The runtime creates a new file exclusively. |
 | `pack_text(s)`, `unpack_text(packet)` | Compress or restore a UTF-8 message up to 16 MiB. Packets may retain the original text if compression would increase size. |
-| `try`, `catch issue`, `ensure(test, reason)` | Protected arithmetic, indexing, supported conversions, JSON, HTTP, assertions and selected transactional failures can transfer control through user calls. The handler gets a text diagnostic with the original line. A nearer handler can consume the error. Fatal I/O, key provider, memory, process and unsupported SQL failures may still terminate execution. |
+| `try`, `catch issue`, `ensure(test, reason)` | Protected arithmetic, indexing, supported conversions, JSON, CSV, HTTP, assertions, local file reads, exclusive writes, signing and SQLite write-step failures can transfer control through user calls. The handler gets a text diagnostic with the original line. A nearer handler can consume the error. Fatal I/O, key provider, memory, process and unsupported SQL failures may still terminate execution. |
 
 ### Recovery after an error
+
+A duplicate SQLite key during an ordinary write can be caught. Earlier standalone statements remain committed. Use `once` to group receipt and order changes. A signature mismatch returns `False`. Permission errors detected by `check`, a bad listener configuration and failures to open a database remain outside this recovery path.
 
 A protected call can fail inside `sum(xs)`, `sum(range(lo,hi))`, `pack_text`, `unpack_text`, `encrypt` or `decrypt`. An invalid packet or decryption error transfers control to `catch` without returning a plaintext value. An invalid signature normally returns `False` from `verify`. Check the result before changing any data. An application error outside an explicit transaction does not undo earlier writes.
 
@@ -61,6 +66,7 @@ Declare `allow database "orders.db"` before `db = database("orders.db")`. Use `"
 - `sha256(text)` and `file_sha256("file")` calculate a digest. The file variant needs a read grant. `save_key("file", private)`, `load_signing_keys("file")` and `load_encryption_keys("file")` need an explicit key grant and a [password source](deploy.md). `secret(x)` is a redacted placeholder. It provides no recoverable secret store.
 - `allow network "http://127.0.0.1:8765"` authorizes precisely this origin. Use `get_json(url)`, `post_json(url, value)` or their `_async` variants. `wait(ticket)` consumes the result. `wait_any(tickets)` returns a ready index. `cancel(ticket)` closes the local request. Use `get_json_many(urls)` or `get_json_stream(urls, width)` to read several responses. [Client](../titus/apps/api/client.titus)
 - `allow listen` and `serve_json(origin, handler, count)` use a local listener. A count of zero keeps serving. The handler receives method, path and JSON body. A record with fields `status` and `data` selects the HTTP status. [Server](../titus/apps/api/server.titus)
+- For HTTPS, the grant and the operator configuration must agree on scheme, IP and port. The runtime authenticates both peers. The handler gets a client certificate fingerprint in `request.peer` and an operator-assigned role in `request.role`. These fields are absent over plain HTTP. [Identity handler](../selfhost/tests/identity.titus) · [Configuration](deploy.md)
 
 ## Français
 
@@ -89,14 +95,19 @@ Démarre avec `bin/titus demo stock` ou `bin/titus.exe demo stock`. Écris en UT
 | `a + b`, `a - b`, `a * b`, `a / b` | Avec un décimal, le calcul accepte 38 chiffres entiers et 28 décimales. Le résultat élimine les zéros fractionnaires superflus. La division entière donne un décimal fini exact. Un dépassement de capacité ou de précision et une division par zéro déclenchent une erreur. Les littéraux et comparaisons conservent les valeurs plus longues. |
 | `range(lo, hi)`, `append(xs, x)`, `xs[i]` | La borne haute est exclue et le premier indice vaut zéro. Une liste homogène conserve son type. Une liste mixte contient des valeurs JSON. Accède aux éléments par indice, récupère un entier avec `number` et sérialise avec `json_text`. |
 | `type Line`, `Line(2, 650)`, `x.cents` | Déclare les champs dans l’ordre du constructeur. Voir la [facture](../examples/invoice.titus). Pour une clé dynamique, utilise `json_parse(s)[key]`. |
+| `object()`, `put(map, key, value)`, `remove(map, key)` | Crée ou modifie un objet JSON en préservant l’original. Une nouvelle clé vient en dernier. Le remplacement garde sa position. Retirer une clé absente conserve le contenu. Limite de 1 024 champs par objet. |
+| `keys(map)`, `has_key(map, key)`, `len(map)` | Liste les clés texte, vérifie la présence d’une clé ou compte les champs. Lis avec `map[key]` et intercepte les absences. `len` compte aussi les éléments d’un tableau JSON. Un scalaire JSON n’a pas de longueur. [Exemple exécutable](../selfhost/tests/dynamic.titus) |
+| `min(xs)`, `max(xs)`, `count_equal(xs, n)` | Listes d’entiers signés sur 64 bits. Sur une liste typée vide, le minimum et le maximum déclenchent une erreur récupérable et le compteur renvoie zéro. |
 | `column(rows, "field")`, `sum(xs)`, `sum_squares(xs)`, `dot(xs, ys)` | Copie une colonne entière, additionne des entiers, des carrés ou les produits de deux listes de même taille. Chaque intermédiaire doit tenir sur 64 bits signés. |
 | `json_parse`, `json_text`, `csv_parse`, `csv_text` | Analyse ou sérialise en mémoire. Les clés JSON en double sont refusées. Les champs des lignes CSV sont des textes. |
 | `read_text`, `read_lines`, `read_base64`, `read_json`, `read_csv` | Exigent `allow read "fichier"` avec le nom exact à côté de la source. Utilise Base64 pour les données binaires. |
 | `write_text`, `write_base64`, `write_json`, `write_csv` | Exigent `allow write "fichier"`. Passe le nom et la valeur. Le moteur crée exclusivement un nouveau fichier. |
 | `pack_text(s)`, `unpack_text(packet)` | Compresse ou restaure un message UTF-8 de 16 Mio au plus. Un paquet conserve le texte brut si le compresser augmente sa taille. |
-| `try`, `catch issue`, `ensure(test, reason)` | Les erreurs protégées de calcul, d’indice, de conversion, de JSON, de HTTP, d’assertion et de certaines transactions remontent à travers les fonctions. Le gestionnaire reçoit la ligne d’origine. Un gestionnaire plus proche peut traiter l’erreur. Les erreurs fatales d’entrée-sortie, de fournisseur de clés, de mémoire, de processus et certaines erreurs SQL peuvent encore arrêter le programme. |
+| `try`, `catch issue`, `ensure(test, reason)` | Les erreurs protégées de calcul, d’indice, de conversion, de JSON, de CSV, de HTTP, d’assertion, de lecture de fichiers, d’écriture exclusive, de signature et d’exécution d’écritures SQLite remontent à travers les fonctions. Le gestionnaire reçoit la ligne d’origine. Un gestionnaire plus proche peut traiter l’erreur. Les erreurs fatales d’entrée-sortie, de fournisseur de clés, de mémoire, de processus et certaines erreurs SQL peuvent encore arrêter le programme. |
 
 ### Reprendre après une erreur
+
+Une clé SQLite en double lors d’une écriture ordinaire peut être interceptée. Les instructions indépendantes déjà validées restent enregistrées. Utilise `once` pour regrouper la modification du stock et le reçu. Une signature non conforme renvoie `False`. Un refus de permission à la compilation, un défaut de configuration du serveur ou un échec d’ouverture de la base restent hors de ce mécanisme.
 
 Sous `try`, les échecs de `sum(xs)`, `sum(range(lo,hi))`, `pack_text`, `unpack_text`, `encrypt` et `decrypt` peuvent remonter à l’appelant. En cas de paquet invalide ou d’échec de déchiffrement, le programme rejoint `catch` sans renvoyer de texte déchiffré. Une signature invalide conduit normalement `verify` à renvoyer `False`. Vérifie ce résultat avant toute écriture. Une erreur applicative en dehors d’une transaction explicite laisse en place les écritures antérieures.
 
@@ -121,3 +132,4 @@ Déclare `allow database "orders.db"` avant `db = database("orders.db")`. Utilis
 - `sha256(text)` et `file_sha256("file")` calculent une empreinte. La variante fichier exige une permission de lecture. `save_key("file", private)`, `load_signing_keys("file")` et `load_encryption_keys("file")` exigent une permission de clé et une [source de mot de passe](deploy.md). `secret(x)` est un marqueur masqué qui ne conserve pas le secret.
 - `allow network "http://127.0.0.1:8765"` autorise cette origine précise. Utilise `get_json(url)`, `post_json(url, value)` ou leurs variantes `_async`. `wait(ticket)` consomme le résultat. `wait_any(tickets)` renvoie un indice prêt. `cancel(ticket)` ferme la requête locale. `get_json_many(urls)` et `get_json_stream(urls, width)` traitent plusieurs réponses. [Client](../titus/apps/api/client.titus)
 - `allow listen` et `serve_json(origin, handler, count)` ouvrent une écoute locale. Avec zéro, le serveur continue à servir. Le gestionnaire reçoit la méthode, le chemin et le corps JSON. Un enregistrement avec `status` et `data` fixe le statut HTTP. [Serveur](../titus/apps/api/server.titus)
+- En HTTPS, la permission et la configuration de l’opérateur doivent correspondre sur le protocole, l’adresse et le port. Le moteur authentifie les deux parties. Le gestionnaire reçoit l’empreinte du certificat client dans `request.peer` et le rôle attribué dans `request.role`. Ces champs sont absents en HTTP simple. [Exemple avec identités](../selfhost/tests/identity.titus) · [Configuration](deploy.md)

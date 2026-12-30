@@ -57,9 +57,9 @@ From the extracted directory, run the following commands. The first example prin
 
 The [catalog](examples/quickstart/03_simple_shop.titus) handles an apostrophe in the product name. In the [signed order](examples/quickstart/04_orders_with_signature.titus), three delivery attempts create one sale. The [shop](titus/apps/shop/) runs a local client and server with disposable keys. Expect `applied`, two `replay` messages, HTTP 403 for a modified message, 409 for conflicting use of an order ID, then `8` items left. It demonstrates local ordering. Real payments and deployment require separate work.
 
-**[0.13.1 measurements](comparison/results/0.13.1.md)**
+**[0.14 measurements](comparison/results/0.14.md)**
 
-On local Linux, the signed shop handled 2,048 sales and 2,048 retries in a median of 5.31 s, down from 11.06 s in 0.13.0 over twelve paired trials. The client signed before timing. Each server verified every delivery. In the separate Linux [single order](bench/orders.titus) test including startup, Rust release took 1.788 ms, TITUS 4.001 ms and Python 33.040 ms. The programs use 64, 20 and 35 lines respectively, excluding blanks, comments and dependencies. See [all three platforms and raw data](comparison/results/0.13.1.md) and [previous results](comparison/results/0.13.md).
+On one Linux runner, four clients delivered signed orders and retries over loopback HTTP. Median throughput rose from 962 to 1,012 requests/s with the default SQLite configuration across nine paired trials. With optional WAL and full synchronization it reached 1,578 requests/s. Each sale generated two deliveries. The 128 KiB signed attachment case took 8.9% less time per item. The isolated small order including process launch showed no conclusive speedup. See the [complete comparison](comparison/results/0.14.md) for the other machines, raw samples and timing boundaries.
 
 ### Add a shopping cart
 
@@ -193,9 +193,9 @@ Lance les commandes suivantes depuis le dossier décompressé. Le premier exempl
 
 Le [catalogue](examples/quickstart/03_simple_shop.titus) traite un nom de produit avec une apostrophe. Dans la [commande signée](examples/quickstart/04_orders_with_signature.titus), trois tentatives aboutissent à une seule vente. La [boutique](titus/apps/shop/) utilise un client et un serveur locaux avec des clés temporaires. Tu dois voir `applied`, deux fois `replay`, HTTP 403 pour le message modifié, HTTP 409 pour la réutilisation conflictuelle du numéro de commande, puis `8` carnets restants. Les paiements réels et le déploiement restent à traiter séparément.
 
-**[Mesures de la 0.13.1](comparison/results/0.13.1.md)**
+**[Mesures de la 0.14](comparison/results/0.14.md)**
 
-Sous Linux en local, la boutique signée traite 2 048 ventes et 2 048 renvois en 5,31 s en médiane, contre 11,06 s en 0.13.0 sur douze paires. Le client signe à l’avance et le serveur vérifie chaque livraison. Pour la [commande isolée](bench/orders.titus) sous Linux, démarrage compris, Rust release prend 1,788 ms, TITUS 4,001 ms et Python 33,040 ms. Les programmes comptent respectivement 64, 20 et 35 lignes, hors lignes vides, commentaires et dépendances. Consulte les [trois plateformes et les mesures brutes](comparison/results/0.13.1.md) et les [résultats précédents](comparison/results/0.13.md).
+Sur une même machine Linux, quatre clients ont transmis des commandes signées et leurs répétitions en HTTP local. Sur neuf essais appariés, le débit médian passe de 962 à 1 012 requêtes/s en configuration SQLite habituelle. Avec WAL et la synchronisation complète, il atteint 1 578 requêtes/s. Chaque vente produit deux envois. Le temps par commande avec une pièce jointe signée de 128 Kio baisse de 8,9 %. Pour la petite commande isolée avec démarrage du programme, le gain reste incertain. La [comparaison complète](comparison/results/0.14.md) précise les autres plateformes, les données brutes et les limites des mesures.
 
 ### Ajouter un panier
 
