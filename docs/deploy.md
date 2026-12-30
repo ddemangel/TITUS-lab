@@ -6,27 +6,27 @@
 
 ### First run
 
-Extract the entire private kit to a fresh folder. Keep `bin` and `lib` together. From that folder run `./bin/titus --version` and `./bin/titus demo shop`. In PowerShell use `.\bin\titus.exe`. One new sale, two replays, two rejected requests and eight notebooks remaining are the expected results. Each demo uses a temporary project. For lasting data copy [the database example](../titus/apps/database/) to a writable directory and run the importer, then the reader. Both commands below use the same project files.
+Extract the entire kit to a fresh folder. Keep `bin` and `lib` together. From that folder run `./bin/titus --version` and `./bin/titus demo shop`. In PowerShell use `.\bin\titus.exe`. One new sale, two replays, two rejected requests and eight notebooks remaining are the expected results. Each demo uses a temporary project. For lasting data copy [the database example](../titus/apps/database/) to a writable directory and run the importer, then the reader. Both commands below use the same project files.
 
 ```sh
 ./bin/titus run titus/apps/database/import.titus
 ./bin/titus run titus/apps/database/list.titus
 ```
 
-- **Linux x86-64.** The packed build targets Debian 13. From a checked private source tree with the packed files at its root, `sh packaging/debian.sh` builds a local package. Use the extracted kit if another executable already owns `/usr/bin/titus`. The package uses the system directory and requires administrator access to install.
-- **Apple Silicon.** The portable kit is relocatable. The optional local package installs to `/usr/local/opt/titus-lab`. The development build lacks a Developer ID signature and Apple notarization. Follow local security policy. If installation is blocked, rebuild the reviewed sources with Apple command line tools and Homebrew OpenSSL 3.5 or newer using `sh selfhost/desktop/build.sh`.
+- **Linux x86-64.** The packed build targets Debian 13. From a checked source tree with the packed files at its root, `sh packaging/debian.sh` builds a local package. Use the extracted kit if another executable already owns `/usr/bin/titus`. The package uses the system directory and requires administrator access to install.
+- **Mac Intel & Apple Silicon.** The portable kit is relocatable. The optional local package installs to `/usr/local/opt/titus`. The Mac build lacks a Developer ID signature and Apple notarization. Follow local security policy. If installation is blocked, rebuild the reviewed sources with Apple command line tools and Homebrew OpenSSL 3.5 or newer using `sh selfhost/desktop/build.sh`.
 - **Windows x64.** Run the portable EXE directly. In the extracted tree, `packaging/install-windows.ps1` copies the kit to a new versioned folder below LocalAppData, checks the version and runs the stock example. No PATH change is needed. Native source builds use MSYS2 UCRT64, GCC, OpenSSL 3.5+, SQLite and zlib. Run `sh selfhost/desktop/build.sh` from the repository root.
 - A direct build uses its local native kit. The optional C11 route needs the matching compiler, headers and development libraries. On Mac the link step looks for the Homebrew static OpenSSL library under `/opt/homebrew`. On Windows use the UCRT64 GCC directory on a trusted PATH. Build each target on its intended machine.
 
 ### Secret files
 
-A trusted operator can supply the private-key password through `TITUS_KEY_PASSWORD_FILE`. The file contains 32 random bytes encoded as exactly 64 lowercase hexadecimal characters. One LF or CRLF is accepted at the end. Store the file outside the program, repository, temporary demo and backup of the encrypted keys. On POSIX use a private directory, the process owner, no group or other permissions, one regular file link, and no symbolic link. On Windows, use an NTFS file with an explicit, protected access list for the process user and the same user as owner. Provision it before writing the value. Inherited or shared entries are rejected. The [private test](../comparison/acceptance.py) uses a transient fixture. No password is included.
+A trusted operator can supply the private-key password through `TITUS_KEY_PASSWORD_FILE`. The file contains 32 random bytes encoded as exactly 64 lowercase hexadecimal characters. One LF or CRLF is accepted at the end. Store the file outside the program, repository, temporary demo and backup of the encrypted keys. On POSIX use a private directory, the process owner, no group or other permissions, one regular file link, and no symbolic link. On Windows, use an NTFS file with an explicit, protected access list for the process user and the same user as owner. Provision it before writing the value. Inherited or shared entries are rejected. The [key storage test](../selfhost/tests/applications.cjs) uses a transient fixture. No password is included.
 
 Set exactly one password source. The earlier `TITUS_KEY_PASSWORD` environment variable remains available for compatibility. Restrict process access and logs. File permissions do not replace a secret manager, rotation, backup and incident procedures. Before rotation, test that the previous keys remain recoverable. The runtime reads the selected source on each key operation. Keep production credentials away from all demos.
 
 ### HTTP and TLS
 
-**Run the native example.** On Linux or macOS with OpenSSL 3 available, run `sh deploy/test-native-tls.sh` from the extracted kit. It generates short-lived test certificates in a private directory, starts the [server](../selfhost/tests/identity.titus) and connects twice with the native client. Expect `buyer 200` and `reader 403`. The credentials disappear on exit. On Windows the private source tests run the same roles through `python comparison/https.py platforms/windows-x86_64/bin/titus.exe` after the native build.
+**Run the native example.** On Linux or macOS with OpenSSL 3 available, run `sh deploy/test-native-tls.sh` from the extracted kit. It generates short-lived test certificates in a private directory, starts the [server](../selfhost/tests/identity.titus) and connects twice with the native client. Expect `buyer 200` and `reader 403`. The credentials disappear on exit.
 
 **Configure an isolated service.** Give the program one exact `allow listen "https://127.0.0.1:8765"` or `allow network "https://127.0.0.1:8765"` grant. HTTP and HTTPS have separate grants. Configure the following values outside the source.
 
@@ -53,21 +53,21 @@ Run `sh deploy/test-tls.sh` on an isolated Linux test host with nginx, OpenSSL a
 
 ### Process isolation
 
-`allow` checks resource use in the language. For an additional Linux boundary use `sh deploy/test-container.sh` from the private source tree on the build host with Docker and the packed output. It tests a non-root identity with read-only files, no external network, no added privileges, dropped capabilities, 256 MiB of memory, one CPU and 32 processes. A local [Kubernetes Job](../deploy/job.yaml) is provided for inspection. It expects a preloaded private image and disables service account tokens. It has not been applied to a cluster. Supply a namespace-level network policy and a suitable runtime before use. These controls alone are insufficient for a public untrusted-code service.
+`allow` checks resource use in the language. For an additional Linux boundary use `sh deploy/test-container.sh` from the source tree on the build host with Docker and the packed output. It tests a non-root identity with read-only files, no external network, no added privileges, dropped capabilities, 256 MiB of memory, one CPU and 32 processes. A local [Kubernetes Job](../deploy/job.yaml) is provided for inspection. It expects a preloaded private image and disables service account tokens. It has not been applied to a cluster. Supply a namespace-level network policy and a suitable runtime before use. These controls alone are insufficient for a public untrusted-code service.
 
 ## Français
 
 ### Premier lancement
 
-Extrais tout le kit privé dans un nouveau dossier. Garde `bin` et `lib` ensemble. Lance `./bin/titus --version` puis `./bin/titus demo shop`. Dans PowerShell, utilise `.\bin\titus.exe`. Tu dois voir une vente, deux reprises, deux requêtes refusées et huit carnets restants. Chaque démo utilise un projet temporaire. Pour conserver les données, copie [l’exemple de base de données](../titus/apps/database/) dans un dossier accessible en écriture. Lance ces commandes pour importer puis relire les données dans deux processus.
+Extrais tout le kit dans un nouveau dossier. Garde `bin` et `lib` ensemble. Lance `./bin/titus --version` puis `./bin/titus demo shop`. Dans PowerShell, utilise `.\bin\titus.exe`. Tu dois voir une vente, deux reprises, deux requêtes refusées et huit carnets restants. Chaque démo utilise un projet temporaire. Pour conserver les données, copie [l’exemple de base de données](../titus/apps/database/) dans un dossier accessible en écriture. Lance ces commandes pour importer puis relire les données dans deux processus.
 
 ```sh
 ./bin/titus run titus/apps/database/import.titus
 ./bin/titus run titus/apps/database/list.titus
 ```
 
-- **Linux x86-64.** Le kit cible Debian 13. Depuis le dépôt privé reconstruit avec les fichiers compilés à la racine, `sh packaging/debian.sh` crée le paquet local. Utilise l’archive autonome si un autre programme occupe déjà `/usr/bin/titus`. Installer le paquet dans les dossiers système demande des droits d’administration.
-- **Apple Silicon.** L’archive est déplaçable. Le paquet local facultatif utilise `/usr/local/opt/titus-lab`. La préversion ne dispose ni de signature Developer ID ni de notarisation Apple. Respecte les règles de sécurité locales. En cas de blocage, reconstruis les sources vérifiées avec les outils de compilation Apple et OpenSSL 3.5 ou supérieur installé par Homebrew via `sh selfhost/desktop/build.sh`.
+- **Linux x86-64.** Le kit cible Debian 13. Depuis le dépôt reconstruit avec les fichiers compilés à la racine, `sh packaging/debian.sh` crée le paquet local. Utilise l’archive autonome si un autre programme occupe déjà `/usr/bin/titus`. Installer le paquet dans les dossiers système demande des droits d’administration.
+- **Mac Intel & Apple Silicon.** L’archive est déplaçable. Le paquet local facultatif utilise `/usr/local/opt/titus`. Le paquet Mac ne dispose ni de signature Developer ID ni de notarisation Apple. Respecte les règles de sécurité locales. En cas de blocage, reconstruis les sources vérifiées avec les outils de compilation Apple et OpenSSL 3.5 ou supérieur installé par Homebrew via `sh selfhost/desktop/build.sh`.
 - **Windows x64.** Lance directement l’exécutable de l’archive. Dans le dossier extrait, `packaging/install-windows.ps1` copie le kit dans un nouveau répertoire versionné sous LocalAppData, vérifie la version et lance le stock. Le script conserve le PATH. Pour reconstruire, utilise MSYS2 UCRT64, GCC, OpenSSL 3.5 ou supérieur, SQLite et zlib. Lance `sh selfhost/desktop/build.sh` depuis la racine du dépôt.
 - La compilation directe utilise le kit local. Le mode C11 demande un compilateur et les bibliothèques de développement compatibles. Sur Mac, la liaison cherche la bibliothèque statique OpenSSL de Homebrew sous `/opt/homebrew`. Sous Windows, place GCC UCRT64 dans un PATH de confiance. Compile sur la machine cible.
 
@@ -79,7 +79,7 @@ Choisis une seule source de mot de passe. La variable historique `TITUS_KEY_PASS
 
 ### HTTP et TLS
 
-**Essayer le HTTPS natif.** Sous Linux ou macOS avec OpenSSL 3, lance `sh deploy/test-native-tls.sh` à la racine du kit extrait. Le script génère des certificats temporaires dans un dossier privé, démarre le [serveur](../selfhost/tests/identity.titus) et utilise le client natif avec deux identités. Le résultat attendu est `buyer 200` puis `reader 403`. Le script supprime les clés à la fin. Sous Windows, le laboratoire vérifie ces rôles avec `python comparison/https.py platforms/windows-x86_64/bin/titus.exe` après compilation native.
+**Essayer le HTTPS natif.** Sous Linux ou macOS avec OpenSSL 3, lance `sh deploy/test-native-tls.sh` à la racine du kit extrait. Le script génère des certificats temporaires dans un dossier privé, démarre le [serveur](../selfhost/tests/identity.titus) et utilise le client natif avec deux identités. Le résultat attendu est `buyer 200` puis `reader 403`. Le script supprime les clés à la fin.
 
 **Configurer un service isolé.** Déclare l’origine exacte avec `allow listen "https://127.0.0.1:8765"` ou `allow network "https://127.0.0.1:8765"`. HTTP et HTTPS demandent des autorisations distinctes. Configure les valeurs suivantes en dehors des sources.
 
@@ -106,7 +106,7 @@ Sur une machine Linux de test isolée avec nginx, OpenSSL, curl et les deux port
 
 ### Isolation des processus
 
-`allow` vérifie les ressources au niveau du langage. Pour ajouter une frontière Linux, lance `sh deploy/test-container.sh` depuis les sources privées sur l’hôte de compilation avec Docker et le kit compilé. Le test utilise un compte non privilégié, un système de fichiers en lecture seule, sans réseau externe ni capacités supplémentaires, avec une limite de 256 Mio, un processeur et 32 processus. Le [Job Kubernetes](../deploy/job.yaml) suppose une image privée préchargée et désactive les jetons du compte de service. Aucun déploiement sur cluster n’a été réalisé. Prévois une politique réseau et un environnement d’exécution appropriés. Ces contrôles seuls restent insuffisants pour un service public exécutant du code inconnu.
+`allow` vérifie les ressources au niveau du langage. Pour ajouter une frontière Linux, lance `sh deploy/test-container.sh` depuis les sources sur l’hôte de compilation avec Docker et le kit compilé. Le test utilise un compte non privilégié, un système de fichiers en lecture seule, sans réseau externe ni capacités supplémentaires, avec une limite de 256 Mio, un processeur et 32 processus. Le [Job Kubernetes](../deploy/job.yaml) suppose une image privée préchargée et désactive les jetons du compte de service. Aucun déploiement sur cluster n’a été réalisé. Prévois une politique réseau et un environnement d’exécution appropriés. Ces contrôles seuls restent insuffisants pour un service public exécutant du code inconnu.
 
 ### References / Références
 

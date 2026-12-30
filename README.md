@@ -1,37 +1,39 @@
-# TITUS 0.14.0-dev
+# TITUS 0.15.0
 
-**[English](#english) · [Français](#français)**
+**TITUS IS THE ULTIMATE SIMPLICITY**
+Write less. Build safer.
+
+[English](#english) · [Français](#français) · [GitHub Releases](https://github.com/ddemangel/TITUS/releases/tag/v0.15.0) · [MIT](LICENSE)
 
 ## English
 
-**[Offline manual](docs/index.html) · [Language and API](docs/api.md) · [Examples and deployment](docs/deploy.md) · [Platform status](docs/status.md) · [Private benchmarks](comparison/)**
+TITUS is a native programming language with explicit resource permissions, parameterized SQLite queries, exact decimals and post-quantum signatures. The compiler is written in [TITUS](selfhost/src/) and bootstraps from its checked C seed.
 
-Run the five-line shop below, or type `printf 'print 0.1 + 0.2\n' | ./bin/titus play`. The latter prints `0.3`. In Windows PowerShell, use `'print 0.1 + 0.2' | .\bin\titus.exe play`. In the [local VS Code extension](editors/vscode/), select a complete example and use **TITUS: Play selection or buffer locally**. [Vim support](editors/vim/) includes file detection, two-space indentation and syntax highlighting.
+**Download a native kit**
 
-### New in 0.14
+[Mac Apple Silicon](https://github.com/ddemangel/TITUS/releases/download/v0.15.0/TITUS-0.15.0-macos-arm64.tar.gz) · [Mac Intel](https://github.com/ddemangel/TITUS/releases/download/v0.15.0/TITUS-0.15.0-macos-x86_64.tar.gz) · [Windows x64](https://github.com/ddemangel/TITUS/releases/download/v0.15.0/TITUS-0.15.0-windows-x86_64.zip) · [Linux x64](https://github.com/ddemangel/TITUS/releases/download/v0.15.0/TITUS-0.15.0-linux-x86_64.tar.gz) · [Linux ARM64](https://github.com/ddemangel/TITUS/releases/download/v0.15.0/TITUS-0.15.0-linux-arm64.tar.gz)
 
-- Run `./bin/titus run selfhost/tests/dynamic.titus` for immutable JSON objects, nested updates, recoverable CSV and SQLite errors and the three new integer operations. `min`, `max` and `count_equal` bring Linux AVX2 coverage to six LLVM kernels. The three new operations use portable C on desktop.
-- Try [128 sequential orders](bench/session.titus) with new keys for every order. The runtime reuses OpenSSL algorithm definitions and creates fresh cryptographic contexts per envelope. Replays of committed orders can read the stored receipt while another connection holds the writer slot.
-- Up to 16 local requests can make progress while a client sends a partial header or body. Handlers run serially. The [deployment guide](docs/deploy.md) explains the optional SQLite WAL mode and the [mutual TLS example](selfhost/tests/identity.titus). Only a verified certificate mapped by the operator supplies `request.peer` and `request.role`.
-- Keep the 0.14 compiler and runtime together. The native kit identifiers are now 14-D01 and 14-S01. The [recovery test](selfhost/tests/propagate.titus) also checks repeated failures through function calls.
+Extract the complete folder into a fresh directory. Keep `bin/` and `lib/` together. From the extracted folder, run `./bin/titus demo shop` or `.\bin\titus.exe demo shop` in PowerShell. A signed order is applied once, two retries are recognized and a modified order is refused. Rebuild existing applications to use the 0.15 runtime. Linux kits target Debian 13. Desktop packages have no distribution signature or Apple notarization.
 
-### Included since 0.13.0
+[Offline manual](docs/index.html) · [API](docs/api.md) · [Deployment](docs/deploy.md) · [Platforms](docs/status.md) · [Examples](examples/quickstart/) · [VS Code](editors/vscode/) · [Vim](editors/vim/)
 
-- Run `titus demo shop` to register a buyer, sign one order and retry delivery. Use `titus demo database` for CSV import and a persistent SQLite database in a temporary project. The demos clean up their own files.
-- Recover from supported failures inside nested functions. Mix JSON-compatible items in a list and perform exact decimal arithmetic. Try [values.titus](selfhost/tests/values.titus) and [propagate.titus](selfhost/tests/propagate.titus).
-- Build a direct application with up to 8 MiB of code and literals. Small programs automatically use a compact kit when their operations fit. Load a private key password from a restricted file and check a closed SQLite backup using `check --against`.
-- Test Linux x86-64, Mac Apple Silicon and Windows x64 on native runners. The private development packages have no publisher signature or Apple notarization. The HTTP listener stays on loopback. A separate [local example](deploy/nginx.conf) checks TLS client certificates.
+### What changed in 0.15
 
-**Private source tree.** The product archive is built separately. This tree keeps external baselines in [comparison](comparison/). Rust and Python are confined to private tests and benchmarks. To prepare a Linux working copy, run the following commands at the repository root. The remaining tutorials describe the built kit. Check the available GitHub Actions allowance before dispatching the [private tests](.github/workflows/private.yml).
+- Process individual commands in one running program with `allow input "stdin"` and `serve_lines(handler)`. The [example](titus/apps/orders/lines.titus) generates fresh signing and encryption keys per order. It verifies the signature, rejects a changed message and checks a decrypted SQLite read. Each reply is flushed before the next request.
+- Emit a complete LLVM module, including user functions, control flow, checked arithmetic and calls to the native runtime. Linux x86-64 can compile it ahead of time with LLVM 19 and the system linker. The default direct compiler still works without those tools.
+- Keep the existing source converter for the common subset. Python and Rust sources, adapters and toolchains are absent from this distribution. Generated foreign programs that import adapters need those dependencies separately.
+- Use `object()`, `put`, `remove` and `keys` for dynamic JSON fields. Try the [recovery examples](selfhost/tests/dynamic.titus) and [local mutual TLS](docs/deploy.md). HTTP and HTTPS stay on loopback.
 
 ```sh
-sh vendor/get.sh
-make LLVM=1 packed
-cp -R selfhost/build/packed/* .
+./bin/titus build titus/apps/orders/lines.titus -o orders
+printf 'A5 x 2\nB2 x 1\n' | ./orders
+./bin/titus emit examples/invoice.titus --target llvm -o invoice.ll
+# Linux x86-64 with the LLVM kit and development libraries
+./bin/titus build examples/invoice.titus --target llvm -o invoice
+./invoice
 ```
 
-
-**Private development build for Linux, Apple Silicon and Windows.** The [public release](https://github.com/ddemangel/TITUS/releases/tag/v0.10.1) remains 0.10.1. Use a separate directory for this experiment. Keep `bin/` and `lib/` together. The native runtime format changed, so rebuild applications from source. Earlier executables keep their original runtime. Keep private measurements out of public releases.
+Run the five-line shop below, or type `printf 'print 0.1 + 0.2\n' | ./bin/titus play`. The latter prints `0.3`. In Windows PowerShell, use `'print 0.1 + 0.2' | .\bin\titus.exe play`. In the [local VS Code extension](editors/vscode/), select a complete example and use **TITUS: Play selection or buffer locally**. [Vim support](editors/vim/) includes file detection, two-space indentation and syntax highlighting.
 
 ### A shop in five lines
 
@@ -57,10 +59,6 @@ From the extracted directory, run the following commands. The first example prin
 
 The [catalog](examples/quickstart/03_simple_shop.titus) handles an apostrophe in the product name. In the [signed order](examples/quickstart/04_orders_with_signature.titus), three delivery attempts create one sale. The [shop](titus/apps/shop/) runs a local client and server with disposable keys. Expect `applied`, two `replay` messages, HTTP 403 for a modified message, 409 for conflicting use of an order ID, then `8` items left. It demonstrates local ordering. Real payments and deployment require separate work.
 
-**[0.14 measurements](comparison/results/0.14.md)**
-
-On one Linux runner, four clients delivered signed orders and retries over loopback HTTP. Median throughput rose from 962 to 1,012 requests/s with the default SQLite configuration across nine paired trials. With optional WAL and full synchronization it reached 1,578 requests/s. Each sale generated two deliveries. The 128 KiB signed attachment case took 8.9% less time per item. The isolated small order including process launch showed no conclusive speedup. See the [complete comparison](comparison/results/0.14.md) for the other machines, raw samples and timing boundaries.
-
 ### Add a shopping cart
 
 Two notebooks and one pen cost 1,480 cents. Both lists use the same product order. Save these lines in a file and run it with `./bin/titus run`.
@@ -83,7 +81,7 @@ print dot(column(cart, "units"), column(cart, "cents"))
 
 The second program also gives `1480`. The `column` function returns an independent snapshot of an integer field. The `dot` function adds the pairwise products. It checks lengths, multiplications and every intermediate sum. On a type error, a missing field or mismatched lengths, TITUS reports an error.
 
-### Changes in this experiment
+### Runtime behaviour
 
 - Repeated orders reuse private SQLite statements per connection. The [shop test](bench/shop.titus) sends each of 5,000 orders twice. The stock update and receipt remain in the same transaction.
 - Eligible integer queries use a separate contiguous array for each column. The compiler keeps ordinary records for code that can share, mutate, return or index the result.
@@ -121,53 +119,49 @@ The compiler recognises a zero-initialised accumulator followed immediately by a
 
 ### Build and test on Linux
 
-The supplied compiler and native Linux programs need a compatible glibc. They were tested on Debian 13 x86-64. The optional AVX2 kernels are compiled ahead of time. The program checks the CPU and uses checked scalar C when necessary. LLVM only builds the six arithmetic kernels. The compiler still has the direct native generator, the C11 target and the interpreter.
-
-For a source build, use GNU Make, GCC, binutils, a POSIX shell and standard utilities, OpenSSL 3.5+ with development headers, zlib, and SQLite 3. The packed configuration also uses static OpenSSL, zlib and Zstandard libraries. LLVM builds use `libLLVM.so.19.1`. The compiler, core test suite and demos need neither Python nor Rust. The private comparison suite has its own dependencies. Regenerate the offline manual with `node packaging/manual.cjs` and Pandoc. Language conversion remains in TITUS. Project export templates and the 0.7 web studio are outside this archive.
+Use GNU Make, GCC, binutils, OpenSSL 3.5+ with development headers, SQLite and zlib. The packed build uses the pinned [SQLite source](vendor/) plus static OpenSSL, zlib and Zstandard. The x86-64 LLVM build also needs `libLLVM.so.19.1`. The optional cross-platform tests use Node.js. The portable `make test` build uses system SQLite.
 
 ```sh
 make test
 make isolated
-make LLVM=1 test
-make LLVM=1 parity
-make LLVM=1 packed
-make vector-test
-make frame-test
-make docs-test
+# Linux x86-64
+test -f vendor/sqlite3.c || sh vendor/get.sh
+make -j3 LLVM=1 -C selfhost test packed
+cp -R selfhost/build/packed/* .
+make docs-test vector-test frame-test
+TITUS_TEST_CLI="$PWD/bin/titus" sh selfhost/tests/parity.sh llvm
+./bin/titus demo shop
 ```
-
-Portable builds use system SQLite. The packed build uses the verified SQLite 3.55.0 C source in [vendor](vendor/), matching the public Linux x86-64 configuration. The new tools are in `selfhost/build/bin/` or `selfhost/build/packed/bin/`. These targets preserve the supplied compiler. See [measurements](bench/README.md), [compiler sources](selfhost/src/), [C runtime](selfhost/runtime/), [specification](selfhost/spec.json), [MIT licence](LICENSE) and [third-party notices](licenses/).
 
 ## Français
 
-**[Manuel hors ligne](docs/index.html) · [Langage et API](docs/api.md) · [Exemples et déploiement](docs/deploy.md) · [État des plateformes](docs/status.md) · [Mesures privées](comparison/)**
+TITUS est un langage natif avec permissions explicites, requêtes SQLite paramétrées, calcul décimal exact et signatures post-quantiques. Le compilateur est écrit en [TITUS](selfhost/src/). Son premier démarrage depuis les sources utilise une version C vérifiée.
 
-Essaie la boutique en cinq lignes ci-dessous, ou lance `printf 'print 0.1 + 0.2\n' | ./bin/titus play`. Le résultat est `0.3`. Dans PowerShell sous Windows, utilise `'print 0.1 + 0.2' | .\bin\titus.exe play`. Avec [l’extension locale VS Code](editors/vscode/), sélectionne un programme complet puis choisis **TITUS: Play selection or buffer locally**. [L’intégration Vim](editors/vim/) reconnaît les fichiers, règle l’indentation à deux espaces et colore la syntaxe.
+**Télécharger un kit natif**
 
-### Nouveautés de la 0.14
+[Mac Apple Silicon](https://github.com/ddemangel/TITUS/releases/download/v0.15.0/TITUS-0.15.0-macos-arm64.tar.gz) · [Mac Intel](https://github.com/ddemangel/TITUS/releases/download/v0.15.0/TITUS-0.15.0-macos-x86_64.tar.gz) · [Windows x64](https://github.com/ddemangel/TITUS/releases/download/v0.15.0/TITUS-0.15.0-windows-x86_64.zip) · [Linux x64](https://github.com/ddemangel/TITUS/releases/download/v0.15.0/TITUS-0.15.0-linux-x86_64.tar.gz) · [Linux ARM64](https://github.com/ddemangel/TITUS/releases/download/v0.15.0/TITUS-0.15.0-linux-arm64.tar.gz)
 
-- Lance `./bin/titus run selfhost/tests/dynamic.titus` pour voir comment modifier un objet JSON sans changer l’original, intercepter une erreur CSV ou SQLite et utiliser les trois nouveaux calculs. Avec `min`, `max` et `count_equal`, la version Linux AVX2 passe à six noyaux LLVM. Les trois nouveaux calculs utilisent du C portable sur Mac et Windows.
-- Essaie [128 commandes successives](bench/session.titus) avec des clés neuves pour chaque commande. TITUS réutilise les définitions des algorithmes OpenSSL et crée un contexte pour chaque enveloppe. Il peut relire un reçu validé pendant qu’une autre connexion détient le verrou d’écriture.
-- Jusqu’à 16 requêtes locales peuvent progresser pendant qu’un client transmet son en-tête ou son contenu. Les traitements applicatifs restent séquentiels. Le [guide de déploiement](docs/deploy.md) présente le mode SQLite WAL facultatif et [l’exemple TLS mutuel](selfhost/tests/identity.titus). Seul un certificat vérifié et associé à un rôle par l’opérateur renseigne `request.peer` et `request.role`.
-- Garde ensemble le compilateur et les bibliothèques 0.14. Les formats natifs portent les identifiants 14-D01 et 14-S01. Le [test de récupération](selfhost/tests/propagate.titus) contrôle aussi les erreurs répétées à travers les appels de fonctions.
+Extrais le dossier complet dans un nouveau répertoire. Garde `bin/` et `lib/` ensemble. Depuis le dossier extrait, lance `./bin/titus demo shop` ou `.\bin\titus.exe demo shop` dans PowerShell. La boutique enregistre une commande signée, reconnaît deux renvois et refuse une modification. Recompile tes applications pour utiliser le moteur 0.15. Les kits Linux ciblent Debian 13. Les paquets de bureau ne portent pas de signature de distribution et le paquet Mac n’est pas notarié.
 
-### Fonctions présentes depuis la 0.13.0
+[Manuel hors ligne](docs/index.html) · [API](docs/api.md) · [Déploiement](docs/deploy.md) · [Plateformes](docs/status.md) · [Exemples](examples/quickstart/) · [VS Code](editors/vscode/) · [Vim](editors/vim/)
 
-- Lance `titus demo shop` pour enregistrer un acheteur, signer une commande et la transmettre plusieurs fois. Avec `titus demo database`, importe un CSV dans une base SQLite sur disque. Ces démonstrations suppriment leurs fichiers temporaires à la fin.
-- Intercepte les erreurs récupérables à travers plusieurs fonctions. Mélange des valeurs compatibles JSON dans une liste et calcule avec des décimaux exacts. Essaie [values.titus](selfhost/tests/values.titus) et [propagate.titus](selfhost/tests/propagate.titus).
-- Compile directement jusqu’à 8 Mio de code et de littéraux. Le compilateur choisit automatiquement un modèle compact pour les petits programmes compatibles. Charge le mot de passe des clés depuis un fichier protégé et vérifie une copie SQLite fermée avec `check --against`.
-- Les essais utilisent des machines Linux x86-64, Mac Apple Silicon et Windows x64. Les paquets de développement privés sont sans signature d’éditeur ni notarisation Apple. Le serveur HTTP écoute sur la boucle locale. Un [exemple séparé](deploy/nginx.conf) contrôle les certificats TLS des clients.
+### Nouveautés de la 0.15
 
-**Dépôt privé de sources.** Les témoins externes se trouvent dans [comparison](comparison/), à l’écart du langage distribué. Rust et Python restent réservés aux tests et aux mesures privés. Pour préparer la copie de travail Linux, exécute les commandes suivantes à la racine. Les tutoriels s’appliquent au kit construit. Vérifie le crédit GitHub Actions disponible avant de lancer les [tests privés](.github/workflows/private.yml).
+- Traite chaque commande dans un processus qui reste ouvert grâce à `allow input "stdin"` et `serve_lines(handler)`. L’[exemple](titus/apps/orders/lines.titus) génère de nouvelles clés pour chaque commande, vérifie la signature, rejette une modification puis contrôle la relecture déchiffrée depuis SQLite. Chaque réponse est transmise avant la commande suivante.
+- Produis un module LLVM complet avec fonctions, branchements, arithmétique contrôlée et appels au moteur natif. Sous Linux x86-64, LLVM 19 et l’éditeur de liens du système peuvent le compiler à l’avance. La compilation directe par défaut reste autonome.
+- Le convertisseur écrit en TITUS conserve le sous-ensemble commun. La distribution ne contient ni sources Python ou Rust, ni adaptateurs, ni outils de ces langages. Les programmes étrangers qui importent des adaptateurs ont besoin de ces dépendances séparément.
+- Utilise `object()`, `put`, `remove` et `keys` pour les champs JSON dynamiques. Essaie les [erreurs récupérables](selfhost/tests/dynamic.titus) et le [TLS mutuel local](docs/deploy.md). HTTP et HTTPS restent limités à la boucle locale.
 
 ```sh
-sh vendor/get.sh
-make LLVM=1 packed
-cp -R selfhost/build/packed/* .
+./bin/titus build titus/apps/orders/lines.titus -o commandes
+printf 'A5 x 2\nB2 x 1\n' | ./commandes
+./bin/titus emit examples/invoice.titus --target llvm -o facture.ll
+# Linux x86-64 avec le kit LLVM et les bibliothèques de développement
+./bin/titus build examples/invoice.titus --target llvm -o facture
+./facture
 ```
 
-
-**Version de développement privée pour Linux, Apple Silicon et Windows.** La [version publique](https://github.com/ddemangel/TITUS/releases/tag/v0.10.1) reste la 0.10.1. Décompresse cette archive dans un dossier séparé. Conserve `bin/` et `lib/` ensemble. Le format du moteur natif a changé. Recompile tes applications depuis leurs sources. Les anciens exécutables conservent le moteur qu’ils embarquent. Les mesures comparatives restent privées.
+Essaie la boutique en cinq lignes ci-dessous, ou lance `printf 'print 0.1 + 0.2\n' | ./bin/titus play`. Le résultat est `0.3`. Dans PowerShell sous Windows, utilise `'print 0.1 + 0.2' | .\bin\titus.exe play`. Avec [l’extension locale VS Code](editors/vscode/), sélectionne un programme complet puis choisis **TITUS: Play selection or buffer locally**. [L’intégration Vim](editors/vim/) reconnaît les fichiers, règle l’indentation à deux espaces et colore la syntaxe.
 
 ### Une boutique en cinq lignes
 
@@ -193,10 +187,6 @@ Lance les commandes suivantes depuis le dossier décompressé. Le premier exempl
 
 Le [catalogue](examples/quickstart/03_simple_shop.titus) traite un nom de produit avec une apostrophe. Dans la [commande signée](examples/quickstart/04_orders_with_signature.titus), trois tentatives aboutissent à une seule vente. La [boutique](titus/apps/shop/) utilise un client et un serveur locaux avec des clés temporaires. Tu dois voir `applied`, deux fois `replay`, HTTP 403 pour le message modifié, HTTP 409 pour la réutilisation conflictuelle du numéro de commande, puis `8` carnets restants. Les paiements réels et le déploiement restent à traiter séparément.
 
-**[Mesures de la 0.14](comparison/results/0.14.md)**
-
-Sur une même machine Linux, quatre clients ont transmis des commandes signées et leurs répétitions en HTTP local. Sur neuf essais appariés, le débit médian passe de 962 à 1 012 requêtes/s en configuration SQLite habituelle. Avec WAL et la synchronisation complète, il atteint 1 578 requêtes/s. Chaque vente produit deux envois. Le temps par commande avec une pièce jointe signée de 128 Kio baisse de 8,9 %. Pour la petite commande isolée avec démarrage du programme, le gain reste incertain. La [comparaison complète](comparison/results/0.14.md) précise les autres plateformes, les données brutes et les limites des mesures.
-
 ### Ajouter un panier
 
 Deux carnets et un stylo coûtent 1 480 centimes. Les deux listes suivent le même ordre de produits. Enregistre ces lignes dans un fichier et lance-le avec `./bin/titus run`.
@@ -219,7 +209,7 @@ print dot(column(cart, "units"), column(cart, "cents"))
 
 Ce second programme donne aussi `1480`. La fonction `column` fournit une copie indépendante d’une colonne d’entiers. La fonction `dot` additionne les produits des valeurs de même position. Elle contrôle les longueurs, les multiplications et chaque somme intermédiaire. TITUS signale les erreurs de type, les champs inconnus et les différences de longueur.
 
-### Nouveautés de cette version expérimentale
+### Fonctionnement du moteur
 
 - La boutique réutilise les requêtes SQLite privées sur chaque connexion. Le [test de boutique](bench/shop.titus) livre chaque commande deux fois pour 5 000 commandes distinctes. Le stock et le reçu restent dans la même transaction.
 - Pour les requêtes entières admissibles, chaque colonne dispose de son propre tableau contigu. Le compilateur conserve les enregistrements ordinaires quand le programme peut partager, modifier, retourner ou indexer le résultat.
@@ -257,19 +247,16 @@ Le compilateur reconnaît un total initialisé à zéro, suivi immédiatement d�
 
 ### Reconstruire et tester sous Linux
 
-Le compilateur fourni et les programmes Linux natifs demandent une glibc compatible. Les essais ont été réalisés sur Debian 13 x86-64. Les six noyaux AVX2 sont précompilés. Le programme vérifie le processeur et revient au calcul scalaire contrôlé en C si nécessaire. LLVM sert uniquement à compiler ces six noyaux arithmétiques. Le générateur natif direct, la cible C11 et l’interpréteur restent disponibles.
-
-Pour reconstruire depuis les sources, prévois GNU Make, GCC, binutils, un shell POSIX et ses utilitaires, OpenSSL 3.5 ou supérieur avec les en-têtes de développement, zlib et SQLite 3. La distribution autonome utilise aussi les bibliothèques statiques OpenSSL, zlib et Zstandard. La construction avec LLVM utilise `libLLVM.so.19.1`. Le compilateur, ses essais principaux et les démos fonctionnent sans Python ni Rust. Les comparaisons privées ont leurs propres dépendances. Pour régénérer le manuel hors ligne, utilise `node packaging/manual.cjs` avec Pandoc installé. La conversion reste écrite en TITUS. Les modèles d’export de projets et le studio web 0.7 sont hors de cette archive.
+Prévois GNU Make, GCC, binutils, OpenSSL 3.5+ avec ses en-têtes de développement, SQLite et zlib. Le kit autonome utilise [SQLite vérifié](vendor/) et les bibliothèques statiques OpenSSL, zlib et Zstandard. La construction LLVM x86-64 demande aussi `libLLVM.so.19.1`. Les tests multiplateformes facultatifs utilisent Node.js. La construction portable `make test` utilise SQLite du système.
 
 ```sh
 make test
 make isolated
-make LLVM=1 test
-make LLVM=1 parity
-make LLVM=1 packed
-make vector-test
-make frame-test
-make docs-test
+# Linux x86-64
+test -f vendor/sqlite3.c || sh vendor/get.sh
+make -j3 LLVM=1 -C selfhost test packed
+cp -R selfhost/build/packed/* .
+make docs-test vector-test frame-test
+TITUS_TEST_CLI="$PWD/bin/titus" sh selfhost/tests/parity.sh llvm
+./bin/titus demo shop
 ```
-
-La reconstruction portable utilise le SQLite du système. La distribution autonome reprend le [code C vérifié](vendor/) de SQLite 3.55.0 et les options de la version publique Linux x86-64. Les outils reconstruits se trouvent dans `selfhost/build/bin/` ou `selfhost/build/packed/bin/`. Le compilateur fourni est conservé. Voir les [mesures](bench/README.md), les [sources du compilateur](selfhost/src/), le [moteur C](selfhost/runtime/), la [spécification](selfhost/spec.json), la [licence MIT](LICENSE) et les [notices des dépendances](licenses/).

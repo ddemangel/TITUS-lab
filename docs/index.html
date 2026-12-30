@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>TITUS 0.14.0-dev · Manuel / Manual</title>
+<title>TITUS 0.15.0 · Manuel / Manual</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#142d40;background:#f9faf7;font:16px/1.65 system-ui,sans-serif}
 header{background:#102e40;color:#effbf9}header>div,#wrap{max-width:1220px;margin:auto;padding:0 4vw}
@@ -31,7 +31,7 @@ th,td{border-bottom:1px solid #cfdddc;padding:12px;vertical-align:top}th{backgro
 @media(max-width:780px){pre{white-space:pre-wrap;overflow-wrap:anywhere}#wrap{display:block}aside{position:static;padding:18px 0 0}nav{display:flex;gap:4px;overflow:auto;padding:10px 0}nav b,#title{display:none}nav a{white-space:nowrap;background:#ecf0ee}main{padding-top:15px}th,td{padding:9px;font-size:14px}td code{font-size:13px}header>div{min-height:60px}}
 @media print{aside,header,button{display:none}#wrap{display:block}main{padding:0}article[hidden]{display:block}pre{white-space:pre-wrap}}
 </style></head>
-<body><header><div><a id="brand" href="#fr-start">TITUS</a><span class="ver">0.14.0-dev</span><span id="title">Manuel hors ligne</span>
+<body><header><div><a id="brand" href="#fr-start">TITUS</a><span class="ver">0.15.0</span><span id="title">Manuel hors ligne</span>
 <div class="lang"><a lang="fr" data-lang="fr" href="#fr-start">FR</a><a lang="en" data-lang="en" href="#en-start">EN</a></div></div></header>
 <div id="wrap"><aside><input type="search" autocomplete="off" placeholder="Rechercher une commande…" aria-label="Recherche"><div id="counter" role="status"></div><nav></nav></aside>
 <main><p id="empty" hidden></p><div lang="fr" class="book"><article data-id="start" data-group="Premiers pas"><div class="kicker">Premiers pas</div><h2>Essayer TITUS</h2><p class="lead">Choisis un exemple, enregistre son fichier dans le dossier du kit et lance-le dans ton terminal.</p><pre><code>./bin/titus run 01_sign_message.titus</code></pre><p>Dans PowerShell, utilise <code>.\bin\titus.exe run 01_sign_message.titus</code>. Le premier exemple affiche <code>True</code> puis <code>False</code>. La signature ne correspond plus au message modifié.</p><p class="notice">Le navigateur affiche le code. TITUS l’exécute sur ta machine. Utilise des données de test.</p><details open><summary>Signer un message</summary><div class="file"><b>01_sign_message.titus</b><button type="button" class="save" data-file="01_sign_message.titus">Enregistrer ↓</button></div><pre><code># Sign the approval. Keep the private key in memory.
@@ -238,18 +238,30 @@ print answer
 <td>Passe par le compilateur C local et les bibliothèques de développement. Pour obtenir seulement la source C, utilise <code>emit FILE.titus -o APP.c</code>.</td>
 </tr>
 <tr class="odd">
+<td><code>emit FILE.titus --target llvm -o FILE.ll</code></td>
+<td>Écrit le module LLVM IR complet à partir des instructions vérifiées. L’émission fonctionne sans installation de LLVM.</td>
+</tr>
+<tr class="even">
+<td><code>build FILE.titus --target llvm -o APP</code></td>
+<td>Compile et vérifie le module sur Linux x86-64 avec le kit LLVM, LLVM 19, cc et les fichiers de développement SQLite, OpenSSL 3.5+ et zlib. L’application générée utilise le moteur natif et les bibliothèques système.</td>
+</tr>
+<tr class="odd">
+<td><code>serve_lines(handler)</code></td>
+<td>Exige <code>allow input "stdin"</code>. Au niveau principal, appelle une fonction texte vers texte par ligne UTF-8 non vide terminée par LF ou CRLF. La fin de fichier arrête la boucle. Une ligne tronquée, un octet nul ou un UTF-8 invalide arrêtent le programme. Limite de 1 Mio par ligne dans chaque sens. Renvoie un texte sans saut de ligne et évite les affichages supplémentaires. L’état du programme persiste. Isole les clients de niveaux de confiance différents. <a href="../titus/apps/orders/lines.titus">Exemple</a></td>
+</tr>
+<tr class="even">
 <td><code>parallel -j 4 A.titus B.titus</code></td>
 <td>Vérifie tous les programmes avant de démarrer. Les limites vont de 1 à 16 processus et de 1 à 256 fichiers. Les résultats suivent l’ordre des arguments. Seules les lectures et les bases privées en mémoire sont permises. Une erreur de processus fait échouer le groupe.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>convert FILE --to titus</code></td>
 <td>Accepte le sous-ensemble commun TITUS, Python et Rust. Pour exporter, choisis <code>python</code> ou <code>rust</code> avec éventuellement <code>-o FILE</code>. Les projets complets peuvent nécessiter les modèles séparés. Les programmes hors périmètre sont refusés.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>demo stock</code>, <code>orders</code>, <code>batch</code>, <code>database</code>, <code>api</code>, <code>stream</code>, <code>shop</code></td>
 <td>Exécute une démonstration installée. Les exemples HTTP démarrent leur propre serveur local pour un nombre limité de requêtes. Les fichiers sont temporaires.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>spec --json</code>, <code>--version</code></td>
 <td>Affiche les métadonnées et exemples, ou la version. Réserve <code>self</code> à l’amorçage du compilateur depuis des sources de confiance.</td>
 </tr>
@@ -336,18 +348,18 @@ print total([10, 4])</code></pre>
 <li><code>allow listen</code> et <code>serve_json(origin, handler, count)</code> ouvrent une écoute locale. Avec zéro, le serveur continue à servir. Le gestionnaire reçoit la méthode, le chemin et le corps JSON. Un enregistrement avec <code>status</code> et <code>data</code> fixe le statut HTTP. <a href="../titus/apps/api/server.titus">Serveur</a></li>
 <li>En HTTPS, la permission et la configuration de l’opérateur doivent correspondre sur le protocole, l’adresse et le port. Le moteur authentifie les deux parties. Le gestionnaire reçoit l’empreinte du certificat client dans <code>request.peer</code> et le rôle attribué dans <code>request.role</code>. Ces champs sont absents en HTTP simple. <a href="../selfhost/tests/identity.titus">Exemple avec identités</a> · <a href="#secrets">Configuration</a></li>
 </ul>
-</article><article data-id="install" data-group="Déploiement"><div class="kicker">Déploiement</div><h2>Premier lancement</h2><p>Extrais tout le kit privé dans un nouveau dossier. Garde <code>bin</code> et <code>lib</code> ensemble. Lance <code>./bin/titus --version</code> puis <code>./bin/titus demo shop</code>. Dans PowerShell, utilise <code>.\bin\titus.exe</code>. Tu dois voir une vente, deux reprises, deux requêtes refusées et huit carnets restants. Chaque démo utilise un projet temporaire. Pour conserver les données, copie <a href="../titus/apps/database/">l’exemple de base de données</a> dans un dossier accessible en écriture. Lance ces commandes pour importer puis relire les données dans deux processus.</p>
+</article><article data-id="install" data-group="Déploiement"><div class="kicker">Déploiement</div><h2>Premier lancement</h2><p>Extrais tout le kit dans un nouveau dossier. Garde <code>bin</code> et <code>lib</code> ensemble. Lance <code>./bin/titus --version</code> puis <code>./bin/titus demo shop</code>. Dans PowerShell, utilise <code>.\bin\titus.exe</code>. Tu dois voir une vente, deux reprises, deux requêtes refusées et huit carnets restants. Chaque démo utilise un projet temporaire. Pour conserver les données, copie <a href="../titus/apps/database/">l’exemple de base de données</a> dans un dossier accessible en écriture. Lance ces commandes pour importer puis relire les données dans deux processus.</p>
 <pre class="sh"><code>./bin/titus run titus/apps/database/import.titus
 ./bin/titus run titus/apps/database/list.titus</code></pre>
 <ul>
-<li><strong>Linux x86-64.</strong> Le kit cible Debian 13. Depuis le dépôt privé reconstruit avec les fichiers compilés à la racine, <code>sh packaging/debian.sh</code> crée le paquet local. Utilise l’archive autonome si un autre programme occupe déjà <code>/usr/bin/titus</code>. Installer le paquet dans les dossiers système demande des droits d’administration.</li>
-<li><strong>Apple Silicon.</strong> L’archive est déplaçable. Le paquet local facultatif utilise <code>/usr/local/opt/titus-lab</code>. La préversion ne dispose ni de signature Developer ID ni de notarisation Apple. Respecte les règles de sécurité locales. En cas de blocage, reconstruis les sources vérifiées avec les outils de compilation Apple et OpenSSL 3.5 ou supérieur installé par Homebrew via <code>sh selfhost/desktop/build.sh</code>.</li>
+<li><strong>Linux x86-64.</strong> Le kit cible Debian 13. Depuis le dépôt reconstruit avec les fichiers compilés à la racine, <code>sh packaging/debian.sh</code> crée le paquet local. Utilise l’archive autonome si un autre programme occupe déjà <code>/usr/bin/titus</code>. Installer le paquet dans les dossiers système demande des droits d’administration.</li>
+<li><strong>Mac Intel &amp; Apple Silicon.</strong> L’archive est déplaçable. Le paquet local facultatif utilise <code>/usr/local/opt/titus</code>. Le paquet Mac ne dispose ni de signature Developer ID ni de notarisation Apple. Respecte les règles de sécurité locales. En cas de blocage, reconstruis les sources vérifiées avec les outils de compilation Apple et OpenSSL 3.5 ou supérieur installé par Homebrew via <code>sh selfhost/desktop/build.sh</code>.</li>
 <li><strong>Windows x64.</strong> Lance directement l’exécutable de l’archive. Dans le dossier extrait, <code>packaging/install-windows.ps1</code> copie le kit dans un nouveau répertoire versionné sous LocalAppData, vérifie la version et lance le stock. Le script conserve le PATH. Pour reconstruire, utilise MSYS2 UCRT64, GCC, OpenSSL 3.5 ou supérieur, SQLite et zlib. Lance <code>sh selfhost/desktop/build.sh</code> depuis la racine du dépôt.</li>
 <li>La compilation directe utilise le kit local. Le mode C11 demande un compilateur et les bibliothèques de développement compatibles. Sur Mac, la liaison cherche la bibliothèque statique OpenSSL de Homebrew sous <code>/opt/homebrew</code>. Sous Windows, place GCC UCRT64 dans un PATH de confiance. Compile sur la machine cible.</li>
 </ul>
 </article><article data-id="secrets" data-group="Déploiement"><div class="kicker">Déploiement</div><h2>Fichiers secrets</h2><p>L’opérateur peut fournir le mot de passe des clés privées via <code>TITUS_KEY_PASSWORD_FILE</code>. Il faut 32 octets aléatoires encodés sur 64 caractères hexadécimaux minuscules. Une fin de ligne LF ou CRLF est acceptée. Garde ce fichier à l’écart du programme, du dépôt, des démos et de la sauvegarde des clés chiffrées. Sous POSIX, réserve l’accès au propriétaire du processus, dans un répertoire privé, sur un fichier ordinaire à lien unique, sans lien symbolique. Sous Windows, utilise un fichier NTFS avec pour propriétaire l’utilisateur du processus et une liste de contrôle d’accès protégée, explicite et limitée à ce compte. Configure les droits avant d’écrire le mot de passe. Les droits hérités ou partagés provoquent un refus.</p>
 <p>Choisis une seule source de mot de passe. La variable historique <code>TITUS_KEY_PASSWORD</code> reste compatible. Restreins l’accès aux processus et aux journaux. Prévois séparément la gestion centralisée, la rotation, les sauvegardes et la reprise après incident. Avant une rotation, vérifie que les anciennes clés restent récupérables. Le moteur relit la source à chaque opération sur une clé persistante. Réserve les démos aux données jetables.</p>
-</article><article data-id="http" data-group="Déploiement"><div class="kicker">Déploiement</div><h2>HTTP et TLS</h2><p><strong>Essayer le HTTPS natif.</strong> Sous Linux ou macOS avec OpenSSL 3, lance <code>sh deploy/test-native-tls.sh</code> à la racine du kit extrait. Le script génère des certificats temporaires dans un dossier privé, démarre le <a href="../selfhost/tests/identity.titus">serveur</a> et utilise le client natif avec deux identités. Le résultat attendu est <code>buyer 200</code> puis <code>reader 403</code>. Le script supprime les clés à la fin. Sous Windows, le laboratoire vérifie ces rôles avec <code>python comparison/https.py platforms/windows-x86_64/bin/titus.exe</code> après compilation native.</p>
+</article><article data-id="http" data-group="Déploiement"><div class="kicker">Déploiement</div><h2>HTTP et TLS</h2><p><strong>Essayer le HTTPS natif.</strong> Sous Linux ou macOS avec OpenSSL 3, lance <code>sh deploy/test-native-tls.sh</code> à la racine du kit extrait. Le script génère des certificats temporaires dans un dossier privé, démarre le <a href="../selfhost/tests/identity.titus">serveur</a> et utilise le client natif avec deux identités. Le résultat attendu est <code>buyer 200</code> puis <code>reader 403</code>. Le script supprime les clés à la fin.</p>
 <p><strong>Configurer un service isolé.</strong> Déclare l’origine exacte avec <code>allow listen "https://127.0.0.1:8765"</code> ou <code>allow network "https://127.0.0.1:8765"</code>. HTTP et HTTPS demandent des autorisations distinctes. Configure les valeurs suivantes en dehors des sources.</p>
 <div class="scroll"><table>
 <thead>
@@ -387,58 +399,39 @@ print total([10, 4])</code></pre>
 <p><strong>Relais facultatif.</strong></p>
 <p>Les clients et serveurs TITUS restent limités à <code>127.0.0.1</code>. Le <a href="../deploy/nginx.conf">profil nginx</a> écoute sur le port local 9443 et relaie les appels vers 8765. Il exige un certificat signé par l’autorité configurée. L’application reste responsable des rôles et de l’autorisation des commandes. Un autre processus du même espace réseau peut joindre directement le serveur interne. Isole cet espace avant d’envisager une entrée extérieure.</p>
 <p>Sur une machine Linux de test isolée avec nginx, OpenSSL, curl et les deux ports libres, lance <code>sh deploy/test-tls.sh</code>. Le script génère des certificats temporaires, vérifie la configuration, exige le refus d’une requête sans certificat puis contrôle une écriture et une lecture authentifiées. Il supprime ses fichiers à la fin. La limite HTTP par défaut est de 1 Mio. <code>TITUS_HTTP_MAX_BYTES</code> accepte de 1 024 à 16 777 216 octets. La limite <code>client_max_body_size</code> du relais s’applique séparément. Évalue la mémoire cumulée des requêtes, les délais, le renouvellement des certificats et les journaux avant tout changement.</p>
-</article><article data-id="isolation" data-group="Déploiement"><div class="kicker">Déploiement</div><h2>Isolation des processus</h2><p><code>allow</code> vérifie les ressources au niveau du langage. Pour ajouter une frontière Linux, lance <code>sh deploy/test-container.sh</code> depuis les sources privées sur l’hôte de compilation avec Docker et le kit compilé. Le test utilise un compte non privilégié, un système de fichiers en lecture seule, sans réseau externe ni capacités supplémentaires, avec une limite de 256 Mio, un processeur et 32 processus. Le <a href="../deploy/job.yaml">Job Kubernetes</a> suppose une image privée préchargée et désactive les jetons du compte de service. Aucun déploiement sur cluster n’a été réalisé. Prévois une politique réseau et un environnement d’exécution appropriés. Ces contrôles seuls restent insuffisants pour un service public exécutant du code inconnu.</p>
-</article><article data-id="platforms" data-group="Suivi"><div class="kicker">Suivi</div><h2>Plateformes et limites</h2><p>Les tests 0.14 contrôlent les envois concurrents de commandes signées, les conflits, le stock, la persistance des reçus et le redémarrage. Le TLS 1.3 natif est testé avec des identités temporaires. Six calculs entiers utilisent LLVM sous Linux x86-64 compatible. Les autres opérations conservent les chemins natif, C11 et interprété existants.</p>
-<p>La critique mélange trois générations. La préversion publique 0.10, la 0.12 privée et cette branche ont des capacités différentes. Le laboratoire 0.12 exécutait déjà des programmes sur <a href="https://github.com/ddemangel/TITUS-lab/actions/runs/52586376333">des machines natives</a> après compilation croisée des versions de bureau. Avec la 0.13, chaque système construit et exécute son propre kit.</p>
+</article><article data-id="isolation" data-group="Déploiement"><div class="kicker">Déploiement</div><h2>Isolation des processus</h2><p><code>allow</code> vérifie les ressources au niveau du langage. Pour ajouter une frontière Linux, lance <code>sh deploy/test-container.sh</code> depuis les sources sur l’hôte de compilation avec Docker et le kit compilé. Le test utilise un compte non privilégié, un système de fichiers en lecture seule, sans réseau externe ni capacités supplémentaires, avec une limite de 256 Mio, un processeur et 32 processus. Le <a href="../deploy/job.yaml">Job Kubernetes</a> suppose une image privée préchargée et désactive les jetons du compte de service. Aucun déploiement sur cluster n’a été réalisé. Prévois une politique réseau et un environnement d’exécution appropriés. Ces contrôles seuls restent insuffisants pour un service public exécutant du code inconnu.</p>
+</article><article data-id="platforms" data-group="Suivi"><div class="kicker">Suivi</div><h2>Plateformes et limites</h2><p>Si le fournisseur ne peut pas dupliquer une clé privée, un seul fil traite la file avec cette clé. Chaque message conserve son propre contexte de signature ou de déchiffrement.</p>
 <div class="scroll"><table>
 <thead>
 <tr class="header">
-<th>Sujet</th>
-<th>Progrès et limites</th>
+<th>Cible</th>
+<th>Distribution et prérequis</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>SQLite et concurrence</td>
-<td>Les trois systèmes utilisent des fichiers persistants, des paramètres nommés et des reçus. Une connexion conserve un seul fil propriétaire. Linux teste quatre rédacteurs indépendants et les reprises. Les lots cryptographiques utilisent plusieurs fils. La commande <code>parallel</code> exécute des programmes séparés en lecture seule. La concurrence générale avec état partagé reste à concevoir.</td>
+<td>Linux x86-64</td>
+<td>Debian 13. Natif direct, C11, interprétation et LLVM AOT. La cible LLVM facultative demande les bibliothèques de développement du système. Les noyaux AVX2 vérifient séparément le processeur.</td>
 </tr>
 <tr class="even">
-<td>Fonctions de bureau</td>
-<td>Les bibliothèques natives assurent les clés OpenSSL, la signature, la vérification, le chiffrement, la persistance, Base64 et zlib. Des scénarios ciblés passent dans l’interpréteur, en natif et en C11. Linux conserve une couverture historique plus large. Mac Intel, Linux ARM, les partages réseau et les chemins Windows hors de la page de codes locale restent à vérifier.</td>
+<td>Linux ARM64</td>
+<td>Debian 13. Compilation native, interprétation, C11 et émission LLVM IR.</td>
 </tr>
 <tr class="odd">
-<td>HTTP et HTTPS</td>
-<td>Boucle locale. Le moteur gère 16 connexions entrantes et exécute les traitements successivement. Le TLS mutuel associe une empreinte client à un rôle après validation de la chaîne. Le programme décide de chaque action. Pas d’accès Internet général, d’annuaire utilisateur, de connexion par mot de passe ni de révocation automatique.</td>
+<td>macOS Intel et Apple Silicon</td>
+<td>Deux kits natifs. C11 nécessite les outils Apple et OpenSSL via Homebrew. Choisis l’architecture adaptée. Sans Developer ID ni notarisation.</td>
 </tr>
 <tr class="even">
-<td>Erreurs et nombres</td>
-<td>Les opérations protégées peuvent remonter jusqu’au bloc de récupération de l’appelant en libérant les variables locales. Les calculs refusent les pertes de précision. Les listes mixtes utilisent des valeurs JSON. Les objets JSON acceptent l’ajout et le retrait de champs. Les structures typées restent fixes. Certaines erreurs système ou de bibliothèque interrompent encore le programme.</td>
-</tr>
-<tr class="odd">
-<td>Compatibilité</td>
-<td>Le contrôle des colonnes sur une sauvegarde fermée est rétabli. La conversion de sources couvre le sous-ensemble commun. L’ancien bytecode, WASI et Studio ont des modèles d’exécution distincts et ne sont pas inclus.</td>
-</tr>
-<tr class="even">
-<td>Édition et essais</td>
-<td>La <a href="https://github.com/ddemangel/TITUS/blob/v0.10.1/playground/app.js">démo web publique</a> utilise JavaScript et SQLite en WebAssembly. Python figure dans ses instructions. Play exécute le compilateur installé via l’entrée standard ou une sélection VS Code. Vim reconnaît les fichiers et colore le code. La démo hébergée reste inchangée.</td>
-</tr>
-<tr class="odd">
-<td>Production</td>
-<td>Fichier de mot de passe, paquet Debian privé, installateur de développement Mac, copie locale Windows, conteneur testé et manifeste Kubernetes. La signature d’éditeur, la notarisation, les registres de paquets, la gestion centralisée des secrets et les essais sur un cluster restent à traiter.</td>
-</tr>
-<tr class="even">
-<td>Format direct</td>
-<td>Le moteur choisit une zone de 256 Kio pour les petits programmes compatibles. Le format complet accepte 8 Mio de code et de littéraux. L’entrée reste limitée à 16 Mio et les contraintes de registres et de chaîne de compilation continuent de s’appliquer.</td>
-</tr>
-<tr class="odd">
-<td>Documentation</td>
-<td>La référence bilingue couvre les commandes, les types, le déploiement, les tests et les limites. Le <a href="#start">manuel hors ligne</a> propose une recherche et des exemples à exécuter. Il reste à publier un site de documentation séparé.</td>
+<td>Windows x64</td>
+<td>Construction native UCRT64. C11 nécessite une installation compatible de GCC. Sans signature de distribution.</td>
 </tr>
 </tbody>
 </table></div>
+<p>Garde le compilateur et ses bibliothèques ensemble. Les formats 15-D01 et 15-S01 remplacent les anciens kits. Le mode direct incorpore le moteur et les chemins résolus. Chaque plateforme peut produire du code LLVM IR. La compilation intégrée de ce code cible les applications Linux x86-64. Le compilateur se reconstruit toujours par C et par génération native directe.</p>
+<p>HTTPS authentifie les clients locaux par certificat. L’application contrôle les rôles pour chaque action. Jusqu’à 16 clients peuvent transmettre des données simultanément. Le traitement et les accès à une connexion SQLite restent séquentiels. <code>allow</code> applique les règles du langage. Isole le code non fiable au niveau du système. Certaines erreurs système restent fatales. Les structures typées conservent leurs champs fixes.</p>
 </article><article data-id="links" data-group="Suivi"><div class="kicker">Suivi</div><h2>Références</h2><p><a href="https://www.sqlite.org/c3ref/deserialize.html">SQLite read-only deserialization</a> · <a href="https://www.sqlite.org/pragma.html#pragma_table_xinfo">SQLite column metadata</a> · <a href="https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_verify_client">nginx TLS</a> · <a href="https://docs.docker.com/engine/containers/run/">Docker</a> · <a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/">Kubernetes</a> · <a href="https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-DSA/">OpenSSL ML-DSA</a> · <a href="https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-KEM/">OpenSSL ML-KEM</a> · <a href="https://sqlite.org/wal.html">SQLite WAL</a> · <a href="https://sqlite.org/pragma.html#pragma_synchronous">SQLite synchronous</a> · <a href="https://docs.openssl.org/3.5/man3/SSL_CTX_set_verify/">OpenSSL TLS</a> · <a href="https://docs.openssl.org/3.5/man3/X509_VERIFY_PARAM_set_flags/">OpenSSL IP</a> · <a href="https://docs.openssl.org/3.5/man7/EVP_KDF-HKDF/">OpenSSL HKDF</a></p>
 <h3 id="github-linguist">GitHub Linguist</h3>
-<p>La rubrique Languages dépend du registre externe de GitHub. Tu peux concevoir le langage seul. Pour faire reconnaître une extension de sources comme <code>.titus</code>, Linguist demande au moins 2 000 fichiers indexés sur l’année, hors forks, répartis entre différents auteurs et projets. Les résultats concentrés chez un seul auteur peuvent être filtrés. Publier des bibliothèques utiles, aider les premiers utilisateurs et recueillir des exemples indépendants apportera des preuves d’usage. Le compilateur C généré est déclaré comme tel et les sources conservent leurs véritables extensions.</p>
+<p>Les sources du compilateur conservent leur extension <code>.titus</code>. Le résumé GitHub dépend de la reconnaissance par Linguist. Consulte les <a href="../selfhost/src/">sources du langage</a>.</p>
 </article></div><div lang="en" class="book" hidden><article data-id="start" data-group="Get started"><div class="kicker">Get started</div><h2>Try TITUS</h2><p class="lead">Pick a sample, save it in the kit directory and run it in your terminal.</p><pre><code>./bin/titus run 01_sign_message.titus</code></pre><p>In PowerShell, use <code>.\bin\titus.exe run 01_sign_message.titus</code>. The first example prints <code>True</code> then <code>False</code>. The signature no longer matches the edited message.</p><p class="notice">The browser displays the code. TITUS runs it on your machine. Use test data.</p><details open><summary>Sign a message</summary><div class="file"><b>01_sign_message.titus</b><button type="button" class="save" data-file="01_sign_message.titus">Save file ↓</button></div><pre><code># Sign the approval. Keep the private key in memory.
 author = signing_keys()
 message = &quot;Approve 2 notebooks&quot;
@@ -643,18 +636,30 @@ print answer
 <td>Generate C and invoke a compatible host compiler with the link kit. For C source alone use <code>emit FILE.titus -o APP.c</code>.</td>
 </tr>
 <tr class="odd">
+<td><code>emit FILE.titus --target llvm -o FILE.ll</code></td>
+<td>Write a complete LLVM IR module from checked instructions. No LLVM installation is needed for emission.</td>
+</tr>
+<tr class="even">
+<td><code>build FILE.titus --target llvm -o APP</code></td>
+<td>Compile and verify LLVM IR on Linux x86-64 with the LLVM-enabled kit, LLVM 19, cc, SQLite, OpenSSL 3.5+ and zlib development files. The generated application links the native runtime and system libraries.</td>
+</tr>
+<tr class="odd">
+<td><code>serve_lines(handler)</code></td>
+<td>Requires <code>allow input "stdin"</code>. At top level, call a text-to-text handler once per complete nonempty UTF-8 input line (LF or CRLF). EOF ends the loop. A partial final line, NUL or malformed UTF-8 is fatal. Input and output have a 1 MiB limit per line. Return text without CR or LF and avoid extra prints. Application state persists between calls. Use a separate process per trust boundary. <a href="../titus/apps/orders/lines.titus">Example</a></td>
+</tr>
+<tr class="even">
 <td><code>parallel -j 4 A.titus B.titus</code></td>
 <td>Check all inputs, then run at most 4 workers. The allowed range is 1–16 processes and 1–256 files. Results follow argument order. Grants are limited to reads and private memory databases. A worker failure fails the group.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>convert FILE --to titus</code></td>
 <td>Accept the portable subset of TITUS, Python or Rust. For exports, choose <code>python</code> or <code>rust</code> and an optional <code>-o FILE</code>. Generated projects may require separate templates. The converter rejects unsupported programs.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>demo stock</code>, <code>orders</code>, <code>batch</code>, <code>database</code>, <code>api</code>, <code>stream</code>, <code>shop</code></td>
 <td>Run an installed sample. HTTP demos start their own finite loopback server. Their files live in a temporary directory.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>spec --json</code>, <code>--version</code></td>
 <td>Print metadata and examples, or the compiler version. Reserve <code>self</code> for trusted compiler bootstraps.</td>
 </tr>
@@ -741,18 +746,18 @@ print total([10, 4])</code></pre>
 <li><code>allow listen</code> and <code>serve_json(origin, handler, count)</code> use a local listener. A count of zero keeps serving. The handler receives method, path and JSON body. A record with fields <code>status</code> and <code>data</code> selects the HTTP status. <a href="../titus/apps/api/server.titus">Server</a></li>
 <li>For HTTPS, the grant and the operator configuration must agree on scheme, IP and port. The runtime authenticates both peers. The handler gets a client certificate fingerprint in <code>request.peer</code> and an operator-assigned role in <code>request.role</code>. These fields are absent over plain HTTP. <a href="../selfhost/tests/identity.titus">Identity handler</a> · <a href="#secrets">Configuration</a></li>
 </ul>
-</article><article data-id="install" data-group="Deployment"><div class="kicker">Deployment</div><h2>First run</h2><p>Extract the entire private kit to a fresh folder. Keep <code>bin</code> and <code>lib</code> together. From that folder run <code>./bin/titus --version</code> and <code>./bin/titus demo shop</code>. In PowerShell use <code>.\bin\titus.exe</code>. One new sale, two replays, two rejected requests and eight notebooks remaining are the expected results. Each demo uses a temporary project. For lasting data copy <a href="../titus/apps/database/">the database example</a> to a writable directory and run the importer, then the reader. Both commands below use the same project files.</p>
+</article><article data-id="install" data-group="Deployment"><div class="kicker">Deployment</div><h2>First run</h2><p>Extract the entire kit to a fresh folder. Keep <code>bin</code> and <code>lib</code> together. From that folder run <code>./bin/titus --version</code> and <code>./bin/titus demo shop</code>. In PowerShell use <code>.\bin\titus.exe</code>. One new sale, two replays, two rejected requests and eight notebooks remaining are the expected results. Each demo uses a temporary project. For lasting data copy <a href="../titus/apps/database/">the database example</a> to a writable directory and run the importer, then the reader. Both commands below use the same project files.</p>
 <pre class="sh"><code>./bin/titus run titus/apps/database/import.titus
 ./bin/titus run titus/apps/database/list.titus</code></pre>
 <ul>
-<li><strong>Linux x86-64.</strong> The packed build targets Debian 13. From a checked private source tree with the packed files at its root, <code>sh packaging/debian.sh</code> builds a local package. Use the extracted kit if another executable already owns <code>/usr/bin/titus</code>. The package uses the system directory and requires administrator access to install.</li>
-<li><strong>Apple Silicon.</strong> The portable kit is relocatable. The optional local package installs to <code>/usr/local/opt/titus-lab</code>. The development build lacks a Developer ID signature and Apple notarization. Follow local security policy. If installation is blocked, rebuild the reviewed sources with Apple command line tools and Homebrew OpenSSL 3.5 or newer using <code>sh selfhost/desktop/build.sh</code>.</li>
+<li><strong>Linux x86-64.</strong> The packed build targets Debian 13. From a checked source tree with the packed files at its root, <code>sh packaging/debian.sh</code> builds a local package. Use the extracted kit if another executable already owns <code>/usr/bin/titus</code>. The package uses the system directory and requires administrator access to install.</li>
+<li><strong>Mac Intel &amp; Apple Silicon.</strong> The portable kit is relocatable. The optional local package installs to <code>/usr/local/opt/titus</code>. The Mac build lacks a Developer ID signature and Apple notarization. Follow local security policy. If installation is blocked, rebuild the reviewed sources with Apple command line tools and Homebrew OpenSSL 3.5 or newer using <code>sh selfhost/desktop/build.sh</code>.</li>
 <li><strong>Windows x64.</strong> Run the portable EXE directly. In the extracted tree, <code>packaging/install-windows.ps1</code> copies the kit to a new versioned folder below LocalAppData, checks the version and runs the stock example. No PATH change is needed. Native source builds use MSYS2 UCRT64, GCC, OpenSSL 3.5+, SQLite and zlib. Run <code>sh selfhost/desktop/build.sh</code> from the repository root.</li>
 <li>A direct build uses its local native kit. The optional C11 route needs the matching compiler, headers and development libraries. On Mac the link step looks for the Homebrew static OpenSSL library under <code>/opt/homebrew</code>. On Windows use the UCRT64 GCC directory on a trusted PATH. Build each target on its intended machine.</li>
 </ul>
-</article><article data-id="secrets" data-group="Deployment"><div class="kicker">Deployment</div><h2>Secret files</h2><p>A trusted operator can supply the private-key password through <code>TITUS_KEY_PASSWORD_FILE</code>. The file contains 32 random bytes encoded as exactly 64 lowercase hexadecimal characters. One LF or CRLF is accepted at the end. Store the file outside the program, repository, temporary demo and backup of the encrypted keys. On POSIX use a private directory, the process owner, no group or other permissions, one regular file link, and no symbolic link. On Windows, use an NTFS file with an explicit, protected access list for the process user and the same user as owner. Provision it before writing the value. Inherited or shared entries are rejected. The <a href="https://github.com/ddemangel/TITUS-lab/blob/ffb57c9769ede84b1ee73b08d0228d04c5008bc0/comparison/acceptance.py">private test</a> uses a transient fixture. No password is included.</p>
+</article><article data-id="secrets" data-group="Deployment"><div class="kicker">Deployment</div><h2>Secret files</h2><p>A trusted operator can supply the private-key password through <code>TITUS_KEY_PASSWORD_FILE</code>. The file contains 32 random bytes encoded as exactly 64 lowercase hexadecimal characters. One LF or CRLF is accepted at the end. Store the file outside the program, repository, temporary demo and backup of the encrypted keys. On POSIX use a private directory, the process owner, no group or other permissions, one regular file link, and no symbolic link. On Windows, use an NTFS file with an explicit, protected access list for the process user and the same user as owner. Provision it before writing the value. Inherited or shared entries are rejected. The <a href="../selfhost/tests/applications.cjs">key storage test</a> uses a transient fixture. No password is included.</p>
 <p>Set exactly one password source. The earlier <code>TITUS_KEY_PASSWORD</code> environment variable remains available for compatibility. Restrict process access and logs. File permissions do not replace a secret manager, rotation, backup and incident procedures. Before rotation, test that the previous keys remain recoverable. The runtime reads the selected source on each key operation. Keep production credentials away from all demos.</p>
-</article><article data-id="http" data-group="Deployment"><div class="kicker">Deployment</div><h2>HTTP and TLS</h2><p><strong>Run the native example.</strong> On Linux or macOS with OpenSSL 3 available, run <code>sh deploy/test-native-tls.sh</code> from the extracted kit. It generates short-lived test certificates in a private directory, starts the <a href="../selfhost/tests/identity.titus">server</a> and connects twice with the native client. Expect <code>buyer 200</code> and <code>reader 403</code>. The credentials disappear on exit. On Windows the private source tests run the same roles through <code>python comparison/https.py platforms/windows-x86_64/bin/titus.exe</code> after the native build.</p>
+</article><article data-id="http" data-group="Deployment"><div class="kicker">Deployment</div><h2>HTTP and TLS</h2><p><strong>Run the native example.</strong> On Linux or macOS with OpenSSL 3 available, run <code>sh deploy/test-native-tls.sh</code> from the extracted kit. It generates short-lived test certificates in a private directory, starts the <a href="../selfhost/tests/identity.titus">server</a> and connects twice with the native client. Expect <code>buyer 200</code> and <code>reader 403</code>. The credentials disappear on exit.</p>
 <p><strong>Configure an isolated service.</strong> Give the program one exact <code>allow listen "https://127.0.0.1:8765"</code> or <code>allow network "https://127.0.0.1:8765"</code> grant. HTTP and HTTPS have separate grants. Configure the following values outside the source.</p>
 <div class="scroll"><table>
 <thead>
@@ -792,58 +797,39 @@ print total([10, 4])</code></pre>
 <p><strong>Optional proxy.</strong></p>
 <p><code>127.0.0.1</code> is the network boundary for TITUS clients and servers. Use a remote access gateway only after separate authorization. The private <a href="../deploy/nginx.conf">nginx profile</a> listens on loopback port 9443 and forwards to 8765. It requires a certificate issued by a configured client CA. This verifies client certificates. Role checks and authorization of each order remain application responsibilities. Other local processes can reach the backend if they share its network namespace. Isolate that namespace before attaching an external listener.</p>
 <p>Run <code>sh deploy/test-tls.sh</code> on an isolated Linux test host with nginx, OpenSSL and curl installed and those two ports available. The script creates disposable certificates, checks the configuration, rejects a request without a client certificate, then verifies an authenticated POST and GET. It removes its temporary directory on exit. The default HTTP message limit is 1 MiB. <code>TITUS_HTTP_MAX_BYTES</code> accepts a decimal value from 1,024 to 16,777,216 inclusive. The proxy’s <code>client_max_body_size</code> is an independent ceiling. Review concurrent memory consumption, timeouts, certificate renewal and log policy before changing either.</p>
-</article><article data-id="isolation" data-group="Deployment"><div class="kicker">Deployment</div><h2>Process isolation</h2><p><code>allow</code> checks resource use in the language. For an additional Linux boundary use <code>sh deploy/test-container.sh</code> from the private source tree on the build host with Docker and the packed output. It tests a non-root identity with read-only files, no external network, no added privileges, dropped capabilities, 256 MiB of memory, one CPU and 32 processes. A local <a href="../deploy/job.yaml">Kubernetes Job</a> is provided for inspection. It expects a preloaded private image and disables service account tokens. It has not been applied to a cluster. Supply a namespace-level network policy and a suitable runtime before use. These controls alone are insufficient for a public untrusted-code service.</p>
-</article><article data-id="platforms" data-group="Status"><div class="kicker">Status</div><h2>Platforms and limits</h2><p>The 0.14 suite verifies concurrent deliveries of signed orders, conflict detection, stock, persistent receipts and restart. Native TLS 1.3 tests use disposable client identities. Six integer operations use LLVM on compatible Linux x86-64 systems. Other operations retain the existing native, C11 and interpreter paths.</p>
-<p>The external review mixes three generations. The 0.10 public preview, the 0.12 private build and this branch have different capabilities. The previous lab already ran programs on <a href="https://github.com/ddemangel/TITUS-lab/actions/runs/52586376333">native machines</a> after cross-compiling the desktop kits. In 0.13 the three hosts build and run their own kits. This distinction matters when diagnosing missing functionality.</p>
-<div class="scroll"><table>
+</article><article data-id="isolation" data-group="Deployment"><div class="kicker">Deployment</div><h2>Process isolation</h2><p><code>allow</code> checks resource use in the language. For an additional Linux boundary use <code>sh deploy/test-container.sh</code> from the source tree on the build host with Docker and the packed output. It tests a non-root identity with read-only files, no external network, no added privileges, dropped capabilities, 256 MiB of memory, one CPU and 32 processes. A local <a href="../deploy/job.yaml">Kubernetes Job</a> is provided for inspection. It expects a preloaded private image and disables service account tokens. It has not been applied to a cluster. Supply a namespace-level network policy and a suitable runtime before use. These controls alone are insufficient for a public untrusted-code service.</p>
+</article><article data-id="platforms" data-group="Status"><div class="kicker">Status</div><h2>Platforms and limits</h2><div class="scroll"><table>
 <thead>
 <tr class="header">
-<th>Topic</th>
-<th>What changed and where the boundary remains</th>
+<th>Target</th>
+<th>Distribution and requirements</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>SQLite and workers</td>
-<td>Persistent local files, named bindings and receipts on all three hosts. Each database retains one owning thread. Four independent writers and retry receipts are exercised on Linux. Batch operations use worker threads, and <code>parallel</code> runs separate read-only programs. General shared-state concurrency remains outside the language.</td>
+<td>Linux x86-64</td>
+<td>Debian 13. Direct native, C11, interpreter and LLVM AOT. The optional LLVM path requires system development packages. AVX2 kernels check CPU support separately.</td>
 </tr>
 <tr class="even">
-<td>Desktop operations</td>
-<td>OpenSSL key generation, signing, verification, encryption, key persistence, Base64 and zlib use native libraries. The test matrix exercises the interpreter, native images and C11 on selected workloads. Linux has wider historical coverage. Mac Intel, Linux ARM, network shares and Windows path encodings beyond the host code page remain unverified.</td>
+<td>Linux ARM64</td>
+<td>Debian 13. Native build, interpreter, C11 and LLVM IR output.</td>
 </tr>
 <tr class="odd">
-<td>HTTP and HTTPS</td>
-<td>Loopback origins only. The runtime multiplexes 16 incoming connections and invokes handlers serially. Native mutual TLS uses pinned client certificate fingerprints after chain verification. The program still decides each action. No general Internet access, user directory, password login or automatic revocation.</td>
+<td>macOS Intel and Apple Silicon</td>
+<td>Separate native kits. C11 needs the Apple tools and Homebrew OpenSSL. Use the correct processor architecture. No Developer ID or notarization.</td>
 </tr>
 <tr class="even">
-<td>Errors and numbers</td>
-<td>Checked operations can propagate to a caller's catch block via normal function cleanup. Exact arithmetic rejects excess precision. Mixed lists use JSON values. JSON objects can acquire and lose fields at runtime. Typed record layouts remain fixed. Some library and system errors still exit.</td>
-</tr>
-<tr class="odd">
-<td>Historical compatibility</td>
-<td>Restored the closed-backup layout check. Portable source conversion has a shared subset. The old bytecode engine, WASI and Studio have separate execution models and are not bundled.</td>
-</tr>
-<tr class="even">
-<td>Editor and playground</td>
-<td>The <a href="https://github.com/ddemangel/TITUS/blob/v0.10.1/playground/app.js">public web demo</a> uses JavaScript and SQLite WebAssembly. Python appears in its instructions. Local Play now runs the installed compiler through stdin or a VS Code selection. Vim includes file detection and highlighting. The hosted demo has not been replaced.</td>
-</tr>
-<tr class="odd">
-<td>Production</td>
-<td>Password files, a private package for Debian, a Mac development installer, a Windows folder installer, a container test and a Kubernetes manifest. Signing identities, notarization, registry publication, a managed secret service and actual cluster testing remain outside this build.</td>
-</tr>
-<tr class="even">
-<td>Direct format</td>
-<td>Two prelinked image sizes. A 256 KiB code region is used when possible. The full format permits 8 MiB of code and literals. Larger sources remain subject to the 16 MiB input limit, compiler register limits and toolchain constraints.</td>
-</tr>
-<tr class="odd">
-<td>Documentation</td>
-<td>This bilingual reference documents the CLI, native data model, deployment, tests and open limits. The <a href="#start">offline manual</a> includes search and runnable examples. No public documentation service was deployed.</td>
+<td>Windows x64</td>
+<td>UCRT64 native build. C11 requires a matching GCC installation. No publisher signature.</td>
 </tr>
 </tbody>
 </table></div>
+<p>Keep matching compiler and runtime files together. The 15-D01 and 15-S01 formats replace older kits. Direct builds embed the runtime and resolved resource paths. Each platform can emit IR. The integrated LLVM object builder targets Linux x86-64 applications. Self-hosting continues through C and direct native compilation.</p>
+<p>When a provider cannot duplicate a private key, the batch queue keeps a single owner of that key. Signatures and decryption still use a separate context per message.</p>
+<p>HTTPS authenticates local clients by certificate. The handler decides which roles may perform an action. Up to 16 simultaneous clients can send data. Application handlers and each SQLite connection remain single-owner. <code>allow</code> enforces language rules. Use operating system isolation for untrusted code. Some system errors remain fatal. Typed layouts remain fixed.</p>
 </article><article data-id="links" data-group="Status"><div class="kicker">Status</div><h2>References</h2><p><a href="https://www.sqlite.org/c3ref/deserialize.html">SQLite read-only deserialization</a> · <a href="https://www.sqlite.org/pragma.html#pragma_table_xinfo">SQLite column metadata</a> · <a href="https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_verify_client">nginx TLS</a> · <a href="https://docs.docker.com/engine/containers/run/">Docker</a> · <a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/">Kubernetes</a> · <a href="https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-DSA/">OpenSSL ML-DSA</a> · <a href="https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-KEM/">OpenSSL ML-KEM</a> · <a href="https://sqlite.org/wal.html">SQLite WAL</a> · <a href="https://sqlite.org/pragma.html#pragma_synchronous">SQLite synchronous</a> · <a href="https://docs.openssl.org/3.5/man3/SSL_CTX_set_verify/">OpenSSL TLS</a> · <a href="https://docs.openssl.org/3.5/man3/X509_VERIFY_PARAM_set_flags/">OpenSSL IP</a> · <a href="https://docs.openssl.org/3.5/man7/EVP_KDF-HKDF/">OpenSSL HKDF</a></p>
 <h3 id="github-linguist">GitHub Linguist</h3>
-<p>The GitHub sidebar uses an <a href="https://github.com/github-linguist/linguist/blob/main/lib/linguist/languages.yml">upstream language registry</a>. A repository setting cannot register TITUS. For a common source extension, the <a href="https://github.com/github-linguist/linguist/blob/main/CONTRIBUTING.md">contribution criteria</a> require at least 2,000 files indexed over the last year, excluding forks, and genuine distribution across unrelated owners and projects. Owner-heavy results can be filtered. Track adoption by independent users and maintain an editor grammar. The generated bootstrap is marked as generated. Source files keep their genuine extensions.</p>
+<p>The compiler sources keep their <code>.titus</code> extension. GitHub’s language summary depends on Linguist support. See <a href="../selfhost/src/">the language sources</a>.</p>
 </article></div></main></div>
 <script>(function reader(){
   const one = selector => document.querySelector(selector)

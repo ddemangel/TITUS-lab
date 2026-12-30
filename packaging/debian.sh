@@ -19,7 +19,6 @@ Architecture: amd64
 Maintainer: TITUS project <titus@localhost.invalid>
 Depends: libc6 (>= 2.41)
 Suggests: gcc, libllvm19, libssl-dev (>= 3.5), libsqlite3-dev, zlib1g-dev
-Conflicts: titus-lab
 Description: TITUS native compiler
  Compiler, command-line tools, prelinked runtimes and bundled examples.
 END

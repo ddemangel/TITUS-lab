@@ -1,7 +1,7 @@
 author = signing_keys()
 recipient = encryption_keys()
-data = ["été", "東京", "hello", "A5", "", "7"]
-other = ["été", "Kyoto", "hello", "A5", "", "9"]
+data = ["été", "東京", "hello", "A5", "", "7", "abc", "A6", "nine", "ten", "11", "12", "13", "14", "15", "16", "17"]
+other = ["été", "Kyoto", "hello", "A5", "", "9", "abc", "A6", "changed", "ten", "11", "12", "13", "14", "15", "16", "17"]
 for each workers in [1, 2, 4]
   proofs = sign_many(data, author.private, workers)
   ok = verify_many(data, proofs, author.public, workers)

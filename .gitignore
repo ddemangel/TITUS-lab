@@ -1,5 +1,4 @@
 /selfhost/build/
-/comparison/target/
 /bin/
 /lib/
 /vendor/sqlite3.c
@@ -8,4 +7,3 @@
 *.db
 *.db-journal
 *.pem
-*.pyc

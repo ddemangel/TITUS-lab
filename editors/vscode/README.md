@@ -2,7 +2,7 @@
 
 ## English
 
-Open this folder as a local development extension. In a trusted workspace, set `titus.executable` to the absolute path of the private CLI. Keep its adjacent distribution intact. Select TITUS in a new buffer. Type `print 0.1 + 0.2`, then use **TITUS: Play selection or buffer locally**. The output panel should show `0.3`. Select a complete program to run only that section. Play reads the current text via standard input, with a five-second timeout and a one MiB output buffer per stream. The ordinary run and build commands operate on saved files.
+Open this folder as a local development extension. In a trusted workspace, set `titus.executable` to the absolute path of the CLI. Keep its adjacent distribution intact. Select TITUS in a new buffer. Type `print 0.1 + 0.2`, then use **TITUS: Play selection or buffer locally**. The output panel should show `0.3`. Select a complete program to run only that section. Play reads the current text via standard input, with a five-second timeout and a one MiB output buffer per stream. The ordinary run and build commands operate on saved files.
 
 ## Français
 

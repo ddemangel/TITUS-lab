@@ -1,4 +1,4 @@
-# TITUS 0.14.0-dev · Reference / Référence
+# TITUS 0.15.0 · Reference / Référence
 
 [English](#english) · [Français](#français) · [Specification / Spécification](../selfhost/spec.json) · [Sources](../selfhost/src/) · [Examples / Exemples](../examples/)
 
@@ -16,6 +16,9 @@ Start with `bin/titus demo stock` or `bin/titus.exe demo stock`. A program uses 
 | `run FILE.titus` | Check and execute the typed instructions. Resolve declared resources beside the source. |
 | `build FILE.titus -o APP` | Generate a native executable for the installed kit. Choose a new output name. Programs embed the resolved resource paths and the runtime. Rebuild on the intended host after relocating resources or upgrading the runtime. |
 | `build FILE.titus --target c11 -o APP` | Generate C and invoke a compatible host compiler with the link kit. For C source alone use `emit FILE.titus -o APP.c`. |
+| `emit FILE.titus --target llvm -o FILE.ll` | Write a complete LLVM IR module from checked instructions. No LLVM installation is needed for emission. |
+| `build FILE.titus --target llvm -o APP` | Compile and verify LLVM IR on Linux x86-64 with the LLVM-enabled kit, LLVM 19, cc, SQLite, OpenSSL 3.5+ and zlib development files. The generated application links the native runtime and system libraries. |
+| `serve_lines(handler)` | Requires `allow input "stdin"`. At top level, call a text-to-text handler once per complete nonempty UTF-8 input line (LF or CRLF). EOF ends the loop. A partial final line, NUL or malformed UTF-8 is fatal. Input and output have a 1 MiB limit per line. Return text without CR or LF and avoid extra prints. Application state persists between calls. Use a separate process per trust boundary. [Example](../titus/apps/orders/lines.titus) |
 | `parallel -j 4 A.titus B.titus` | Check all inputs, then run at most 4 workers. The allowed range is 1–16 processes and 1–256 files. Results follow argument order. Grants are limited to reads and private memory databases. A worker failure fails the group. |
 | `convert FILE --to titus` | Accept the portable subset of TITUS, Python or Rust. For exports, choose `python` or `rust` and an optional `-o FILE`. Generated projects may require separate templates. The converter rejects unsupported programs. |
 | `demo stock`, `orders`, `batch`, `database`, `api`, `stream`, `shop` | Run an installed sample. HTTP demos start their own finite loopback server. Their files live in a temporary directory. |
@@ -82,6 +85,9 @@ Démarre avec `bin/titus demo stock` ou `bin/titus.exe demo stock`. Écris en UT
 | `run FILE.titus` | Vérifie et exécute les instructions typées. Les chemins déclarés sont résolus à côté de la source. |
 | `build FILE.titus -o APP` | Construit un exécutable avec le moteur et les chemins résolus. Choisis un nouveau nom. Recompile sur la machine cible après un déplacement des données ou une mise à jour du moteur. |
 | `build FILE.titus --target c11 -o APP` | Passe par le compilateur C local et les bibliothèques de développement. Pour obtenir seulement la source C, utilise `emit FILE.titus -o APP.c`. |
+| `emit FILE.titus --target llvm -o FILE.ll` | Écrit le module LLVM IR complet à partir des instructions vérifiées. L’émission fonctionne sans installation de LLVM. |
+| `build FILE.titus --target llvm -o APP` | Compile et vérifie le module sur Linux x86-64 avec le kit LLVM, LLVM 19, cc et les fichiers de développement SQLite, OpenSSL 3.5+ et zlib. L’application générée utilise le moteur natif et les bibliothèques système. |
+| `serve_lines(handler)` | Exige `allow input "stdin"`. Au niveau principal, appelle une fonction texte vers texte par ligne UTF-8 non vide terminée par LF ou CRLF. La fin de fichier arrête la boucle. Une ligne tronquée, un octet nul ou un UTF-8 invalide arrêtent le programme. Limite de 1 Mio par ligne dans chaque sens. Renvoie un texte sans saut de ligne et évite les affichages supplémentaires. L’état du programme persiste. Isole les clients de niveaux de confiance différents. [Exemple](../titus/apps/orders/lines.titus) |
 | `parallel -j 4 A.titus B.titus` | Vérifie tous les programmes avant de démarrer. Les limites vont de 1 à 16 processus et de 1 à 256 fichiers. Les résultats suivent l’ordre des arguments. Seules les lectures et les bases privées en mémoire sont permises. Une erreur de processus fait échouer le groupe. |
 | `convert FILE --to titus` | Accepte le sous-ensemble commun TITUS, Python et Rust. Pour exporter, choisis `python` ou `rust` avec éventuellement `-o FILE`. Les projets complets peuvent nécessiter les modèles séparés. Les programmes hors périmètre sont refusés. |
 | `demo stock`, `orders`, `batch`, `database`, `api`, `stream`, `shop` | Exécute une démonstration installée. Les exemples HTTP démarrent leur propre serveur local pour un nombre limité de requêtes. Les fichiers sont temporaires. |

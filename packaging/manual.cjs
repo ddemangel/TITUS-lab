@@ -21,7 +21,6 @@ function convert(input){
   return html.replaceAll('<table>', '<div class="scroll"><table>').replaceAll('</table>', '</table></div>')
     .replaceAll('href="deploy.md"', 'href="#secrets"')
     .replaceAll('href="index.html"', 'href="#start"')
-    .replaceAll('href="../comparison/acceptance.py"', 'href="https://github.com/ddemangel/TITUS-lab/blob/ffb57c9769ede84b1ee73b08d0228d04c5008bc0/comparison/acceptance.py"')
 }
 function page(lang){
   const fr = lang === 'fr'
