@@ -113,6 +113,12 @@ function hostCall(dest, name, args, slots)
   if name == "zNextHttp"
     dest.obj = zNextHttp(slots[args[0]].obj, slots[args[1]].n)
     return true
+  if name == "zLine"
+    dest.obj = zHandle(zLine())
+    return true
+  if name == "zLineReply"
+    dest.n = truth(zLineReply(zView(slots[args[0]].obj)))
+    return true
   if name == "zListen"
     dest.obj = zListen(zView(slots[args[0]].obj), slots[args[1]].n)
     return true

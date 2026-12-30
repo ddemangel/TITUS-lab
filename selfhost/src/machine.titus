@@ -514,8 +514,11 @@ function capabilities(app, target)
     ensure(split > 0, "invalid permission")
     scope = zSlice(grant, 0, split)
     resource = zSlice(grant, split + 1, zSize(grant))
-    if scope == "listen" or scope == "network"
-      ensure(zOrigin(resource, scope == "listen"), "permission requires a loopback origin")
+    if scope == "listen" or scope == "network" or scope == "input"
+      if scope == "input"
+        ensure(resource == "stdin", "invalid input permission")
+      else
+        ensure(zOrigin(resource, scope == "listen"), "permission requires a loopback origin")
       client = client or scope == "network"
       server = server or scope == "listen"
     else
@@ -540,6 +543,8 @@ function capabilities(app, target)
           ensure(source.name == "text" and source.out == op.args[0] and locate(bindings, scope + " " + source.data) > 0, "permission denied for lowered file operation")
         if has(" zGet zStart zMany zStream ", " " + op.data + " ")
           ensure(client, "missing network permission")
+        if op.data == "zLine" or op.data == "zLineReply"
+          ensure(locate(app.allowed, "input stdin") >= 0, "missing stdin permission")
         if op.data == "zListen"
           ensure(server, "missing listener permission")
   return len(bindings) > 0

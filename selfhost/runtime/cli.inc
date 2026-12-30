@@ -96,3 +96,48 @@ N r_zEndDemo(void){
     return 1;
 }
 #endif
+
+/* EOF during an incomplete frame must not create a transaction. */
+Obj *r_zLine(void){
+    Obj *line=rt_string("");
+    char buf[4096];
+    size_t n=0;
+    for(;;){
+        int c=fgetc(stdin);
+        if(c==EOF){
+            if(ferror(stdin)||line->len||n)fail("incomplete input record");
+            return line;
+        }
+        if(c=='\r'){
+            if(fgetc(stdin)!='\n')fail("invalid record separator");
+            c='\n';
+        }
+        if(c=='\n')break;
+        if(!c||line->len+(N)n>=1048576)fail("invalid or oversized record");
+        buf[n++]=(char)c;
+        if(n==sizeof buf){extend_text(line,buf,n);n=0;}
+    }
+    if(n)extend_text(line,buf,n);
+    if(!line->len||!pack_utf8((unsigned char*)line->bytes,line->len))fail("expected a nonempty UTF-8 record");
+    return line;
+}
+N r_zLineReply(Obj *s){
+    if(s->len>1048576||memchr(s->bytes,'\r',s->len)||memchr(s->bytes,'\n',s->len))
+        fail("reply must fit on one line");
+    rt_print(s);
+    if(fflush(stdout))fail("cannot flush reply");
+    return 1;
+}
+Obj *r_zIrBytes(Obj *s){
+    static const char digits[]="0123456789ABCDEF";
+    Obj *out=rt_string("");
+    for(N i=0;i<=s->len;i++){
+        unsigned char c=i<s->len?(unsigned char)s->bytes[i]:0;
+        if(c>=32&&c<=126&&c!='"'&&c!='\\')extend_text(out,s->bytes+i,1);
+        else{
+            char esc[3]={'\\',digits[c>>4],digits[c&15]};
+            extend_text(out,esc,3);
+        }
+    }
+    return out;
+}

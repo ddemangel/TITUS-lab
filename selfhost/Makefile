@@ -1,10 +1,10 @@
 CC ?= cc
 CFLAGS ?= -O2
-PREFIX ?= $(HOME)/.local/opt/titus-0.14.0-dev
+PREFIX ?= $(HOME)/.local/opt/titus-0.15.0
 BUILD := build
 KIT := build/lib/titus
 CLI := build/bin/titus
-PARTS := scan types library expr sql flow check emit vm convert import machine demo main
+PARTS := scan types library expr sql flow check emit llvm vm convert import machine demo main
 SOURCES := ../titus/core/parse.titus $(addprefix src/,$(addsuffix .titus,$(PARTS)))
 NATIVE := runtime sql once range pack transport crypto keys
 LIBC := $(addprefix ../titus/native/,$(addsuffix .c,$(NATIVE)))
@@ -51,7 +51,7 @@ build/llvm-aot: runtime/llvm_aot.c
 	$(CC) -std=c11 -O2 $< $(LLVM_LIB) -o $@
 
 build/squares.o: runtime/squares.ll build/llvm-aot
-	build/llvm-aot $< $@
+	build/llvm-aot $< $@ --avx2
 
 $(KIT)/rt.o: runtime/rt.c $(KIT)/rt.h $(LIBC) $(RUNTIME_HEADERS) Makefile build/squares.o build/.mode-$(LLVM)
 	$(CC) $(CPPFLAGS) -std=c11 $(CFLAGS) -ffunction-sections -fdata-sections -DTITUS_LLVM_AVX2 -I../titus/native -c $< -o build/rt-core.o
@@ -106,6 +106,12 @@ $(HOST_KIT): runtime/image.c $(KIT)/rt.o build/mkkit $(RUNTIME_HEADERS)
 	build/mkkit build/host $@.new
 	mv $@.new $@
 
+ifeq ($(LLVM),1)
+$(KIT)/llvm-aot: build/llvm-aot
+	mkdir -p $(KIT)
+	cp $< $@
+bootstrap: $(KIT)/llvm-aot
+endif
 bootstrap: build/stage2 $(KIT)/demo.titus $(HOST_KIT)
 	rm -f build/stage3.c
 	build/stage2 self build/compiler.titus -o build/stage3.c
@@ -143,7 +149,7 @@ install: verify
 	install -m 755 $(CLI) "$(DESTDIR)$(PREFIX)/bin/titus"
 	install -m 644 $(KIT)/rt.o $(KIT)/rt.h $(KIT)/demo.titus $(HOST_KIT) "$(DESTDIR)$(PREFIX)/lib/titus/"
 	sh tests/assets.sh "$(DESTDIR)$(PREFIX)/lib/titus"
-	if test -d $(KIT)/ports; then cp -R $(KIT)/ports "$(DESTDIR)$(PREFIX)/lib/titus/"; fi
+	if test "$(LLVM)" = 1; then install -m 755 $(KIT)/llvm-aot "$(DESTDIR)$(PREFIX)/lib/titus/"; fi
 
 clean:
 	rm -rf build
@@ -168,10 +174,11 @@ PACK_LINK := -Wl,-z,pack-relative-relocs -Wl,-Bstatic
 PACK_END := -Wl,-Bdynamic -ldl -lm -pthread
 .PHONY: packed
 packed: verify build/sqlite355.o
-	test "$(TARGET)" = linux-x86_64
+	test "$(TARGET)" = linux-x86_64 || test "$(TARGET)" = linux-arm64
 	mkdir -p $(PACK)/bin $(PACK_KIT)
 	cp $(KIT)/rt.o $(KIT)/rt.h $(KIT)/demo.titus $(PACK_KIT)/
 	sh tests/assets.sh $(PACK_KIT)
+	if test "$(LLVM)" = 1; then cp $(KIT)/llvm-aot $(PACK_KIT)/; else rm -f $(PACK_KIT)/llvm-aot; fi
 	$(CC) -std=c11 -O2 -s -Iruntime runtime/image.c $(KIT)/rt.o build/sqlite355.o \
 	    $(PACK_LINK) -lssl -lcrypto -lz -lzstd $(PACK_END) -o build/full
 	$(CC) -std=c11 -O2 -s -Iruntime -DTITUS_SMALL runtime/image.c $(KIT)/rt.o build/sqlite355.o \

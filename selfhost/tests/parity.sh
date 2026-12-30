@@ -19,7 +19,7 @@ build_case(){
     case "$mode" in
       run) : ;;
       direct) PATH=/no-tools "$T" build "$1.titus" -o "$1.exe" ;;
-      c11) "$T" build "$1.titus" --target c11 -o "$1.exe" ;;
+      c11|llvm) "$T" build "$1.titus" --target "$mode" -o "$1.exe" ;;
       arm64) PATH=/no-tools "$T" build "$1.titus" --target linux-arm64 -o "$1.exe" ;;
       *) exit 2 ;;
     esac

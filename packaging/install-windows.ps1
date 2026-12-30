@@ -1,5 +1,5 @@
 # Extract the portable archive first. Copies to a new versioned folder only.
-param([string]$Destination = (Join-Path $env:LOCALAPPDATA 'Programs\TITUS-lab\0.14.0-dev'))
+param([string]$Destination = (Join-Path $env:LOCALAPPDATA 'Programs\TITUS-lab\0.15.0'))
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
 if (Test-Path -LiteralPath $Destination) { throw 'Choose a new installation directory.' }
@@ -11,7 +11,7 @@ if (Test-Path -LiteralPath (Join-Path $Root 'notices')) {
     Copy-Item -Recurse -LiteralPath (Join-Path $Root 'notices') -Destination $Destination
 }
 $Compiler = Join-Path $Destination 'bin\titus.exe'
-if ((& $Compiler --version) -ne 'TITUS 0.14.0-dev' -or $LASTEXITCODE -ne 0) { throw 'Unexpected installation' }
+if ((& $Compiler --version) -ne 'TITUS 0.15.0' -or $LASTEXITCODE -ne 0) { throw 'Unexpected installation' }
 & $Compiler demo stock
 if ($LASTEXITCODE -ne 0) { throw 'Stock example failed' }
 Write-Output $Compiler

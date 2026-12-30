@@ -13,7 +13,7 @@ trap 'rm -rf "$d"' EXIT
 t="$PWD/platforms/$platform/bin/titus"
 src="$PWD/titus/apps/stock/main.titus"
 expected="$PWD/selfhost/tests/expected/app-stock.txt"
-test "$("$t" --version)" = "TITUS 0.14.0-dev"
+test "$("$t" --version)" = "TITUS 0.15.0"
 test "$("$t" spec --json)" = "$(cat selfhost/spec.json)"
 "$t" check "$src" --json | grep -Fx '{"ok":true,"diagnostics":[]}'
 "$t" demo stock >"$d/demo"

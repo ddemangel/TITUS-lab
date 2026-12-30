@@ -1,0 +1,25 @@
+# One complete UTF-8 message per line. Each order has its own new keys.
+# This is a local round-trip test. The sender receives no signing key or proof.
+allow input "stdin"
+allow database ":memory:"
+db = database(":memory:")
+db sql
+  CREATE TABLE orders (id INTEGER PRIMARY KEY, box TEXT NOT NULL)
+
+function accept(message)
+  sender = signing_keys()
+  recipient = encryption_keys()
+  proof = sign(message, sender.private)
+  ensure(verify(message, proof, sender.public), "signature rejected")
+  ensure(not verify(message + "0", proof, sender.public), "modified order accepted")
+  box = encrypt(message, recipient.public)
+  db sql
+    INSERT OR REPLACE INTO orders (id, box) VALUES (1, {box})
+  saved = db sql
+    SELECT box FROM orders WHERE id = 1
+  ensure(len(saved) == 1, "order missing")
+  plain = decrypt(saved[0].box, recipient.private)
+  ensure(plain == message, "round trip failed")
+  return plain
+
+serve_lines(accept)

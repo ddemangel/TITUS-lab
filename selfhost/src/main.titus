@@ -1,6 +1,6 @@
 # CLI, target selection and project layout are part of the TITUS program.
 function helpText()
-  print "TITUS 0.14.0-dev"
+  print "TITUS 0.15.0"
   print "  titus demo [orders|stock|batch|shop|api|stream|database]"
   print "  titus spec --json     titus check - --json"
   print "  titus [run|check] FILE.titus"
@@ -8,10 +8,12 @@ function helpText()
   print "  titus build FILE.titus [--target TARGET] -o EXECUTABLE"
   print "  titus parallel -j N FILE.titus FILE.titus ..."
   print "  titus check FILE.titus [--against BACKUP.db] [--json]"
-  print "  targets: linux-x86_64 linux-arm64 macos-x86_64 macos-arm64 windows-x86_64 c11"
+  print "  targets: linux-x86_64 linux-arm64 macos-x86_64 macos-arm64 windows-x86_64 c11 llvm"
   print "  titus emit FILE.titus [-o FILE.c]"
+  print "  titus emit FILE.titus --target llvm [-o FILE.ll]"
+  print "  titus build FILE.titus --target llvm -o APP    Linux x86-64 with LLVM 19"
   print "  titus convert FILE --to titus|python|rust [-o FILE | --project DIR]"
-  print "  Python/Rust --project requires the optional ports directory from the source release."
+  print "  Foreign project exports require separately supplied adapters. No adapters are bundled."
   print "  titus self COMPILER.titus -o SEED.c   (trusted compiler source only)"
   return true
 
@@ -26,7 +28,7 @@ function originOf(path)
 function project(folder, code, target)
   kit = zAssets() + "/ports/"
   if target != "titus"
-    ensure(zLoad(kit + "LICENSE") != "", "install export support with make ports")
+    ensure(zLoad(kit + "LICENSE") != "", "external conversion adapters are missing")
   zMkdir(folder)
   if target == "titus"
     return zSave(folder + "/main.titus", code)
@@ -138,7 +140,7 @@ function command(args)
   if jsonMode
     zDiagnostic()
   if action == "--version" or action == "-V"
-    print "TITUS 0.14.0-dev"
+    print "TITUS 0.15.0"
     return true
   if action == "--help" or action == "help" or action == "-h"
     return helpText()
@@ -184,9 +186,14 @@ function command(args)
     execute(app, app.procs[0], [blank()])
     return true
   if action == "emit"
+    if len(args) >= 5 and args[3] == "--target" and args[4] == "llvm"
+      return writeResult(args, 5, generateIR(app), "c")
     return writeResult(args, 3, generate(app), "c")
   if len(args) == 7 and args[3] == "--target" and args[5] == "-o"
     ensure(action == "self" or action == "build", "unexpected target")
+    if args[4] == "llvm"
+      ensure(action == "build" and zHost() == "linux-x86_64", "LLVM build requires the Linux x86-64 application kit")
+      return zBuildIR(generateIR(app), args[6])
     if args[4] == "c11"
       return buildNative(app, args[6])
     return direct(app, args[4], args[6])

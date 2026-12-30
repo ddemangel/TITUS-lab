@@ -27,6 +27,7 @@ titus/apps/budget/main.titus	accepted	{"ok":true,"diagnostics":[]}
 titus/apps/database/import.titus	accepted	{"ok":true,"diagnostics":[]}
 titus/apps/database/list.titus	accepted	{"ok":true,"diagnostics":[]}
 titus/apps/meter/main.titus	accepted	{"ok":true,"diagnostics":[]}
+titus/apps/orders/lines.titus	accepted	{"ok":true,"diagnostics":[]}
 titus/apps/orders/main.titus	accepted	{"ok":true,"diagnostics":[]}
 titus/apps/outbox/before.titus	accepted	{"ok":true,"diagnostics":[]}
 titus/apps/outbox/main.titus	accepted	{"ok":true,"diagnostics":[]}

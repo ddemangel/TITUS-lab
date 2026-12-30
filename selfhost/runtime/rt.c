@@ -806,6 +806,7 @@ N r_zMkdir(Obj *p) {
     return 1;
 }
 #ifdef _WIN32
+N r_zBuildIR(Obj *s,Obj *dest){fail("LLVM build requires Linux x86-64");return 0;}
 N r_zBuild(Obj *src, Obj *dest, N a,N b,N c){
     Obj *kit = r_zAssets();
     int ok = win_build(kit->bytes,src->bytes,(size_t)src->len,dest->bytes);
@@ -820,7 +821,14 @@ static char *path_join(const char *a, const char *b) {
     snprintf(p, n, "%s/%s", a, b);
     return p;
 }
-N r_zBuild(Obj *source, Obj *dest, N sqlite, N crypto, N compression) {
+static int build_wait(pid_t child) {
+    if(child<=0)return 0;
+    int status=0;
+    pid_t got;
+    do { got=waitpid(child,&status,0); } while(got<0 && errno==EINTR);
+    return got==child && WIFEXITED(status) && WEXITSTATUS(status)==0;
+}
+static N build_files(Obj *source, Obj *dest, N sqlite, N crypto, N compression,int ir) {
     Obj *kit = r_zAssets();
     char *runtime = path_join(kit->bytes, "rt.o");
     char *folder = strdup(dest->bytes);
@@ -837,20 +845,31 @@ N r_zBuild(Obj *source, Obj *dest, N sqlite, N crypto, N compression) {
     char *work = path_join(parent, ".titus-XXXXXX");
     if (!mkdtemp(work))
         fail("cannot create build directory");
-    char *src = path_join(work, "program.c"), *out = path_join(work, "program");
+    char *src = path_join(work, ir?"program.ll":"program.c"), *out = path_join(work, "program");
+    char *object=path_join(work,"program.o");
+    char *helper=path_join(kit->bytes,"llvm-aot");
     int fd = open(src, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
     FILE *stream = fd < 0 ? NULL : fdopen(fd, "wb");
-    int ok = 0, status = 0;
+    int ok = 0;
     if (stream) {
         ok = fwrite(source->bytes, 1, (size_t)source->len, stream) == (size_t)source->len;
         if (fclose(stream) != 0)
             ok = 0;
     } else if (fd >= 0)
         close(fd);
+    if(ok && ir){
+        pid_t worker=fork();
+        if(worker==0){
+            execl(helper,helper,src,object,(char *)NULL);
+            perror("llvm-aot");
+            _exit(127);
+        }
+        ok=build_wait(worker);
+    }
     if (ok) {
         pid_t child = fork();
         if (child == 0) {
-            char *argv[18] = {"cc", "-std=c11", "-O2", "-I", kit->bytes, src, runtime};
+            char *argv[20] = {"cc", "-std=c11", "-O2", "-I", kit->bytes, ir?object:src, runtime};
             int n = 7;
             argv[n++] = "-pthread";
 #ifdef __APPLE__
@@ -876,15 +895,13 @@ N r_zBuild(Obj *source, Obj *dest, N sqlite, N crypto, N compression) {
             perror("cc");
             _exit(127);
         }
-        pid_t got = -1;
-        if (child > 0)
-            do {
-                got = waitpid(child, &status, 0);
-            } while (got < 0 && errno == EINTR);
-        ok = child > 0 && got == child && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+        ok=build_wait(child);
     }
     int installed = ok && link(out, dest->bytes) == 0;
     unlink(src);
+    unlink(object);
+    free(object);
+    free(helper);
     unlink(out);
     rmdir(work);
     free(folder);
@@ -895,11 +912,13 @@ N r_zBuild(Obj *source, Obj *dest, N sqlite, N crypto, N compression) {
     free(parent);
     release(kit);
     if (!ok)
-        fail("C build failed; check cc and the TITUS link kit");
+        fail(ir?"LLVM build failed; check llvm-aot, LLVM 19, cc and the link kit":"C build failed; check cc and the TITUS link kit");
     if (!installed)
         fail("choose a new output file on a writable filesystem");
     return 1;
 }
+N r_zBuildIR(Obj *src,Obj *dest){return build_files(src,dest,1,1,1,1);}
+N r_zBuild(Obj *src,Obj *dest,N sql,N crypto,N zip){return build_files(src,dest,sql,crypto,zip,0);}
 #endif
 
 Obj *r_read_base64(Obj *path) {

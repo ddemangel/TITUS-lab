@@ -1,0 +1,293 @@
+# Typed application instructions to LLVM IR. Text never names a symbol.
+type IrUnit
+  declarations: list of text
+  constants: list of text
+  lines: list of text
+  serial: number
+
+function irType(k)
+  if objectType(k)
+    return "ptr"
+  return "i64"
+
+function irLine(u, line)
+  append(u.lines, "  " + line)
+  return true
+
+function irName(u, value)
+  u.serial = u.serial + 1
+  id = "%t" + text(u.serial)
+  irLine(u, id + " = " + value)
+  return id
+
+function irText(u, s)
+  symbol = "@literal" + text(len(u.constants))
+  append(u.constants, symbol + " = private unnamed_addr constant [" + text(zSize(s) + 1) + " x i8] c""" + zIrBytes(s) + """")
+  return symbol
+
+function irEmpty()
+  args = []
+  if false
+    append(args, "")
+  return args
+
+function irCall(u, kind, name, args)
+  if zFind(name, "fn", 0) != 0
+    types = []
+    for each arg in args
+      append(types, zSlice(arg, 0, zFind(arg, " ", 0)))
+    prototype = "declare " + kind + " @" + name + "(" + zGlue(types, ", ") + ")"
+    if locate(u.declarations, prototype) < 0
+      append(u.declarations, prototype)
+  callText = "call " + kind + " @" + name + "(" + zGlue(args, ", ") + ")"
+  if kind == "void"
+    irLine(u, callText)
+    return ""
+  return irName(u, callText)
+
+function irLoad(u, f, regNo)
+  return irName(u, "load " + irType(f.regs[regNo]) + ", ptr %s" + text(regNo))
+
+function irArgs(u, f, op)
+  args = irEmpty()
+  for each index in op.args
+    append(args, irType(f.regs[index]) + " " + irLoad(u, f, index))
+  return args
+
+function irStore(u, f, index, value)
+  dest = "ptr %s" + text(index)
+  if objectType(f.regs[index])
+    irCall(u, "void", "rt_put", [dest, "ptr " + value])
+  else
+    irLine(u, "store i64 " + value + ", " + dest)
+  return true
+
+function irMath(u, sign, a, b, line)
+  op = "sadd"
+  if sign == "-"
+    op = "ssub"
+  if sign == "*"
+    op = "smul"
+  pair = irCall(u, "{{ i64, i1 }}", "llvm." + op + ".with.overflow.i64", ["i64 " + a, "i64 " + b])
+  flag = irName(u, "extractvalue {{ i64, i1 }} " + pair + ", 1")
+  tag = text(u.serial)
+  irLine(u, "br i1 " + flag + ", label %overflow" + tag + ", label %ok" + tag)
+  append(u.lines, "overflow" + tag + ":")
+  irCall(u, "void", "rt_overflow", ["i32 " + text(line)])
+  irLine(u, "unreachable")
+  append(u.lines, "ok" + tag + ":")
+  return irName(u, "extractvalue {{ i64, i1 }} " + pair + ", 0")
+
+function irValue(u, f, op)
+  name = op.name
+  d = op.data
+  result = irType(f.regs[op.out])
+  if name == "number"
+    return d
+  if name == "boolean"
+    if d == "true"
+      return "1"
+    return "0"
+  if name == "text"
+    return irCall(u, "ptr", "rt_literal", ["ptr " + irText(u, d)])
+  if name == "call"
+    return irCall(u, result, "fn" + d, irArgs(u, f, op))
+  if name == "builtin"
+    return irCall(u, result, "r_" + d, irArgs(u, f, op))
+  if name == "list"
+    return irCall(u, "ptr", "rt_list", irEmpty())
+  if name == "copy"
+    value = irLoad(u, f, op.args[0])
+    if result == "ptr"
+      return irCall(u, "ptr", "rt_copy", ["ptr " + value])
+    return value
+  if name == "field"
+    return irCall(u, result, "rt_get_" + suffix(f, op.out), ["ptr " + irLoad(u, f, op.args[0]), "i64 " + d])
+  if name == "math" or name == "compare" or name == "not"
+    a = irLoad(u, f, op.args[0])
+    if name == "not"
+      return irName(u, "xor i64 " + a + ", 1")
+    b = irLoad(u, f, op.args[1])
+    if name == "math"
+      return irMath(u, d, a, b, op.line)
+    if f.regs[op.args[0]].name == "text"
+      eq = irCall(u, "i64", "rt_equal", ["ptr " + a, "ptr " + b])
+      if d == "!="
+        return irName(u, "xor i64 " + eq + ", 1")
+      return eq
+    predicates = ["eq", "ne", "slt", "sle", "sgt", "sge"]
+    idx = locate(["==", "!=", "<", "<=", ">", ">="], d)
+    ensure(idx >= 0, "unknown LLVM comparison")
+    pred = irName(u, "icmp " + predicates[idx] + " i64 " + a + ", " + b)
+    return irName(u, "zext i1 " + pred + " to i64")
+  if name == "index"
+    return irCall(u, result, "rt_get_" + suffix(f, op.out), irArgs(u, f, op))
+  if name == "format"
+    if d == "list"
+      d = "show_list"
+    return irCall(u, result, "rt_" + d, irArgs(u, f, op))
+  if name == "concat"
+    name = "join"
+  if name == "assert"
+    name = "ensure"
+  ensure(locate(["join", "ensure", "length", "range", "sum", "series"], name) >= 0, "missing LLVM operation " + name)
+  return irCall(u, result, "rt_" + name, irArgs(u, f, op))
+
+function irQuery(u, f, op)
+  name = op.name
+  dbArg = "i64 " + irLoad(u, f, op.args[0])
+  statement = "ptr " + irText(u, op.data)
+  if name == "hash"
+    irCall(u, "void", "rt_query", [statement])
+  else
+    irCall(u, "void", "rt_stmt", [dbArg, statement])
+  stop = len(op.args)
+  if name == "first"
+    stop = stop - 1
+  for each i in range(1, stop)
+    x = op.args[i]
+    param = irType(f.regs[x]) + " " + irLoad(u, f, x)
+    if name == "hash"
+      irCall(u, "void", "rt_hash_" + suffix(f, x), [param])
+    else
+      irCall(u, "void", "rt_bind_" + suffix(f, x), ["i64 " + text(i), param])
+  if name == "hash"
+    return true
+  if op.out < 0
+    irCall(u, "void", "rt_execute", [dbArg])
+    return true
+  layout = op.out
+  reader = "rt_rows"
+  if name == "column" or name == "columns"
+    reader = "rt_" + name
+  if name == "first" or name == "count"
+    layout = op.target
+    reader = "rt_count"
+  args = [dbArg, "ptr " + irText(u, f.regs[layout].item)]
+  if name == "first"
+    reader = "rt_first_" + suffix(f, op.out)
+    append(args, "i64 " + text(op.args[stop]))
+  return irStore(u, f, op.out, irCall(u, irType(f.regs[op.out]), reader, args))
+
+function irStatement(u, f, op, index)
+  name = op.name
+  jump = "label %L" + text(op.target)
+  following = "label %L" + text(index + 1)
+  if name == "jump" or name == "next"
+    if name == "next"
+      x = op.args[0]
+      irStore(u, f, x, irMath(u, "+", irLoad(u, f, x), "1", op.line))
+    return irLine(u, "br " + jump)
+  if name == "return"
+    if len(op.args) > 0
+      answer = irLoad(u, f, op.args[0])
+      if objectType(f.result)
+        answer = irCall(u, "ptr", "rt_copy", ["ptr " + answer])
+      irLine(u, "store " + irType(f.result) + " " + answer + ", ptr %answer")
+    return irLine(u, "br label %leave")
+  if name == "branch" or name == "begin" or name == "changed"
+    value = ""
+    test = "eq"
+    if name == "branch"
+      value = irLoad(u, f, op.args[0])
+      if op.data != "and"
+        test = "ne"
+    else
+      value = irCall(u, "i64", "rt_" + name, irArgs(u, f, op))
+    cond = irName(u, "icmp " + test + " i64 " + value + ", 0")
+    if name == "changed"
+      irLine(u, "br i1 " + cond + ", label %reject" + text(index) + ", " + following)
+      append(u.lines, "reject" + text(index) + ":")
+      irStore(u, f, op.out, irCall(u, "ptr", "rt_string", ["ptr " + irText(u, "rejected")]))
+      return irLine(u, "br " + jump)
+    return irLine(u, "br i1 " + cond + ", " + jump + ", " + following)
+  if locate(["query", "hash", "column", "columns", "first", "count"], name) >= 0
+    irQuery(u, f, op)
+    return false
+  if name == "skip"
+    return false
+  if name == "record"
+    obj = irCall(u, "ptr", "rt_record", irEmpty())
+    irStore(u, f, op.out, obj)
+    for each arg in op.args
+      irCall(u, "void", "rt_add_" + suffix(f, arg), ["ptr " + obj, irType(f.regs[arg]) + " " + irLoad(u, f, arg)])
+    return false
+  if name == "append" or name == "set"
+    args = irArgs(u, f, op)
+    tag = suffix(f, op.args[1])
+    if name == "set"
+      irCall(u, "void", "rt_set_" + tag, [args[0], "i64 " + op.data, args[1]])
+    else
+      irCall(u, "void", "rt_push_" + tag, args)
+    return false
+  if locate(["print", "commit", "one", "digest"], name) >= 0
+    irCall(u, "void", "rt_" + name, irArgs(u, f, op))
+    return false
+  irStore(u, f, op.out, irValue(u, f, op))
+  return false
+
+function irProcedure(u, f)
+  params = irEmpty()
+  for each i in range(0, f.argc)
+    append(params, irType(f.regs[i]) + " %a" + text(i))
+  result = irType(f.result)
+  append(u.lines, "define internal " + result + " @fn" + text(f.id) + "(" + zGlue(params, ", ") + ") {{")
+  irCall(u, "void", "rt_enter", irEmpty())
+  irLine(u, "%answer = alloca " + result)
+  irLine(u, "store " + result + " zeroinitializer, ptr %answer")
+  count = 0
+  for each k in f.regs
+    if objectType(k)
+      count = count + 1
+  refs = "null"
+  if count > 0
+    refs = "%refs"
+    irLine(u, "%refs = alloca ptr, i64 " + text(count))
+  pos = 0
+  for each i in range(0, len(f.regs))
+    id = "%s" + text(i)
+    if objectType(f.regs[i])
+      irLine(u, id + " = getelementptr ptr, ptr %refs, i64 " + text(pos))
+      irLine(u, "store ptr null, ptr " + id)
+      pos = pos + 1
+    else
+      irLine(u, id + " = alloca i64")
+      irLine(u, "store i64 0, ptr " + id)
+    if i < f.argc
+      arg = "%a" + text(i)
+      if objectType(f.regs[i])
+        arg = irCall(u, "ptr", "rt_copy", ["ptr " + arg])
+      irStore(u, f, i, arg)
+  irLine(u, "br label %L0")
+  for each j in range(0, len(f.ops))
+    if f.ops[j].name == "query" and f.ops[j].out >= 0
+      projectColumn(f, j)
+  for each j in range(0, len(f.ops))
+    op = f.ops[j]
+    append(u.lines, "L" + text(j) + ":")
+    if op.name != "skip" and not has(" copy number boolean math compare not next branch jump return ", " " + op.name + " ")
+      irCall(u, "i64", "r_zLocation", ["i64 " + text(op.line)])
+    if not irStatement(u, f, op, j)
+      irLine(u, "br label %L" + text(j + 1))
+  append(u.lines, "L" + text(len(f.ops)) + ":")
+  irLine(u, "br label %leave")
+  append(u.lines, "leave:")
+  irCall(u, "void", "rt_leave", ["ptr " + refs, "i64 " + text(count)])
+  answer = irName(u, "load " + result + ", ptr %answer")
+  irLine(u, "ret " + result + " " + answer)
+  append(u.lines, "}}")
+  return true
+
+function generateIR(app)
+  ensure(not app.tool, "LLVM accepts checked applications only")
+  u = IrUnit([], [], [], 0)
+  for each proc in app.procs
+    irProcedure(u, proc)
+  append(u.lines, "define i32 @main(i32 %argc, ptr %argv) {{")
+  irCall(u, "void", "rt_start", ["i32 %argc", "ptr %argv"])
+  irCall(u, irType(app.procs[0].result), "fn0", irEmpty())
+  irCall(u, "void", "rt_close", irEmpty())
+  irLine(u, "ret i32 0")
+  append(u.lines, "}}")
+  nl = zChar(10)
+  return "; TITUS 0.15.0" + nl + zGlue(u.constants, nl) + nl + zGlue(u.declarations, nl) + nl + zGlue(u.lines, nl) + nl

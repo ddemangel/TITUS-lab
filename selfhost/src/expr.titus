@@ -419,6 +419,8 @@ function lower(app, f, e, id)
       ensure(offset >= 0, "unknown field " + key)
       ensure(app.shapes[form].fields[offset].kind.name == "number", "column needs an integer field")
       return emitOp(f, "builtin", kindOf("*number"), [rows, integer(f, offset)], "zColumnI")
+    if fn.value == "serve_lines"
+      return serveLines(app, f, e, children)
     if fn.value == "serve_json"
       return serveValue(app, f, e, children)
     if fn.value == "sum" and len(children) == 2

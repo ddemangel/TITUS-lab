@@ -1,6 +1,6 @@
 {
   "language": "TITUS",
-  "version": "0.14.0-dev",
+  "version": "0.15.0",
   "profile": "native",
   "scope": "Editor and agent quick reference. The compiler decides acceptance.",
   "extension": ".titus",
@@ -83,6 +83,24 @@
       "--against",
       "BACKUP.db",
       "--json"
+    ],
+    "llvm": [
+      "titus",
+      "build",
+      "FILE.titus",
+      "--target",
+      "llvm",
+      "-o",
+      "PROGRAM"
+    ],
+    "ir": [
+      "titus",
+      "emit",
+      "FILE.titus",
+      "--target",
+      "llvm",
+      "-o",
+      "FILE.ll"
     ]
   },
   "diagnostics": {
@@ -291,5 +309,10 @@
     "min": "Minimum of a nonempty integer list.",
     "max": "Maximum of a nonempty integer list.",
     "count_equal": "Number of elements equal to the specified signed integer. Empty list gives zero."
+  },
+  "lineProtocol": {
+    "permission": "allow input \"stdin\"",
+    "entry": "serve_lines(handler)",
+    "limits": "1 MiB per nonempty UTF-8 input line, LF or CRLF, one text reply, EOF stops"
   }
 }

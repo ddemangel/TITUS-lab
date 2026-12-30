@@ -135,3 +135,22 @@ function batchValue(app, f, name, args)
     return emitOp(f, "builtin", kindOf("*text"), args, "zSealBatch")
   requireType(f, args[1], "encryption_private")
   return emitOp(f, "builtin", kindOf("*text"), args, "zOpenBatch")
+
+# An input record is data, never another program. Flush the individual reply
+# before waiting for a new client record. EOF leaves the surrounding block.
+function serveLines(app, f, e, children)
+  ensure(f.id == 0 and len(children) == 2, "serve_lines expects one handler")
+  ensure(locate(app.allowed, "input stdin") >= 0, "permission denied for stdin")
+  fn = e.nodes[children[1]]
+  ensure(fn.op == "name", "expected a line handler name")
+  begin = len(f.ops)
+  item = emitOp(f, "builtin", kindOf("text"), [], "zLine")
+  size = emitOp(f, "length", kindOf("number"), [item], "")
+  done = step(f, "branch", -1, [size], "and")
+  reply = bindFunction(app, f, fn.value, [item], false)
+  requireType(f, reply, "text")
+  emitOp(f, "builtin", kindOf("bool"), [reply], "zLineReply")
+  again = step(f, "jump", -1, [], "")
+  again.target = begin
+  done.target = len(f.ops)
+  return emitOp(f, "boolean", kindOf("bool"), [], "true")

@@ -328,7 +328,9 @@ function checkWithSchema(source, base, tool, snapshot)
       if head == "type"
         addRecord(app, pos)
       if head == "allow"
-        ensure(len(t.words) == 3 and has(" database key read write listen network ", " " + t.words[1] + " "), "unsupported permission")
+        ensure(len(t.words) == 3 and has(" database key read write listen network input ", " " + t.words[1] + " "), "unsupported permission")
+        if t.words[1] == "input"
+          ensure(plain(t.words[2]) == "stdin", "input permission requires stdin")
         if t.words[1] == "listen" or t.words[1] == "network"
           ensure(zOrigin(plain(t.words[2]), t.words[1] == "listen"), "expected a local HTTP or HTTPS origin")
         append(app.allowed, t.words[1] + " " + plain(t.words[2]))
