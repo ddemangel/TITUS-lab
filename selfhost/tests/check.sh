@@ -148,7 +148,7 @@ grep -q 'once conflict' "$D/stderr"
 cmp "$D/second" "$D/third"
 
 for expr in 'print 1 + "x"' 'print unknown' 'print zArgs()' 'print read_text("data")' \
-    'x = [1, "a"]' 'print signing_keys().private + "x"' 'print 9223372036854775808' \
+    'print sum([1, "a"])' 'print [1, secret("a")]' 'x = [1]\nappend(x, "a")' 'print signing_keys().private + "x"' 'print 9223372036854775808' \
     'allow network "example.com"' 'print database(":memory:")' 'print (4 +' \
     'allow read "../data"\nprint read_text("../data")' 'if false\n  n = 1\nprint n' \
     'function bad(n)\n  return n + "x"\nprint bad(3)' \

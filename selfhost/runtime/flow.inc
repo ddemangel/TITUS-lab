@@ -167,3 +167,7 @@ static N row_dot(Obj *rows,N a,N b){
     return total;
 }
 N r_zSafeRowDot(Obj *rows,N a,N b){SAFE_I(row_dot(rows,a,b));}
+Obj *r_zSafeCalc(Obj *a,Obj *b,Obj *op){SAFE_O(decimal_calc(a,b,op));}
+N r_zSafeCmp(Obj *a,Obj *b){SAFE_I(r_zCmp(a,b));}
+N r_zSafeBool(Obj *a){SAFE_I(r_zAsBool(a));}
+N r_zSafeNumber(Obj *a){SAFE_I(r_number(a));}

@@ -893,6 +893,7 @@ N r_write_base64(Obj *path, Obj *s) {
 Obj *r_zEncoded(Obj *path) { return r_read_base64(path); }
 N r_zDecoded(Obj *path, Obj *s) { return r_write_base64(path, s); }
 
+#include "snapshot.inc"
 #include "link.inc"
 #include "jobs.inc"
 #include "data.inc"

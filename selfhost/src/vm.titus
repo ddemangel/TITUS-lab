@@ -113,6 +113,18 @@ function hostCall(dest, name, args, slots)
   if name == "zSafeText"
     dest.obj = zHandle(zSafeText(slots[args[0]].obj))
     return true
+  if name == "zSafeCalc"
+    dest.obj = zSafeCalc(slots[args[0]].obj, slots[args[1]].obj, zView(slots[args[2]].obj))
+    return true
+  if name == "zSafeCmp"
+    dest.n = zSafeCmp(slots[args[0]].obj, slots[args[1]].obj)
+    return true
+  if name == "zSafeBool"
+    dest.n = truth(zSafeBool(slots[args[0]].obj))
+    return true
+  if name == "zSafeNumber"
+    dest.n = zSafeNumber(zView(slots[args[0]].obj))
+    return true
   if name == "zSafeDecimal"
     dest.obj = zSafeDecimal(slots[args[0]].n, slots[args[1]].n)
     return true

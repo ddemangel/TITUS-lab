@@ -118,6 +118,12 @@ function step(f, op, dest, args, data)
 function emitOp(f, op, k, args, data)
   d = reg(f, k, "")
   if f.guarded and op == "builtin"
+    if data == "zCmp"
+      data = "zSafeCmp"
+    if data == "zAsBool"
+      data = "zSafeBool"
+    if data == "number"
+      data = "zSafeNumber"
     if data == "zPick"
       data = "zSafePick"
     if data == "zAsText"
@@ -202,6 +208,8 @@ function showReg(f, x)
     return x
   if k.name == "secret" or k.name == "signing_private" or k.name == "encryption_private"
     return literal(f, "<secret>")
+  if k.name == "list" and (k.item == "json" or k.item == "decimal")
+    return emitOp(f, "builtin", kindOf("text"), [x], "zArray")
   if k.name == "list" and zAt(k.item, 0) == "@"
     return emitOp(f, "builtin", kindOf("text"), [x], "zShowRows")
   ensure(k.name == "bool" or k.name == "number" or (k.name == "list" and (k.item == "number" or k.item == "text" or k.item == "")), "cannot display " + full(k))
@@ -210,6 +218,13 @@ function showReg(f, x)
 function binaryReg(f, op, a, b)
   k = f.regs[a].name
   right = f.regs[b].name
+  if (k == "decimal" or right == "decimal") and has(" + - * / ", " " + op + " ")
+    ensure((k == "number" or k == "decimal") and (right == "number" or right == "decimal"), "expected decimal or integer")
+    if k == "number"
+      a = emitOp(f, "builtin", kindOf("decimal"), [a], "zFromInt")
+    if right == "number"
+      b = emitOp(f, "builtin", kindOf("decimal"), [b], "zFromInt")
+    return emitOp(f, "builtin", kindOf("decimal"), [a, b, literal(f, op)], "zSafeCalc")
   if op == "/"
     requireType(f, a, "number")
     requireType(f, b, "number")

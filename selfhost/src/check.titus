@@ -296,6 +296,9 @@ function modules(source, base)
   return joined
 
 function checkSource(source, base, tool)
+  return checkWithSchema(source, base, tool, "")
+
+function checkWithSchema(source, base, tool, snapshot)
   app = App(modules(source, base), [], [], [], [], [], tool, base)
   standard(app)
   for each pos in range(0, len(app.lines))
@@ -334,5 +337,13 @@ function checkSource(source, base, tool)
       if fun.name == defline.parts.words[1]
         seen = true
     ensure(seen, "type inference requires a call to " + defline.parts.words[1])
+  if snapshot != ""
+    targets = 0
+    for each grant in app.allowed
+      if zFind(grant, "database ", 0) == 0
+        targets = targets + 1
+        ensure(grant != "database :memory:", "expected a file database for --against")
+    ensure(targets == 1, "expected exactly one database for --against")
+    zAgainst(snapshot)
   zClear()
   return app

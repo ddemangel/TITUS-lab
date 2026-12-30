@@ -377,3 +377,87 @@ Obj *r_zModule(Obj *base,Obj *name){
     if(raw->len>1048576)fail("module too large");
     return raw;
 }
+
+/* Bounded exact decimal arithmetic. Each cell represents 10^(i-SCALE).
+   The extra carry digit is reserved for intermediate remainders only. */
+enum { SCALE=28, DIGITS=38+SCALE };
+typedef struct { int d[DIGITS+1]; } Fixed;
+static int fixed_read(Fixed *x,Obj *input){
+    Dec v=decimal_view(input);
+    for(N j=0;j<v.n;++j){
+        if(*v.s=='.')++v.s;
+        int digit=*v.s++-'0';
+        if(!digit)continue;
+        N i=SCALE+v.exp-1-j;
+        if(i<0||i>=DIGITS)fail("decimal outside 38 integer and 28 fractional digits");
+        x->d[i]=digit;
+    }
+    return v.sign;
+}
+static int fixed_order(const Fixed *x,const Fixed *y){
+    for(int i=DIGITS;i>=0;i--)if(x->d[i]!=y->d[i])return x->d[i]-y->d[i];
+    return 0;
+}
+static void fixed_sub(Fixed *x,const Fixed *y){
+    int borrow=0;
+    for(int i=0;i<=DIGITS;i++){
+        int n=x->d[i]-y->d[i]-borrow;
+        borrow=n<0;
+        x->d[i]=n+10*borrow;
+    }
+}
+static Obj *decimal_calc(Obj *a,Obj *b,Obj *op){
+    Fixed x={{0}},y={{0}},z={{0}};
+    int sx=fixed_read(&x,a),sy=fixed_read(&y,b),sign=sx*sy;
+    char c=op->bytes[0];
+    if(c=='+'||c=='-'){
+        if(c=='-')sy=-sy;
+        if(sx==sy){
+            int carry=0;
+            for(int i=0;i<DIGITS;i++){
+                int sum=x.d[i]+y.d[i]+carry;
+                z.d[i]=sum%10;carry=sum/10;
+            }
+            if(carry)fail("decimal overflow");
+            sign=sx;
+        }else if(fixed_order(&x,&y)>=0){
+            z=x;fixed_sub(&z,&y);sign=sx;
+        }else{
+            z=y;fixed_sub(&z,&x);sign=sy;
+        }
+    }else if(c=='*'){
+        int p[DIGITS*2]={0};
+        for(int i=0;i<DIGITS;i++)if(x.d[i])
+            for(int j=0;j<DIGITS;j++)p[i+j]+=x.d[i]*y.d[j];
+        for(int i=0;i<2*DIGITS;i++){
+            if(i+1<2*DIGITS)p[i+1]+=p[i]/10;
+            int k=p[i]%10;
+            if(i<SCALE||i>=SCALE+DIGITS){
+                if(k)fail("decimal product exceeds precision");
+            }else z.d[i-SCALE]=k;
+        }
+    }else if(c=='/'){
+        if(!sy)fail("division by zero");
+        Fixed r={{0}},zero={{0}};
+        for(int i=DIGITS+SCALE-1;i>=0;i--){
+            for(int j=DIGITS;j>0;j--)r.d[j]=r.d[j-1];
+            r.d[0]=i>=SCALE?x.d[i-SCALE]:0;
+            int digit=0;
+            while(fixed_order(&r,&y)>=0){fixed_sub(&r,&y);++digit;}
+            if(i<DIGITS)z.d[i]=digit;
+            else if(digit)fail("decimal overflow");
+        }
+        if(fixed_order(&r,&zero))fail("division requires more than 28 decimal places");
+    }else fail("invalid decimal operator");
+    int high=DIGITS-1,low=0;
+    while(high>=0&&!z.d[high])--high;
+    if(high<0)return rt_string("0");
+    while(low<SCALE&&!z.d[low])++low;
+    char text[DIGITS+3];int n=0;
+    if(sign<0)text[n++]='-';
+    for(int i=high>SCALE?high:SCALE;i>=low;i--){
+        if(i==SCALE-1)text[n++]='.';
+        text[n++]=(char)('0'+z.d[i]);
+    }
+    return text_new(text,n);
+}

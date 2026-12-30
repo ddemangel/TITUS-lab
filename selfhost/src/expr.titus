@@ -194,6 +194,9 @@ function invoke(app, f, name, args, fixed)
     return emitOp(f, "builtin", kindOf("number"), args, "zAsInt")
   if name == "append"
     ensure(len(args) == 2, "append needs two arguments")
+    if full(f.regs[args[0]]) == "*json" and f.regs[args[1]].name != "json"
+      encoded = asJson(app, f, args[1])
+      return pushValue(f, args[0], emitOp(f, "builtin", kindOf("json"), [encoded], "zData"))
     return pushValue(f, args[0], args[1])
   if name == "len"
     ensure(len(args) == 1 and (f.regs[args[0]].name == "list" or f.regs[args[0]].name == "text"), "len needs list or text")
@@ -340,8 +343,25 @@ function lower(app, f, e, id)
     return variable(f, v)
   if op == "list"
     out = emitOp(f, "list", Kind("list", ""), [], "")
+    # Preserve the typed representation for homogeneous data. Mixed items
+    # become checked JSON values, never untagged machine words.
+    elements = []
+    firstKind = ""
+    dynamicItems = false
     for each i in children
-      pushValue(f, out, lower(app, f, e, i))
+      element = lower(app, f, e, i)
+      append(elements, element)
+      tag = full(f.regs[element])
+      if firstKind == ""
+        firstKind = tag
+      if firstKind != tag or tag == "bool" or f.regs[element].name == "list"
+        dynamicItems = true
+    for each value in elements
+      if dynamicItems
+        serialized = asJson(app, f, value)
+        pushValue(f, out, emitOp(f, "builtin", kindOf("json"), [serialized], "zData"))
+      else
+        pushValue(f, out, value)
     return out
   if op == "invoke"
     fn = e.nodes[children[0]]

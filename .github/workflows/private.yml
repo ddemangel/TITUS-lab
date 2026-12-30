@@ -29,11 +29,14 @@ jobs:
           python-version: '3.12'
       - run: python comparison/acceptance.py platforms/macos-arm64/bin/titus
       - run: python comparison/desktop.py platforms/macos-arm64/bin/titus
+      - run: sh packaging/mac.sh
       - run: tar -C platforms -cf macos-arm64.tar macos-arm64
       - uses: actions/upload-artifact@v7
         with:
           name: macos-arm64
-          path: macos-arm64.tar
+          path: |
+            macos-arm64.tar
+            TITUS-0.13.0-dev-macos-arm64.pkg
           retention-days: 1
           if-no-files-found: error
   windows:
@@ -67,7 +70,13 @@ jobs:
           python-version: '3.12'
       - run: python comparison/acceptance.py platforms/windows-x86_64/bin/titus.exe
       - run: python comparison/desktop.py platforms/windows-x86_64/bin/titus.exe
-      - run: tar -C platforms -cf windows-x86_64.tar windows-x86_64
+      - name: Test installation into a clean directory
+        shell: pwsh
+        run: |
+          $base = 'platforms/windows-x86_64'
+          Copy-Item -Recurse packaging,licenses,LICENSE -Destination $base
+          & "$base/packaging/install-windows.ps1" -Destination "$env:RUNNER_TEMP/titus lab"
+          tar -C platforms -cf windows-x86_64.tar windows-x86_64
       - uses: actions/upload-artifact@v7
         with:
           name: windows-x86_64
@@ -86,7 +95,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src" -w /src debian:trixie sh -ec '
             apt-get update -qq
-            apt-get install -y --no-install-recommends build-essential libssl-dev openssl libsqlite3-dev zlib1g-dev libzstd-dev libllvm19 python3 ca-certificates curl unzip
+            apt-get install -y --no-install-recommends build-essential libssl-dev openssl libsqlite3-dev zlib1g-dev libzstd-dev libllvm19 python3 nginx ca-certificates curl unzip
             sh vendor/get.sh
             make -s LLVM=1 -C selfhost test packed
             cp -R selfhost/build/packed/* .
@@ -97,11 +106,18 @@ jobs:
             sh selfhost/tests/parallel-shop.sh
             make -s LLVM=1 -C selfhost sanitize
             python3 comparison/acceptance.py bin/titus
+            python3 comparison/decimal_oracle.py bin/titus
+            sh packaging/debian.sh
+            dpkg -i selfhost/build/titus-lab_*.deb
+            /usr/bin/titus demo stock
+            sh deploy/test-tls.sh
             for m in run direct c11; do sh selfhost/tests/parity.sh "$m" > /tmp/checked;tail -1 /tmp/checked;done
             sh selfhost/tests/corpus.sh > /tmp/actual
             diff -u selfhost/results/programmes.tsv /tmp/actual
             PATH=/no-tools ./bin/titus demo shop
           '
+      - name: Check the offline Linux container
+        run: sh deploy/test-container.sh
       - name: Compare checked and optimised Rust, Python and TITUS with the same timed runner
         run: |
           set -eu

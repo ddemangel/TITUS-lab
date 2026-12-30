@@ -7,7 +7,7 @@ function helpText()
   print "  titus play     read a local program without file or network grants from stdin"
   print "  titus build FILE.titus [--target TARGET] -o EXECUTABLE"
   print "  titus parallel -j N FILE.titus FILE.titus ..."
-  print "  titus check FILE.titus --json"
+  print "  titus check FILE.titus [--against BACKUP.db] [--json]"
   print "  targets: linux-x86_64 linux-arm64 macos-x86_64 macos-arm64 windows-x86_64 c11"
   print "  titus emit FILE.titus [-o FILE.c]"
   print "  titus convert FILE --to titus|python|rust [-o FILE | --project DIR]"
@@ -129,7 +129,12 @@ function command(args)
     return true
   if action == "check" and len(args) == 4 and args[2] == "--json"
     args = [args[0], "check", args[3], "--json"]
-  jsonMode = action == "check" and len(args) == 4 and args[3] == "--json"
+  snapshot = ""
+  if action == "check" and len(args) >= 5 and args[3] == "--against"
+    ensure(len(args) == 5 or (len(args) == 6 and args[5] == "--json"), "usage: titus check FILE.titus --against BACKUP.db [--json]")
+    snapshot = args[4]
+    ensure(snapshot != "", "expected a backup file")
+  jsonMode = action == "check" and ((len(args) == 4 and args[3] == "--json") or (snapshot != "" and len(args) == 6))
   if jsonMode
     zDiagnostic()
   if action == "--version" or action == "-V"
@@ -164,14 +169,14 @@ function command(args)
     code = convertSource(src, originOf(path), args[4], base)
     return writeResult(args, 5, code, args[4])
   ensure(originOf(path) == "titus", "expected a TITUS program")
-  app = checkSource(src, base, action == "self")
+  app = checkWithSchema(src, base, action == "self", snapshot)
   if action == "check" or action == "run"
     capabilities(app, zHost())
   if action == "check"
     if jsonMode
       print "{{""ok"":true,""diagnostics"":[]}}"
       return true
-    ensure(len(args) == 3, "usage: titus check FILE.titus")
+    ensure(len(args) == 3 or snapshot != "", "usage: titus check FILE.titus [--against BACKUP.db]")
     print "OK"
     return true
   if action == "run"

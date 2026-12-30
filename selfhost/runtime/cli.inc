@@ -17,7 +17,11 @@ N r_zEndDemo(void){return 0;}
 #else
 #include <poll.h>
 #include <signal.h>
+#ifdef __APPLE__
+static char demo_home[]="/private/tmp/titus-demo-XXXXXX";
+#else
 static char demo_home[]="/tmp/titus-demo-XXXXXX";
+#endif
 static pid_t demo_owner,demo_child;
 static int demo_read=-1;
 static void remove_demo(void){

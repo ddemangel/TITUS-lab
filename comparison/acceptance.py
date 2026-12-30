@@ -27,7 +27,7 @@ def report(text): print(text, flush=True)
 for mode in ('run','direct','c11'):
     with tempfile.TemporaryDirectory(prefix='titus tests ') as wd:
         tmp=Path(wd)
-        for sample,expected in [('propagate',(root/'selfhost/tests/expected/propagate.txt').read_bytes()),('compress',b'zlib ok\n'),('batch',b'batch passed\n')]:
+        for sample,expected in [('values',(root/'selfhost/tests/expected/values.txt').read_bytes()),('propagate',(root/'selfhost/tests/expected/propagate.txt').read_bytes()),('compress',b'zlib ok\n'),('batch',b'batch passed\n')]:
             eq(run(*build(root/f'selfhost/tests/{sample}.titus',mode)),expected)
         report(f'{mode} function recovery, zlib, batch signing, verification, encryption, decryption OK')
         for src in (root/'titus/apps/database').iterdir():
@@ -39,6 +39,16 @@ for mode in ('run','direct','c11'):
         run(*imp)
         if not (tmp/'stock.db').stat().st_size: raise ValueError('empty disk database')
         report(f'{mode} two-process persistent SQLite OK')
+        if mode=='run':
+            snapshot=tmp/'snapshot.db'
+            backup=(tmp/'stock.db').read_bytes()
+            snapshot.write_bytes(backup)
+            eq(run(t,'check',tmp/'import.titus','--against',snapshot),b'OK\n')
+            changed=write('changed',(tmp/'import.titus').read_text().replace('name TEXT','name INTEGER'))
+            run(t,'check',changed,'--against',snapshot,'--json',expect=False)
+            run(t,'check',tmp/'import.titus','--against',tmp/'absent.db',expect=False)
+            if (tmp/'absent.db').exists() or snapshot.read_bytes()!=backup:raise ValueError('snapshot changed')
+            report('read-only SQL layout check, missing and changed backups OK')
         for name in ('save','load'): shutil.copyfile(root/f'examples/{name}.titus',tmp/f'{name}.titus')
         create=build(tmp/'save.titus',mode)
         load=build(tmp/'load.titus',mode)
@@ -87,3 +97,35 @@ for mode in ('run','direct','c11'):
         large=write('large','print len("'+('x'*2200000)+'")\n')
         eq(run(*build(large,'direct')),b'2200000\n')
         report('direct executable with a 2,200,000-byte literal OK')
+
+# An invalid or oversized length must never allocate that payload. A local
+# administrator can increase the limit without changing any source grant.
+with tempfile.TemporaryDirectory(prefix='local policy ') as wd:
+    tmp=Path(wd)
+    service=write('limit', '''allow listen "http://127.0.0.1:0"
+function handle(request)
+  return "ready"
+serve_json("http://127.0.0.1:0", handle, 1)
+''')
+    for configured,status in [(None,413),('2097152',200)]:
+        env=dict(os.environ)
+        env.pop('TITUS_HTTP_MAX_BYTES',None)
+        if configured:env['TITUS_HTTP_MAX_BYTES']=configured
+        with subprocess.Popen([t,'run',service],env=env,stdout=subprocess.PIPE) as proc:
+            try:
+                port=int(proc.stdout.readline().strip().split(b':')[-1])
+                con=http.client.HTTPConnection('127.0.0.1',port,timeout=10)
+                length=1048580
+                con.putrequest('POST','/test')
+                con.putheader('Content-Type','application/json')
+                con.putheader('Content-Length',str(length))
+                con.endheaders()
+                if status==200:con.send(b' '*1048576+b'null')
+                response=con.getresponse()
+                if response.status!=status:raise ValueError((response.status,status))
+                response.read()
+                con.close()
+                if proc.wait(timeout=10):raise RuntimeError('HTTP limit test failed')
+            finally:
+                if proc.poll() is None:proc.kill()
+report('1 MiB default rejected excess bytes, 2 MiB policy accepted valid input')

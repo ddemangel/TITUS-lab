@@ -1,0 +1,31 @@
+function total(price, quantity)
+  return price * quantity + 0.05
+print total(0.10, 3)
+print 0.3 - 0.1
+print 7 / 2.5
+print 2.5 / 4
+print -0.5 * 7
+print 1.0 / 8.00
+print 2.04 - 2.04
+print 0.0000000000000000000000000001 * 1
+try
+  print 1.5 / 7
+catch issue
+  print "no rounding"
+try
+  print 99999999999999999999999999999999999999.0 + 1
+catch issue
+  print "overflow caught"
+try
+  print number("invalid")
+catch issue
+  print "number caught"
+items = ["B5", 2, 1.25, true, [3, 5]]
+append(items, "added")
+print items
+print items[0]
+print number(items[1]) + 3
+print items[4][1]
+print [1.50, -0.5]
+print [true, false]
+print json_text(items)
