@@ -4,11 +4,18 @@
 
 ## English
 
-**[Language and API](docs/api.md) · [Examples and deployment](docs/deploy.md) · [Platform status](docs/status.md) · [Private benchmarks](comparison/)**
+**[Offline manual](docs/index.html) · [Language and API](docs/api.md) · [Examples and deployment](docs/deploy.md) · [Platform status](docs/status.md) · [Private benchmarks](comparison/)**
 
 Run the five-line shop below, or type `printf 'print 0.1 + 0.2\n' | ./bin/titus play`. The latter prints `0.3`. In Windows PowerShell, use `'print 0.1 + 0.2' | .\bin\titus.exe play`. In the [local VS Code extension](editors/vscode/), select a complete example and use **TITUS: Play selection or buffer locally**. [Vim support](editors/vim/) includes file detection, two-space indentation and syntax highlighting.
 
-### New in 0.13
+### New in 0.13.1
+
+- Open `docs/index.html` in a browser to search the English or French reference and save runnable examples. Execution stays local in TITUS.
+- Catch integer sum overflow, invalid compressed text, invalid encryption recipients and rejected envelopes across calls. A folded range loop keeps its last valid subtotal when the handler runs. The [recovery test](selfhost/tests/propagate.titus) checks repeated errors and the next successful operation.
+- Processing long unescaped JSON strings in spans reduces copying for signed requests. The shop still verifies each delivery. Keep the 0.13.1 compiler and runtime files together. The native kit identifiers changed to D02 and S02.
+- The [list sum](bench/sum.titus) is the third Linux LLVM kernel. Desktop builds use portable C for this operation. Existing `sum(range(a,b))` expressions use an arithmetic series.
+
+### Included since 0.13.0
 
 - Run `titus demo shop` to register a buyer, sign one order and retry delivery. Use `titus demo database` for CSV import and a persistent SQLite database in a temporary project. The demos clean up their own files.
 - Recover from supported failures inside nested functions. Mix JSON-compatible items in a list and perform exact decimal arithmetic. Try [values.titus](selfhost/tests/values.titus) and [propagate.titus](selfhost/tests/propagate.titus).
@@ -50,7 +57,9 @@ From the extracted directory, run the following commands. The first example prin
 
 The [catalog](examples/quickstart/03_simple_shop.titus) handles an apostrophe in the product name. In the [signed order](examples/quickstart/04_orders_with_signature.titus), three delivery attempts create one sale. The [shop](titus/apps/shop/) runs a local client and server with disposable keys. Expect `applied`, two `replay` messages, HTTP 403 for a modified message, 409 for conflicting use of an order ID, then `8` items left. It demonstrates local ordering. Real payments and deployment require separate work.
 
-**Private comparison, 0.13.** The [signed order](bench/orders.titus) uses 20 lines in TITUS, 35 in Python and 64 in Rust, excluding blanks, comments and dependencies. Over 31 Linux runs, the median time was 4.895 ms in TITUS, 39.634 ms in Python and 2.140 ms in Rust. Process startup, different libraries and storage formats contribute to these times. See [measurements on all three platforms](comparison/results/0.13.md) and [the 0.12 results](comparison/results/README.md).
+**[0.13.1 measurements](comparison/results/0.13.1.md)**
+
+On local Linux, the signed shop handled 2,048 sales and 2,048 retries in a median of 5.31 s, down from 11.06 s in 0.13.0 over twelve paired trials. The client signed before timing. Each server verified every delivery. In the separate Linux [single order](bench/orders.titus) test including startup, Rust release took 1.788 ms, TITUS 4.001 ms and Python 33.040 ms. The programs use 64, 20 and 35 lines respectively, excluding blanks, comments and dependencies. See [all three platforms and raw data](comparison/results/0.13.1.md) and [previous results](comparison/results/0.13.md).
 
 ### Add a shopping cart
 
@@ -79,9 +88,9 @@ The second program also gives `1480`. The `column` function returns an independe
 - Repeated orders reuse private SQLite statements per connection. The [shop test](bench/shop.titus) sends each of 5,000 orders twice. The stock update and receipt remain in the same transaction.
 - Eligible integer queries use a separate contiguous array for each column. The compiler keeps ordinary records for code that can share, mutate, return or index the result.
 - Native calls reuse register slots in a 32 KiB arena per thread. Larger frames use the heap. Objects returned to the caller retain their independent reference counts.
-- On Linux, an LLVM kernel processes integer dot products on AVX2. Scalar C checks values outside the vector bounds. The build remains usable without LLVM.
+- On Linux x86-64, LLVM provides three AVX2 kernels for integer sums, sums of squares and dot products. Scalar C checks values outside the vector bounds. The build remains usable without LLVM.
 
-The allowed integer range depends on the number of items. For 32,768 items, both operands may range from −8,388,608 to 8,388,607. The fast path checks the entire input block before accepting its result. If any value fails that bound, the scalar loop checks every operation in order. The desktop builds apply the same bound in C. On Windows x64, the runtime selects the AVX2 variant only when the operating system reports support.
+The allowed integer range depends on the number of items. For a dot product of 32,768 items, both operands may range from −8,388,608 to 8,388,607. The fast path checks the entire input block before accepting its result. If any value fails that bound, the scalar loop checks every operation in order. The desktop builds apply the same bound in C. On Windows x64, the runtime selects the AVX2 variant only when the operating system reports support.
 
 ### Analyse measurements
 
@@ -112,9 +121,9 @@ The compiler recognises a zero-initialised accumulator followed immediately by a
 
 ### Build and test on Linux
 
-The supplied compiler and native Linux programs need a compatible glibc. They were tested on Debian 13 x86-64. The optional AVX2 kernel is compiled ahead of time. The program checks the CPU and uses checked scalar C when necessary. LLVM only builds the two arithmetic kernels. The compiler still has the direct native generator, the C11 target and the interpreter.
+The supplied compiler and native Linux programs need a compatible glibc. They were tested on Debian 13 x86-64. The optional AVX2 kernels are compiled ahead of time. The program checks the CPU and uses checked scalar C when necessary. LLVM only builds the three arithmetic kernels. The compiler still has the direct native generator, the C11 target and the interpreter.
 
-For a source build, use GNU Make, GCC, binutils, a POSIX shell and standard utilities, OpenSSL 3.5+ with development headers, zlib, and SQLite 3. The packed configuration also uses static OpenSSL, zlib and Zstandard libraries. LLVM builds use `libLLVM.so.19.1`. The basic compiler, the tests and the demos need neither Python nor Rust. Language conversion remains in TITUS. Project export templates and the 0.7 web studio are outside this archive.
+For a source build, use GNU Make, GCC, binutils, a POSIX shell and standard utilities, OpenSSL 3.5+ with development headers, zlib, and SQLite 3. The packed configuration also uses static OpenSSL, zlib and Zstandard libraries. LLVM builds use `libLLVM.so.19.1`. The compiler, core test suite and demos need neither Python nor Rust. The private comparison suite has its own dependencies. Regenerate the offline manual with `node packaging/manual.cjs` and Pandoc. Language conversion remains in TITUS. Project export templates and the 0.7 web studio are outside this archive.
 
 ```sh
 make test
@@ -131,11 +140,18 @@ Portable builds use system SQLite. The packed build uses the verified SQLite 3.5
 
 ## Français
 
-**[Langage et API](docs/api.md) · [Exemples et déploiement](docs/deploy.md) · [État des plateformes](docs/status.md) · [Mesures privées](comparison/)**
+**[Manuel hors ligne](docs/index.html) · [Langage et API](docs/api.md) · [Exemples et déploiement](docs/deploy.md) · [État des plateformes](docs/status.md) · [Mesures privées](comparison/)**
 
 Essaie la boutique en cinq lignes ci-dessous, ou lance `printf 'print 0.1 + 0.2\n' | ./bin/titus play`. Le résultat est `0.3`. Dans PowerShell sous Windows, utilise `'print 0.1 + 0.2' | .\bin\titus.exe play`. Avec [l’extension locale VS Code](editors/vscode/), sélectionne un programme complet puis choisis **TITUS: Play selection or buffer locally**. [L’intégration Vim](editors/vim/) reconnaît les fichiers, règle l’indentation à deux espaces et colore la syntaxe.
 
-### Nouveautés de la 0.13
+### Nouveautés de la 0.13.1
+
+- Ouvre `docs/index.html` dans ton navigateur pour chercher une commande en français ou en anglais et enregistrer des exemples. TITUS les exécute en local.
+- Le bloc `catch` reçoit les dépassements de somme, les erreurs de décompression, les clés publiques de chiffrement invalides et les échecs de déchiffrement à travers les appels. Après un dépassement dans une boucle optimisée sur un intervalle, il retrouve le dernier cumul valide. Le [test de récupération](selfhost/tests/propagate.titus) enchaîne les erreurs et vérifie la reprise.
+- Le lecteur JSON copie par blocs les longues chaînes sans échappement, notamment les signatures. La boutique vérifie chaque livraison. Conserve ensemble le compilateur et les bibliothèques de la 0.13.1. Les identifiants des kits passent à D02 et S02.
+- La [somme de liste](bench/sum.titus) constitue le troisième noyau LLVM sous Linux. Sur les ordinateurs Mac et Windows, cette opération utilise du C portable. L’expression `sum(range(a,b))` conserve sa formule arithmétique.
+
+### Fonctions présentes depuis la 0.13.0
 
 - Lance `titus demo shop` pour enregistrer un acheteur, signer une commande et la transmettre plusieurs fois. Avec `titus demo database`, importe un CSV dans une base SQLite sur disque. Ces démonstrations suppriment leurs fichiers temporaires à la fin.
 - Intercepte les erreurs récupérables à travers plusieurs fonctions. Mélange des valeurs compatibles JSON dans une liste et calcule avec des décimaux exacts. Essaie [values.titus](selfhost/tests/values.titus) et [propagate.titus](selfhost/tests/propagate.titus).
@@ -177,7 +193,9 @@ Lance les commandes suivantes depuis le dossier décompressé. Le premier exempl
 
 Le [catalogue](examples/quickstart/03_simple_shop.titus) traite un nom de produit avec une apostrophe. Dans la [commande signée](examples/quickstart/04_orders_with_signature.titus), trois tentatives aboutissent à une seule vente. La [boutique](titus/apps/shop/) utilise un client et un serveur locaux avec des clés temporaires. Tu dois voir `applied`, deux fois `replay`, HTTP 403 pour le message modifié, HTTP 409 pour la réutilisation conflictuelle du numéro de commande, puis `8` carnets restants. Les paiements réels et le déploiement restent à traiter séparément.
 
-**Comparaison privée, 0.13.** La [commande signée](bench/orders.titus) tient en 20 lignes en TITUS, 35 en Python et 64 en Rust, hors lignes vides, commentaires et dépendances. Sur 31 essais Linux, la médiane est de 4,895 ms en TITUS, 39,634 ms en Python et 2,140 ms en Rust. Le démarrage, les bibliothèques et les formats de stockage influencent ces durées. Consulte les [mesures sur les trois systèmes](comparison/results/0.13.md) et les [résultats de la 0.12](comparison/results/README.md).
+**[Mesures de la 0.13.1](comparison/results/0.13.1.md)**
+
+Sous Linux en local, la boutique signée traite 2 048 ventes et 2 048 renvois en 5,31 s en médiane, contre 11,06 s en 0.13.0 sur douze paires. Le client signe à l’avance et le serveur vérifie chaque livraison. Pour la [commande isolée](bench/orders.titus) sous Linux, démarrage compris, Rust release prend 1,788 ms, TITUS 4,001 ms et Python 33,040 ms. Les programmes comptent respectivement 64, 20 et 35 lignes, hors lignes vides, commentaires et dépendances. Consulte les [trois plateformes et les mesures brutes](comparison/results/0.13.1.md) et les [résultats précédents](comparison/results/0.13.md).
 
 ### Ajouter un panier
 
@@ -206,9 +224,9 @@ Ce second programme donne aussi `1480`. La fonction `column` fournit une copie i
 - La boutique réutilise les requêtes SQLite privées sur chaque connexion. Le [test de boutique](bench/shop.titus) livre chaque commande deux fois pour 5 000 commandes distinctes. Le stock et le reçu restent dans la même transaction.
 - Pour les requêtes entières admissibles, chaque colonne dispose de son propre tableau contigu. Le compilateur conserve les enregistrements ordinaires quand le programme peut partager, modifier, retourner ou indexer le résultat.
 - Les appels natifs réutilisent une zone de 32 Kio par fil pour les registres. Les appels trop volumineux passent sur le tas. Les objets retournés conservent leurs propres références.
-- Sous Linux, un noyau LLVM traite les produits scalaires entiers sur AVX2. Le calcul contrôlé en C prend le relais pour les valeurs hors limites. La compilation reste possible sans LLVM.
+- Sous Linux x86-64, LLVM fournit trois noyaux AVX2 pour les sommes, les sommes de carrés et les produits scalaires entiers. Le calcul contrôlé en C prend le relais pour les valeurs hors limites. La compilation reste possible sans LLVM.
 
-La plage d’entiers admissible dépend de la taille du tableau. Pour 32 768 termes, les deux opérandes peuvent aller de −8 388 608 à 8 388 607. Le calcul rapide vérifie le bloc entier avant de retenir la somme. Si une valeur dépasse la borne, le calcul scalaire reprend chaque opération dans l’ordre. Le profil de bureau applique la même borne en C. Sous Windows x64, le moteur sélectionne AVX2 uniquement lorsque le système confirme sa disponibilité.
+La plage d’entiers admissible dépend de la taille du tableau. Pour un produit scalaire de 32 768 termes, les deux opérandes peuvent aller de −8 388 608 à 8 388 607. Le calcul rapide vérifie le bloc entier avant de retenir la somme. Si une valeur dépasse la borne, le calcul scalaire reprend chaque opération dans l’ordre. Le profil de bureau applique la même borne en C. Sous Windows x64, le moteur sélectionne AVX2 uniquement lorsque le système confirme sa disponibilité.
 
 ### Analyser des mesures
 
@@ -239,9 +257,9 @@ Le compilateur reconnaît un total initialisé à zéro, suivi immédiatement d�
 
 ### Reconstruire et tester sous Linux
 
-Le compilateur fourni et les programmes Linux natifs demandent une glibc compatible. Les essais ont été réalisés sur Debian 13 x86-64. Le noyau AVX2 est précompilé. Le programme vérifie le processeur et revient au calcul scalaire contrôlé en C si nécessaire. LLVM sert uniquement à compiler les deux noyaux arithmétiques. Le générateur natif direct, la cible C11 et l’interpréteur restent disponibles.
+Le compilateur fourni et les programmes Linux natifs demandent une glibc compatible. Les essais ont été réalisés sur Debian 13 x86-64. Les trois noyaux AVX2 sont précompilés. Le programme vérifie le processeur et revient au calcul scalaire contrôlé en C si nécessaire. LLVM sert uniquement à compiler ces trois noyaux arithmétiques. Le générateur natif direct, la cible C11 et l’interpréteur restent disponibles.
 
-Pour reconstruire depuis les sources, prévois GNU Make, GCC, binutils, un shell POSIX et ses utilitaires, OpenSSL 3.5 ou supérieur avec les en-têtes de développement, zlib et SQLite 3. La distribution autonome utilise aussi les bibliothèques statiques OpenSSL, zlib et Zstandard. La construction avec LLVM utilise `libLLVM.so.19.1`. Le compilateur, les essais et les démos fonctionnent sans Python ni Rust. La conversion reste écrite en TITUS. Les modèles d’export de projets et le studio web 0.7 sont hors de cette archive.
+Pour reconstruire depuis les sources, prévois GNU Make, GCC, binutils, un shell POSIX et ses utilitaires, OpenSSL 3.5 ou supérieur avec les en-têtes de développement, zlib et SQLite 3. La distribution autonome utilise aussi les bibliothèques statiques OpenSSL, zlib et Zstandard. La construction avec LLVM utilise `libLLVM.so.19.1`. Le compilateur, ses essais principaux et les démos fonctionnent sans Python ni Rust. Les comparaisons privées ont leurs propres dépendances. Pour régénérer le manuel hors ligne, utilise `node packaging/manual.cjs` avec Pandoc installé. La conversion reste écrite en TITUS. Les modèles d’export de projets et le studio web 0.7 sont hors de cette archive.
 
 ```sh
 make test

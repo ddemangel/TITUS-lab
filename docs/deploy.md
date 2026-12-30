@@ -32,13 +32,18 @@ Run `sh deploy/test-tls.sh` on an isolated Linux test host with nginx, OpenSSL a
 
 ### Process isolation
 
-`allow` checks resource use in the language. For an additional Linux boundary use `sh deploy/test-container.sh` on the build host with Docker and the packed output. It tests a non-root identity with read-only files, no external network, no added privileges, dropped capabilities, 256 MiB of memory, one CPU and 32 processes. A local [Kubernetes Job](../deploy/job.yaml) is provided for inspection. It expects a preloaded private image and disables service account tokens. It has not been applied to a cluster. Supply a namespace-level network policy and a suitable runtime before use. These controls alone are insufficient for a public untrusted-code service.
+`allow` checks resource use in the language. For an additional Linux boundary use `sh deploy/test-container.sh` from the private source tree on the build host with Docker and the packed output. It tests a non-root identity with read-only files, no external network, no added privileges, dropped capabilities, 256 MiB of memory, one CPU and 32 processes. A local [Kubernetes Job](../deploy/job.yaml) is provided for inspection. It expects a preloaded private image and disables service account tokens. It has not been applied to a cluster. Supply a namespace-level network policy and a suitable runtime before use. These controls alone are insufficient for a public untrusted-code service.
 
 ## Français
 
 ### Premier lancement
 
-Extrais tout le kit privé dans un nouveau dossier. Garde `bin` et `lib` ensemble. Lance `./bin/titus --version` puis `./bin/titus demo shop`. Dans PowerShell, utilise `.\bin\titus.exe`. Tu dois voir une vente, deux reprises, deux requêtes refusées et huit carnets restants. Chaque démo utilise un projet temporaire. Pour conserver les données, copie [l’exemple de base de données](../titus/apps/database/) dans un dossier accessible en écriture. Lance les deux commandes de la section anglaise pour importer puis relire les données dans deux processus.
+Extrais tout le kit privé dans un nouveau dossier. Garde `bin` et `lib` ensemble. Lance `./bin/titus --version` puis `./bin/titus demo shop`. Dans PowerShell, utilise `.\bin\titus.exe`. Tu dois voir une vente, deux reprises, deux requêtes refusées et huit carnets restants. Chaque démo utilise un projet temporaire. Pour conserver les données, copie [l’exemple de base de données](../titus/apps/database/) dans un dossier accessible en écriture. Lance ces commandes pour importer puis relire les données dans deux processus.
+
+```sh
+./bin/titus run titus/apps/database/import.titus
+./bin/titus run titus/apps/database/list.titus
+```
 
 - **Linux x86-64.** Le kit cible Debian 13. Depuis le dépôt privé reconstruit avec les fichiers compilés à la racine, `sh packaging/debian.sh` crée le paquet local. Utilise l’archive autonome si un autre programme occupe déjà `/usr/bin/titus`. Installer le paquet dans les dossiers système demande des droits d’administration.
 - **Apple Silicon.** L’archive est déplaçable. Le paquet local facultatif utilise `/usr/local/opt/titus-lab`. La préversion ne dispose ni de signature Developer ID ni de notarisation Apple. Respecte les règles de sécurité locales. En cas de blocage, reconstruis les sources vérifiées avec les outils de compilation Apple et OpenSSL 3.5 ou supérieur installé par Homebrew via `sh selfhost/desktop/build.sh`.
@@ -59,7 +64,7 @@ Sur une machine Linux de test isolée avec nginx, OpenSSL, curl et les deux port
 
 ### Isolation des processus
 
-`allow` vérifie les ressources au niveau du langage. Pour ajouter une frontière Linux, lance `sh deploy/test-container.sh` sur l’hôte de compilation avec Docker et le kit compilé. Le test utilise un compte non privilégié, un système de fichiers en lecture seule, sans réseau externe ni capacités supplémentaires, avec une limite de 256 Mio, un processeur et 32 processus. Le [Job Kubernetes](../deploy/job.yaml) suppose une image privée préchargée et désactive les jetons du compte de service. Aucun déploiement sur cluster n’a été réalisé. Prévois une politique réseau et un environnement d’exécution appropriés. Ces contrôles seuls restent insuffisants pour un service public exécutant du code inconnu.
+`allow` vérifie les ressources au niveau du langage. Pour ajouter une frontière Linux, lance `sh deploy/test-container.sh` depuis les sources privées sur l’hôte de compilation avec Docker et le kit compilé. Le test utilise un compte non privilégié, un système de fichiers en lecture seule, sans réseau externe ni capacités supplémentaires, avec une limite de 256 Mio, un processeur et 32 processus. Le [Job Kubernetes](../deploy/job.yaml) suppose une image privée préchargée et désactive les jetons du compte de service. Aucun déploiement sur cluster n’a été réalisé. Prévois une politique réseau et un environnement d’exécution appropriés. Ces contrôles seuls restent insuffisants pour un service public exécutant du code inconnu.
 
 ### References / Références
 

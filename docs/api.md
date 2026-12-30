@@ -1,4 +1,4 @@
-# TITUS 0.13 · Reference / Référence
+# TITUS 0.13.1-dev · Reference / Référence
 
 [English](#english) · [Français](#français) · [Specification / Spécification](../selfhost/spec.json) · [Sources](../selfhost/src/) · [Examples / Exemples](../examples/)
 
@@ -35,6 +35,22 @@ Start with `bin/titus demo stock` or `bin/titus.exe demo stock`. A program uses 
 | `write_text`, `write_base64`, `write_json`, `write_csv` | Require `allow write "filename"`. Pass filename and value. The runtime creates a new file exclusively. |
 | `pack_text(s)`, `unpack_text(packet)` | Compress or restore a UTF-8 message up to 16 MiB. Packets may retain the original text if compression would increase size. |
 | `try`, `catch issue`, `ensure(test, reason)` | Protected arithmetic, indexing, supported conversions, JSON, HTTP, assertions and selected transactional failures can transfer control through user calls. The handler gets a text diagnostic with the original line. A nearer handler can consume the error. Fatal I/O, key provider, memory, process and unsupported SQL failures may still terminate execution. |
+
+### Recovery after an error
+
+A protected call can fail inside `sum(xs)`, `sum(range(lo,hi))`, `pack_text`, `unpack_text`, `encrypt` or `decrypt`. An invalid packet or decryption error transfers control to `catch` without returning a plaintext value. An invalid signature normally returns `False` from `verify`. Check the result before changing any data. An application error outside an explicit transaction does not undo earlier writes.
+
+```titus
+function total(xs)
+  return sum(xs)
+try
+  print total([9223372036854775807, 1, -1])
+catch issue
+  print "overflow"
+print total([10, 4])
+```
+
+The first addition that exceeds 64 bits stops the sum, even if a later term would cancel it. The program prints `overflow`, then `14`. [Full test](../selfhost/tests/propagate.titus)
 
 ### SQL, messages and keys
 
@@ -79,6 +95,22 @@ Démarre avec `bin/titus demo stock` ou `bin/titus.exe demo stock`. Écris en UT
 | `write_text`, `write_base64`, `write_json`, `write_csv` | Exigent `allow write "fichier"`. Passe le nom et la valeur. Le moteur crée exclusivement un nouveau fichier. |
 | `pack_text(s)`, `unpack_text(packet)` | Compresse ou restaure un message UTF-8 de 16 Mio au plus. Un paquet conserve le texte brut si le compresser augmente sa taille. |
 | `try`, `catch issue`, `ensure(test, reason)` | Les erreurs protégées de calcul, d’indice, de conversion, de JSON, de HTTP, d’assertion et de certaines transactions remontent à travers les fonctions. Le gestionnaire reçoit la ligne d’origine. Un gestionnaire plus proche peut traiter l’erreur. Les erreurs fatales d’entrée-sortie, de fournisseur de clés, de mémoire, de processus et certaines erreurs SQL peuvent encore arrêter le programme. |
+
+### Reprendre après une erreur
+
+Sous `try`, les échecs de `sum(xs)`, `sum(range(lo,hi))`, `pack_text`, `unpack_text`, `encrypt` et `decrypt` peuvent remonter à l’appelant. En cas de paquet invalide ou d’échec de déchiffrement, le programme rejoint `catch` sans renvoyer de texte déchiffré. Une signature invalide conduit normalement `verify` à renvoyer `False`. Vérifie ce résultat avant toute écriture. Une erreur applicative en dehors d’une transaction explicite laisse en place les écritures antérieures.
+
+```titus
+function total(xs)
+  return sum(xs)
+try
+  print total([9223372036854775807, 1, -1])
+catch issue
+  print "dépassement"
+print total([10, 4])
+```
+
+Le premier dépassement sur 64 bits interrompt la somme, même si le terme suivant aurait compensé cet écart. Le programme affiche `dépassement` puis `14`. [Test complet](../selfhost/tests/propagate.titus)
 
 ### SQL, messages et clés
 

@@ -2,9 +2,11 @@
 
 **Internal preview · Préversion interne** · [API](api.md) · [Deployment / Déploiement](deploy.md) · [Private CI / Validation privée](../.github/workflows/private.yml)
 
-[Native test run / Tests natifs](https://github.com/ddemangel/TITUS-lab/actions/runs/52668174892) · [Tested code / Code testé](https://github.com/ddemangel/TITUS-lab/tree/1bdf235d63c7a5467cdab46b5cb1a586442c33c0)
+[Native test run / Tests natifs](https://github.com/ddemangel/TITUS-lab/actions/runs/52714718199) · [Tested code / Code testé](https://github.com/ddemangel/TITUS-lab/tree/d9425246d609061268c267286e8b1cc34bfc8f66)
 
 ## English
+
+In 0.13.1, the native shop tests one sale per signed ID, identical retries, conflicting requests, stock and receipts after restart. Recovery includes sums, compressed packets and single-message encryption and decryption.
 
 The external review mixes three generations. The 0.10 public preview, the 0.12 private build and this branch have different capabilities. The previous lab already ran programs on [native machines](https://github.com/ddemangel/TITUS-lab/actions/runs/52586376333) after cross-compiling the desktop kits. In 0.13 the three hosts build and run their own kits. This distinction matters when diagnosing missing functionality.
 
@@ -18,9 +20,11 @@ The external review mixes three generations. The 0.10 public preview, the 0.12 p
 | Editor and playground | The [public web demo](https://github.com/ddemangel/TITUS/blob/v0.10.1/playground/app.js) uses JavaScript and SQLite WebAssembly. Python appears in its instructions. Local Play now runs the installed compiler through stdin or a VS Code selection. Vim includes file detection and highlighting. The hosted demo has not been replaced. |
 | Production | Password files, a private package for Debian, a Mac development installer, a Windows folder installer, a container test and a Kubernetes manifest. Signing identities, notarization, registry publication, a managed secret service and actual cluster testing remain outside this build. |
 | Direct format | Two prelinked image sizes. A 256 KiB code region is used when possible. The full format permits 8 MiB of code and literals. Larger sources remain subject to the 16 MiB input limit, compiler register limits and toolchain constraints. |
-| Documentation | This bilingual reference documents the CLI, native data model, deployment, tests and open limits. It lives with the code. No public documentation service was deployed. |
+| Documentation | This bilingual reference documents the CLI, native data model, deployment, tests and open limits. The [offline manual](index.html) includes search and runnable examples. No public documentation service was deployed. |
 
 ## Français
+
+En 0.13.1, les essais de la boutique native vérifient la vente unique par identifiant signé, la répétition, les conflits, le stock et les reçus après redémarrage. La reprise couvre les sommes, les textes compressés et le chiffrement ou déchiffrement de messages individuels.
 
 La critique mélange trois générations. La préversion publique 0.10, la 0.12 privée et cette branche ont des capacités différentes. Le laboratoire 0.12 exécutait déjà des programmes sur [des machines natives](https://github.com/ddemangel/TITUS-lab/actions/runs/52586376333) après compilation croisée des versions de bureau. Avec la 0.13, chaque système construit et exécute son propre kit.
 
@@ -34,7 +38,7 @@ La critique mélange trois générations. La préversion publique 0.10, la 0.12 
 | Édition et essais | La [démo web publique](https://github.com/ddemangel/TITUS/blob/v0.10.1/playground/app.js) utilise JavaScript et SQLite en WebAssembly. Python figure dans ses instructions. Play exécute le compilateur installé via l’entrée standard ou une sélection VS Code. Vim reconnaît les fichiers et colore le code. La démo hébergée reste inchangée. |
 | Production | Fichier de mot de passe, paquet Debian privé, installateur de développement Mac, copie locale Windows, conteneur testé et manifeste Kubernetes. La signature d’éditeur, la notarisation, les registres de paquets, la gestion centralisée des secrets et les essais sur un cluster restent à traiter. |
 | Format direct | Le moteur choisit une zone de 256 Kio pour les petits programmes compatibles. Le format complet accepte 8 Mio de code et de littéraux. L’entrée reste limitée à 16 Mio et les contraintes de registres et de chaîne de compilation continuent de s’appliquer. |
-| Documentation | La référence bilingue couvre les commandes, les types, le déploiement, les tests et les limites. Elle accompagne le code. Il reste à publier un site de documentation séparé. |
+| Documentation | La référence bilingue couvre les commandes, les types, le déploiement, les tests et les limites. Le [manuel hors ligne](index.html) propose une recherche et des exemples à exécuter. Il reste à publier un site de documentation séparé. |
 
 ## GitHub Linguist
 
