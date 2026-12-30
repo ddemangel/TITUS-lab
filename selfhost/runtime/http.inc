@@ -411,20 +411,20 @@ static int receive_one(Server *s,Incoming *in){
         size_t room=in->length<0?sizeof(in->head)-1-in->got:(size_t)(in->length-in->msg.body->len);
         if(!room)return 400;
         if(room>sizeof chunk)room=sizeof chunk;
+        char *dest=in->length<0?in->head+in->got:chunk;
         ssize_t n;
         if(tls){
             ERR_clear_error();
-            n=SSL_read(tls,chunk,(int)room);
+            n=SSL_read(tls,dest,(int)room);
             if(n<=0)return tls_retry(in,(int)n);
         }else{
-            n=recv(in->socket.fd,chunk,room,0);
+            n=recv(in->socket.fd,dest,room,0);
             if(n<0 && (would_block()||net_interrupted()))return 0;
             if(n<=0)return -1;
         }
-        if(memchr(chunk,0,(size_t)n))return 400;
+        if(memchr(dest,0,(size_t)n))return 400;
         if(in->length<0){
             size_t old=in->got;
-            memcpy(in->head+old,chunk,(size_t)n);
             in->got+=(size_t)n;in->head[in->got]=0;
             char *end=strstr(in->head+(old>3?old-3:0),"\r\n\r\n");
             if(end){
@@ -450,7 +450,8 @@ static void enqueue(Server *s,long long now){
     SSL *tls=s->ctx?tls_attach(s->ctx,fd):NULL;
     if(s->ctx && !tls){net_close(fd);return;}
     Incoming *in=grow(NULL,sizeof *in);
-    memset(in,0,sizeof *in);
+    /* Only the written range of the header is ever inspected. */
+    in->msg=(Message){0};in->got=0;in->head[0]=0;in->principal=NULL;
     in->socket=(Request){fd,tls};
     in->since=now;in->events=POLLIN;in->length=-1;
     for(int i=0;i<PEERS;++i)if(!s->queue[i]){

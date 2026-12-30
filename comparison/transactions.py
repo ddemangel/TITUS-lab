@@ -68,6 +68,12 @@ def run(current,reference,rounds):
     cases = [('orders',1,(files/'orders.titus').read_text(encoding='utf-8'),b'REFUS | 42 | 20 carnets\n1\n42 | 2 carnets\n'),
              ('session',128,(files/'session.titus').read_text(encoding='utf-8'),b'128\n'),
              ('seal',512,SEAL,b'512\n')]
+    # Each order also gets a distinct signed and encrypted 128 KiB attachment.
+    # Construct at runtime outside the order loop to keep the executable small.
+    large=cases[1][2].replace("range(0, 128)","range(0, 32)")
+    large=large.replace("accepted = 0", 'doc = "0123456789abcdef"\nfor each k in range(0, 13)\n  doc = doc + doc\nensure(len(doc) == 131072, "bad size")\naccepted = 0')
+    large=large.replace(' + text(index)', ' + text(index) + doc')
+    cases.append(('attachment',32,large,b'32\n'))
     with tempfile.TemporaryDirectory(prefix='single orders ') as wd:
         folder = Path(wd).resolve()
         builds = [('current',current),('reference',reference)]

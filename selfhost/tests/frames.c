@@ -3,6 +3,31 @@
 #include <assert.h>
 int main(int argc,char **argv){
     rt_start(argc,argv);
+    /* Public transport data. Compare every byte, tail and invalid symbol
+       against scalar conversion, even at unaligned prefix offsets. */
+    Byte raw[289],decoded[290];
+    for(size_t i=0;i<sizeof raw;i++)raw[i]=(Byte)i;
+    for(size_t n=0;n<=sizeof raw;n++){
+        Obj *hex=hex_text("titus1.",raw,n);
+        char *data=hex->bytes+7;
+        assert(hex->len==(N)(7+2*n) && !data[2*n]);
+        for(size_t i=0;i<n;i++){
+            assert(nibble(data[2*i])==(raw[i]>>4));
+            assert(nibble(data[2*i+1])==(raw[i]&15));
+        }
+        assert(unhex(data,decoded+1,n) && !memcmp(raw,decoded+1,n));
+        release(hex);
+    }
+    char valid[66];
+    memset(valid,'0',sizeof valid);
+    for(size_t i=0;i<sizeof valid;i++){
+        for(int ch=0;ch<256;ch++){
+            valid[i]=(char)ch;
+            assert(unhex(valid,decoded,sizeof valid/2)==(nibble((char)ch)>=0));
+        }
+        valid[i]='0';
+    }
+    puts("Transport byte, alignment, length and alphabet parity passed");
     for(int count=0;count<200;count++){
         N *parent=rt_frame(10);
         assert(frame_top==12 && parent[0]==0);

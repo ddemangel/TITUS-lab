@@ -24,6 +24,7 @@ jobs:
           sh selfhost/desktop/build.sh
           sh selfhost/tests/desktop.sh
           ./platforms/macos-arm64/bin/titus demo shop
+          TITUS_TEST_CLI="$PWD/platforms/macos-arm64/bin/titus" sh deploy/test-native-tls.sh
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -95,6 +96,12 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Check out the exact last private compiler for paired trials
+        uses: actions/checkout@v6
+        with:
+          ref: 09ba4b7442b45516f48c8a8a0b73eeccd3eb9fee
+          persist-credentials: false
+          path: reference-v0131
       - name: Verify the bootstrap and test the packed compiler
         run: |
           docker run --rm -v "$PWD:/src" -w /src debian:trixie sh -ec '
@@ -105,7 +112,7 @@ jobs:
             make -s LLVM=1 -C selfhost test packed
             cp -R selfhost/build/packed/* .
             export TITUS_TEST_CLI="$PWD/bin/titus"
-            make -s docs-test vector-test
+            make -s docs-test vector-test frame-test
             sh selfhost/tests/reduction.sh
             sh selfhost/tests/performance.sh
             sh selfhost/tests/parallel-shop.sh
@@ -119,11 +126,31 @@ jobs:
             dpkg -i selfhost/build/titus-lab_*.deb
             /usr/bin/titus demo stock
             sh deploy/test-tls.sh
+            sh deploy/test-native-tls.sh
             for m in run direct c11; do sh selfhost/tests/parity.sh "$m" > /tmp/checked;tail -1 /tmp/checked;done
             sh selfhost/tests/corpus.sh > /tmp/actual
             diff -u selfhost/results/programmes.tsv /tmp/actual
             PATH=/no-tools ./bin/titus demo shop
+            cp vendor/sqlite3.c reference-v0131/vendor/
+            make -s -j2 LLVM=1 -C reference-v0131/selfhost packed
+            prev="$PWD/reference-v0131/selfhost/build/packed/bin/titus"
+            "$prev" --version
+            OLD_CLI="$prev" sh selfhost/tests/parallel-shop.sh
+            mkdir -p results/paired
+            python3 comparison/transactions.py bin/titus --reference "$prev" --rounds 41 > results/paired/transactions.tsv
+            python3 comparison/load.py bin/titus --reference "$prev" --clients 1 --orders 256 --rounds 9 > results/paired/client1.tsv
+            python3 comparison/load.py bin/titus --reference "$prev" --clients 4 --orders 512 --rounds 9 > results/paired/clients4.tsv
+            python3 comparison/load.py bin/titus --reference "$prev" --clients 8 --orders 8192 --windows 8 > results/paired/long.tsv
+            wc -l results/paired/*.tsv
+            sha256sum bin/titus lib/titus/*kit lib/titus/rt.o > results/paired/runtime.sha256
+            cat results/paired/runtime.sha256
           '
+      - uses: actions/upload-artifact@v7
+        with:
+          name: paired-linux
+          path: results/paired/
+          retention-days: 1
+          if-no-files-found: error
       - name: Test editor commands with the native compiler
         run: TEST_TITUS="$PWD/bin/titus" node editors/vscode/test.cjs
       - name: Check the offline Linux container
