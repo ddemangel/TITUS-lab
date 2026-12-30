@@ -17,6 +17,60 @@ function truth(b)
   return 0
 
 function hostCall(dest, name, args, slots)
+  if name == "zSafeMin"
+    dest.n = zSafeMin(slots[args[0]].obj)
+    return true
+  if name == "zSafeMax"
+    dest.n = zSafeMax(slots[args[0]].obj)
+    return true
+  if name == "zSafeCountEqual"
+    dest.n = zSafeCountEqual(slots[args[0]].obj, slots[args[1]].n)
+    return true
+  if name == "zSafePutField"
+    dest.obj = zSafePutField(slots[args[0]].obj, zView(slots[args[1]].obj), zView(slots[args[2]].obj))
+    return true
+  if name == "zSafeRemoveField"
+    dest.obj = zSafeRemoveField(slots[args[0]].obj, zView(slots[args[1]].obj))
+    return true
+  if name == "zSafeHasKey"
+    dest.n = truth(zSafeHasKey(slots[args[0]].obj, zView(slots[args[1]].obj)))
+    return true
+  if name == "zSafeKeys"
+    dest.obj = zSafeKeys(slots[args[0]].obj)
+    return true
+  if name == "zSafeDataLen"
+    dest.n = zSafeDataLen(slots[args[0]].obj)
+    return true
+  if name == "zSafeCsv"
+    dest.obj = zSafeCsv(zView(slots[args[0]].obj))
+    return true
+  if name == "zSafeCsvText"
+    dest.obj = zHandle(zSafeCsvText(zView(slots[args[0]].obj)))
+    return true
+  if name == "zSafeRead"
+    dest.obj = zHandle(zSafeRead(zView(slots[args[0]].obj)))
+    return true
+  if name == "zSafeLines"
+    dest.obj = zSafeLines(zView(slots[args[0]].obj))
+    return true
+  if name == "zSafeBase64"
+    dest.obj = zHandle(zSafeBase64(zView(slots[args[0]].obj)))
+    return true
+  if name == "zSafeFileHash"
+    dest.obj = zHandle(zSafeFileHash(zView(slots[args[0]].obj)))
+    return true
+  if name == "zSafeWrite"
+    dest.n = truth(zSafeWrite(zView(slots[args[0]].obj), zView(slots[args[1]].obj)))
+    return true
+  if name == "zSafeWrite64"
+    dest.n = truth(zSafeWrite64(zView(slots[args[0]].obj), zView(slots[args[1]].obj)))
+    return true
+  if name == "zSafeSign"
+    dest.obj = zHandle(zSafeSign(zView(slots[args[0]].obj), slots[args[1]].obj))
+    return true
+  if name == "zSafeVerify"
+    dest.n = truth(zSafeVerify(zView(slots[args[0]].obj), zView(slots[args[1]].obj), zView(slots[args[2]].obj)))
+    return true
   if name == "signing_keys"
     dest.obj = zSignPair()
     return true

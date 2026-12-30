@@ -153,7 +153,7 @@ int win_build(const char *kit,const char *src,size_t len,const char *dest){
     if(f&&fclose(f))ok=0;
     if(ok){
         STARTUPINFOA si={0};HANDLE child;
-        snprintf(line,sizeof line,"\"%s\" -std=c11 -O2 -s -I\"%s\" \"%s\" \"%s/rt.o\" \"%s/windows.o\" -static -lsqlite3 -lcrypto -lz -lwinpthread -lws2_32 -lcrypt32 -lbcrypt -ladvapi32 -luser32 -lgdi32 -o \"%s\"",gcc,kit,c,kit,kit,exe);
+        snprintf(line,sizeof line,"\"%s\" -std=c11 -O2 -s -I\"%s\" \"%s\" \"%s/rt.o\" \"%s/windows.o\" -static -lsqlite3 -lssl -lcrypto -lz -lwinpthread -lws2_32 -lcrypt32 -lbcrypt -ladvapi32 -luser32 -lgdi32 -o \"%s\"",gcc,kit,c,kit,kit,exe);
         ok=launch(gcc,line,&si,&child)&&finished(child)&&MoveFileA(exe,dest);
     }
     DeleteFileA(c);DeleteFileA(exe);RemoveDirectoryA(folder);

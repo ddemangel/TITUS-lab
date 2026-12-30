@@ -9,6 +9,9 @@ typedef union { I i; void *o; } Item;
 extern I tt_sum_avx2(const Item *, I, uint64_t);
 extern I tt_squares_avx2(const Item *, I, uint64_t);
 extern I tt_dot_avx2(const Item *, const Item *, I, uint64_t);
+extern I tt_min_avx2(const Item *, I);
+extern I tt_max_avx2(const Item *, I);
+extern I tt_count_equal_avx2(const Item *, I, I);
 static uint32_t state = 0x11d02;
 static uint32_t next(void) {
     state ^= state << 13;
@@ -86,8 +89,22 @@ int main(void) {
         }
         if(tt_portable_sum(x,n,b)!=total || (avx && tt_sum_avx2(x,n,b)!=total)) return 10;
     }
+    for(int trial=0;avx && trial<10000;trial++){
+        int n=(1+next()%256)*4;
+        I target=outliers[trial%6],lo=LLONG_MAX,hi=LLONG_MIN,same=0;
+        for(int i=0;i<n;++i){
+            I v=(int32_t)next();
+            v=v*INT64_C(4294967296)+(I)next();
+            if(next()%7==0)v=target;
+            if(v<lo)lo=v;
+            if(v>hi)hi=v;
+            same+=v==target;
+            x[i].i=v;
+        }
+        if(tt_min_avx2(x,n)!=lo || tt_max_avx2(x,n)!=hi || tt_count_equal_avx2(x,n,target)!=same)return 11;
+    }
     puts("10000 sum cases passed against signed 128-bit reference and range rejection");
     puts("10000 square and 10000 dot cases passed for portable C, half outside the bound");
-    puts(avx?"All 30000 cases passed for LLVM AVX2. Products also passed for x64 C AVX2":"SKIP hardware AVX2 unavailable");
+    puts(avx?"All 60000 cases passed for LLVM AVX2. Products also passed for x64 C AVX2":"SKIP hardware AVX2 unavailable");
     return 0;
 }

@@ -1,0 +1,62 @@
+allow database ":memory:"
+function smallest(xs)
+  return min(xs)
+function invoice(info, key, amount)
+  return put(info, key, amount)
+function decodeBad(data)
+  return len(csv_parse(data))
+original = object()
+key = "résultat"
+detail = put(original, key, 1480)
+row = put(detail, "items", [2, 1, 2])
+row = put(row, "nested", detail)
+saved = invoice(row, key, 1200)
+ensure(len(original) == 0, "source was mutated")
+ensure(number(row[key]) == 1480, "previous revision")
+ensure(number(saved[key]) == 1200, "replacement")
+ensure(number(saved.nested[key]) == 1480, "nested object")
+ensure(number(saved.items[1]) == 1, "list")
+ensure(has_key(saved, "items"), "missing key")
+ensure(len(keys(saved)) == 3, "keys")
+clean = remove(saved, "items")
+ensure(not has_key(clean, "items"), "remove failed")
+ensure(json_text(remove(clean, "items")) == json_text(clean), "remove absent key")
+print keys(clean)[0]
+print len(clean)
+readings = range(-35, 38)
+append(readings, 7)
+print smallest(readings)
+print max(readings)
+print count_equal(readings, 7)
+print count_equal(range(4,4), 4)
+try
+  print smallest(range(3, 2))
+catch issue
+  print "empty"
+try
+  print decodeBad("a,a")
+catch issue
+  print "csv"
+try
+  print len(json_parse("12"))
+catch issue
+  print "scalar"
+try
+  print remove(json_parse("[]"), "missing")
+catch issue
+  print "wrong shape"
+db = database(":memory:")
+db sql
+  CREATE TABLE receipts (id INTEGER PRIMARY KEY)
+db sql
+  INSERT INTO receipts VALUES (1)
+try
+  db sql
+    INSERT INTO receipts VALUES (1)
+catch issue
+  print "duplicate"
+db sql
+  INSERT INTO receipts VALUES (2)
+receipts = db sql
+  SELECT id FROM receipts ORDER BY id
+print len(receipts)

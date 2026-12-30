@@ -37,7 +37,7 @@ for name in ['orders','batch','shop','database','api','stream']:
 for mode in ('run','direct','c11'):
     with tempfile.TemporaryDirectory(prefix='titus tests ') as wd:
         tmp=Path(wd)
-        for sample,expected in [('reduction',(root/'selfhost/tests/expected/reduction.txt').read_bytes()),('values',(root/'selfhost/tests/expected/values.txt').read_bytes()),('propagate',(root/'selfhost/tests/expected/propagate.txt').read_bytes()),('compress',b'zlib ok\n'),('batch',b'batch passed\n')]:
+        for sample,expected in [('dynamic',(root/'selfhost/tests/expected/dynamic.txt').read_bytes()),('reduction',(root/'selfhost/tests/expected/reduction.txt').read_bytes()),('values',(root/'selfhost/tests/expected/values.txt').read_bytes()),('propagate',(root/'selfhost/tests/expected/propagate.txt').read_bytes()),('compress',b'zlib ok\n'),('batch',b'batch passed\n')]:
             eq(run(*build(root/f'selfhost/tests/{sample}.titus',mode)),expected)
         report(f'{mode} checked sums, function recovery, zlib, batch signing, verification, encryption, decryption OK')
         # Exercise plain text, escape boundaries, surrogate pairs and
@@ -139,7 +139,7 @@ for each bad in read_lines("bad.txt")
         one=write('one','print "first"\n')
         two=write('two','print "second"\n')
         compact=build(one,'direct')[0]
-        if b'TITUS-ABI-13-S02' not in compact.read_bytes():raise RuntimeError('missing compact header')
+        if b'TITUS-ABI-14-S01' not in compact.read_bytes():raise RuntimeError('missing compact header')
         eq(run(compact),b'first\n')
         report(f'compact executable {compact.stat().st_size} bytes')
         eq(run(t,'parallel','-j','2',one,two,one),b'first\nsecond\nfirst\n')

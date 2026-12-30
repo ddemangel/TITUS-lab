@@ -143,7 +143,100 @@ static Obj *decode_data(Obj *s,Obj *key){
     return hit;
 }
 Obj *r_zData(Obj *s){return decode_data(s,NULL);}
-Obj *r_zPick(Obj *s,Obj *key){return decode_data(s,key);}
+/* Store offsets in an immutable canonical JSON object. Build the map
+   lazily and publish it only after the entire scan has succeeded. */
+typedef struct { size_t key, value, end; } JsonField;
+typedef struct { N count; JsonField fields[]; } JsonFields;
+static void drop_fields(void *p){free(p);}
+static JsonFields *json_fields(Obj *o){
+    if(o->destroy==drop_fields)return o->opaque;
+    if(o->opaque || o->len<2 || o->bytes[0]!='{')fail("expected JSON object");
+    Reader r={o->bytes,(size_t)o->len,1};
+    Obj *spans=rt_string(""),*scratch=rt_string("");
+    N n=0;
+    if(!eat(&r,'}')){
+        do{
+            if(n>=1024)fail("too many fields");
+            JsonField part={r.i,0,0};
+            Obj *key=json_read_string(&r);
+            release(key);
+            need(&r,':');
+            part.value=r.i;
+            scratch->len=0;
+            json_value(&r,scratch,1,NULL,NULL);
+            part.end=r.i;
+            extend_text(spans,(const char*)&part,sizeof part);
+            ++n;
+        }while(eat(&r,','));
+        need(&r,'}');
+    }
+    if(r.i!=r.n)fail("trailing data after JSON object");
+    JsonFields *map=grow(NULL,sizeof(*map)+(size_t)spans->len);
+    map->count=n;
+    if(n)memcpy(map->fields,spans->bytes,(size_t)spans->len);
+    release(spans);release(scratch);
+    o->opaque=map;o->destroy=drop_fields;
+    return map;
+}
+static N json_find(Obj *o,JsonFields *map,Obj *encoded){
+    for(N i=0;i<map->count;++i){
+        JsonField f=map->fields[i];
+        if(f.value-f.key-1==(size_t)encoded->len &&
+           !memcmp(o->bytes+f.key,encoded->bytes,encoded->len))return i;
+    }
+    return -1;
+}
+Obj *r_zPick(Obj *s,Obj *key){
+    JsonFields *map=json_fields(s);
+    Obj *name=r_zJsonEscape(key);
+    N pos=json_find(s,map,name);
+    release(name);
+    if(pos<0)fail("missing JSON field");
+    JsonField f=map->fields[pos];
+    return text_new(s->bytes+f.value,f.end-f.value);
+}
+static Obj *json_edit(Obj *o,Obj *key,Obj *value){
+    JsonFields *map=json_fields(o);
+    Obj *encoded=r_zJsonEscape(key);
+    N at=json_find(o,map,encoded);
+    if(value && at<0 && map->count>=1024)fail("too many fields");
+    Obj *out=rt_string("{");
+    for(N i=0;i<map->count;++i){
+        if(i==at && !value)continue;
+        if(out->len>1)byte_add(out,',');
+        JsonField f=map->fields[i];
+        if(i==at){
+            extend_text(out,o->bytes+f.key,f.value-f.key);
+            extend_text(out,value->bytes,value->len);
+        }else extend_text(out,o->bytes+f.key,f.end-f.key);
+    }
+    if(at<0 && value){
+        if(out->len>1)byte_add(out,',');
+        extend_text(out,encoded->bytes,encoded->len);byte_add(out,':');
+        extend_text(out,value->bytes,value->len);
+    }
+    byte_add(out,'}');
+    release(encoded);
+    /* Recheck depth and the value contract of json_parse after insertion. */
+    Obj *result=r_zData(out);
+    release(out);
+    return result;
+}
+static Obj *json_keys(Obj *o){
+    JsonFields *map=json_fields(o);
+    Obj *keys=rt_list();
+    for(N i=0;i<map->count;++i){
+        Reader r={o->bytes,(size_t)o->len,map->fields[i].key};
+        Obj *k=json_read_string(&r);push_obj(keys,k);release(k);
+    }
+    return keys;
+}
+static N json_has(Obj *o,Obj *key){
+    JsonFields *map=json_fields(o);
+    Obj *encoded=r_zJsonEscape(key);
+    N pos=json_find(o,map,encoded);
+    release(encoded);return pos>=0;
+}
 Obj *r_zAsText(Obj *s){
     Reader r={s->bytes,(size_t)s->len,0};
     Obj *v=json_read_string(&r);
@@ -303,7 +396,10 @@ Obj *r_zIndex(Obj *source,N idx){
     array_get(source,idx,&item);
     return item;
 }
-N r_zDataLen(Obj *source){return array_get(source,0,NULL);}
+N r_zDataLen(Obj *source){
+    if(source->len && source->bytes[0]=='{')return json_fields(source)->count;
+    return array_get(source,0,NULL);
+}
 Obj *r_zArray(Obj *items){
     Obj *s=rt_string("[");
     for(N i=0;i<items->len;i++){

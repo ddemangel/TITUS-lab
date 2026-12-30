@@ -1,6 +1,6 @@
 CC ?= cc
 CFLAGS ?= -O2
-PREFIX ?= $(HOME)/.local/opt/titus-0.13.1-dev
+PREFIX ?= $(HOME)/.local/opt/titus-0.14.0-dev
 BUILD := build
 KIT := build/lib/titus
 CLI := build/bin/titus
@@ -18,7 +18,7 @@ ifeq ($(shell uname -s),Darwin)
 HOST_SYSTEM := macos
 SQLITE := -lsqlite3
 endif
-LIBS := $(SQLITE) -lcrypto -lz
+LIBS := $(SQLITE) -lssl -lcrypto -lz
 TARGET := $(HOST_SYSTEM)-$(HOST_CPU)
 BOOTSTRAP ?= ../platforms/$(TARGET)/bin/titus
 HOST_KIT := $(KIT)/$(TARGET).kit
@@ -173,7 +173,7 @@ packed: verify build/sqlite355.o
 	cp $(KIT)/rt.o $(KIT)/rt.h $(KIT)/demo.titus $(PACK_KIT)/
 	sh tests/assets.sh $(PACK_KIT)
 	$(CC) -std=c11 -O2 -s -Iruntime runtime/image.c $(KIT)/rt.o build/sqlite355.o \
-	    $(PACK_LINK) -lcrypto -lz -lzstd $(PACK_END) -o build/full
+	    $(PACK_LINK) -lssl -lcrypto -lz -lzstd $(PACK_END) -o build/full
 	$(CC) -std=c11 -O2 -s -Iruntime -DTITUS_SMALL runtime/image.c $(KIT)/rt.o build/sqlite355.o \
 	    -Wl,--gc-sections $(PACK_LINK) -lz $(PACK_END) -o build/small
 	build/mkkit build/full $(PACK_KIT)/$(TARGET).kit

@@ -160,9 +160,47 @@ function asJson(app, f, x)
 
 function invoke(app, f, name, args, fixed)
   if has(" get_json post_json get_json_async post_json_async wait cancel wait_any get_json_many get_json_stream ", " " + name + " ")
+    if fixed != "" and not has(fixed, "{{") and not has(fixed, "}}") and has(" get_json post_json get_json_async post_json_async ", " " + name + " ")
+      targetURL = plain(fixed)
+      matched = false
+      for each access in app.allowed
+        if zFind(access, "network ", 0) == 0
+          originURL = zSlice(access, 8, zSize(access))
+          matched = matched or targetURL == originURL or zFind(targetURL, originURL + "/", 0) == 0
+      ensure(matched, "permission denied for network origin")
     return requestValue(app, f, name, args)
   if has(" sign_many verify_many encrypt_many decrypt_many ", " " + name + " ")
     return batchValue(app, f, name, args)
+  if not app.tool and getDef(app, name) < 0
+    if name == "min" or name == "max" or name == "count_equal"
+      needed = 1
+      service = "zSafeMin"
+      if name == "max"
+        service = "zSafeMax"
+      if name == "count_equal"
+        service = "zSafeCountEqual"
+        needed = 2
+      ensure(len(args) == needed, "wrong list operation argument count")
+      requireType(f, args[0], "*number")
+      if needed == 2
+        requireType(f, args[1], "number")
+      return emitOp(f, "builtin", kindOf("number"), args, service)
+    if name == "object"
+      ensure(len(args) == 0, "object takes no arguments")
+      return emitOp(f, "builtin", kindOf("json"), [literal(f, "{{}}")], "zData")
+    if name == "keys"
+      ensure(len(args) == 1, "keys expects an object")
+      requireType(f, args[0], "json")
+      return emitOp(f, "builtin", kindOf("*text"), args, "zSafeKeys")
+    if name == "put" or name == "remove" or name == "has_key"
+      ensure((name == "put" and len(args) == 3) or (name != "put" and len(args) == 2), "expected an object, key and optional value")
+      requireType(f, args[0], "json")
+      requireType(f, args[1], "text")
+      if name == "has_key"
+        return emitOp(f, "builtin", kindOf("bool"), args, "zSafeHasKey")
+      if name == "remove"
+        return emitOp(f, "builtin", kindOf("json"), args, "zSafeRemoveField")
+      return emitOp(f, "builtin", kindOf("json"), [args[0], args[1], asJson(app, f, args[2])], "zSafePutField")
   if name == "len" and len(args) == 1 and f.regs[args[0]].name == "json"
     return emitOp(f, "builtin", kindOf("number"), args, "zDataLen")
   if name == "csv_text"

@@ -1,0 +1,12 @@
+résultat
+2
+-35
+37
+2
+0
+empty
+csv
+scalar
+wrong shape
+duplicate
+2

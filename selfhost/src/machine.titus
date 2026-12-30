@@ -496,9 +496,9 @@ function instruction(m, f, op, line)
 function filePermission(operation)
   if operation == "database"
     return "database"
-  if has(" read_text read_lines read_base64 file_sha256 ", " " + operation + " ")
+  if has(" read_text read_lines read_base64 file_sha256 zSafeRead zSafeLines zSafeBase64 zSafeFileHash ", " " + operation + " ")
     return "read"
-  if operation == "write_text" or operation == "write_base64"
+  if has(" write_text write_base64 zSafeWrite zSafeWrite64 ", " " + operation + " ")
     return "write"
   if has(" save_key load_signing_keys load_encryption_keys ", " " + operation + " ")
     return "key"

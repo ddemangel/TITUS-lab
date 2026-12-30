@@ -24,5 +24,5 @@ docs-test:
 .PHONY: frame-test
 frame-test:
 	mkdir -p selfhost/build
-	$(CC) -std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -fno-pie -no-pie -Ititus/native selfhost/tests/frames.c -l:libsqlite3.so.0 -lcrypto -lz -o selfhost/build/frames-test
+	$(CC) -std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -fno-pie -no-pie -Ititus/native selfhost/tests/frames.c -l:libsqlite3.so.0 -lssl -lcrypto -lz -o selfhost/build/frames-test
 	selfhost/build/frames-test

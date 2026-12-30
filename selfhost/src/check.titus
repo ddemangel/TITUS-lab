@@ -205,7 +205,11 @@ function simple(app, f, line)
   if line.query != ""
     ensure(size == start + 2, "expected a single database name")
     q = prepareQuery(app, f, line, -1)
+    if f.guarded and q.out < 0
+      emitOp(f, "builtin", kindOf("bool"), [integer(f, 1)], "zGuardWrite")
     append(f.ops, q)
+    if f.guarded and q.out < 0
+      errorEdge(f)
     value = q.out
   else
     ensure(start < size, "missing right hand side")
@@ -326,7 +330,7 @@ function checkWithSchema(source, base, tool, snapshot)
       if head == "allow"
         ensure(len(t.words) == 3 and has(" database key read write listen network ", " " + t.words[1] + " "), "unsupported permission")
         if t.words[1] == "listen" or t.words[1] == "network"
-          ensure(zOrigin(plain(t.words[2]), t.words[1] == "listen"), "expected a local HTTP origin")
+          ensure(zOrigin(plain(t.words[2]), t.words[1] == "listen"), "expected a local HTTP or HTTPS origin")
         append(app.allowed, t.words[1] + " " + plain(t.words[2]))
     if line.query != ""
       q = sqlParts(line.query)

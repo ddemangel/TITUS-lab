@@ -308,8 +308,10 @@ static Obj *file_data(Obj *path, size_t maximum) {
         fail("missing export support: copy selfhost/templates to lib/titus/ports next to bin");
     struct stat st;
     if (fd < 0 || fstat(fd, &st) || !S_ISREG(st.st_mode) || st.st_size < 0 ||
-        (uint64_t)st.st_size > maximum)
+        (uint64_t)st.st_size > maximum) {
+        if(fd >= 0)close(fd);
         fail("expected readable regular file within size limit");
+    }
     Obj *out = new_obj(TEXT);
     char buf[16384];
     extend_text(out, "", 0);
@@ -317,8 +319,10 @@ static Obj *file_data(Obj *path, size_t maximum) {
         ssize_t got = read(fd, buf, sizeof buf);
         if (got < 0 && errno == EINTR)
             continue;
-        if (got < 0 || out->len + got > (N)maximum)
+        if (got < 0 || out->len + got > (N)maximum) {
+            close(fd);
             fail("read failed");
+        }
         if (!got)
             break;
         extend_text(out, buf, got);
@@ -353,8 +357,10 @@ N r_zSave(Obj *path, Obj *data) {
     if (fd < 0)
         fail("choose a new output file");
     FILE *f = fdopen(fd, "wb");
-    if (!f || fwrite(data->bytes, 1, (size_t)data->len, f) != (size_t)data->len || fflush(f) ||
-        fsync(fd) || fclose(f)) {
+    int failed = !f || fwrite(data->bytes,1,(size_t)data->len,f)!=(size_t)data->len ||
+                 fflush(f) || fsync(fd);
+    if(f){if(fclose(f))failed=1;}else close(fd);
+    if(failed) {
         unlink(path->bytes);
         fail("write failed");
     }
@@ -835,16 +841,16 @@ N r_zBuild(Obj *source, Obj *dest, N sqlite, N crypto, N compression) {
 #ifdef __APPLE__
             argv[n++] = "-Wl,-dead_strip";
             argv[n++] = "-lsqlite3";
-            if (!access("/opt/homebrew/opt/openssl@3/lib/libcrypto.a", R_OK))
+            if (!access("/opt/homebrew/opt/openssl@3/lib/libcrypto.a", R_OK)) {
+                argv[n++] = "/opt/homebrew/opt/openssl@3/lib/libssl.a";
                 argv[n++] = "/opt/homebrew/opt/openssl@3/lib/libcrypto.a";
-            else argv[n++] = "-lcrypto";
+            } else { argv[n++] = "-lssl"; argv[n++] = "-lcrypto"; }
             argv[n++] = "-lz";
 #else
             argv[n++] = "-Wl,--gc-sections";
             if (sqlite)
                 argv[n++] = "-l:libsqlite3.so.0";
-            if (crypto)
-                argv[n++] = "-lcrypto";
+            if (crypto) { argv[n++] = "-lssl"; argv[n++] = "-lcrypto"; }
             if (compression || crypto)
                 argv[n++] = "-lz";
 #endif

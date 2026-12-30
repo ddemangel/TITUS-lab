@@ -201,3 +201,47 @@ Obj *r_zSafeCalc(Obj *a,Obj *b,Obj *op){SAFE_O(decimal_calc(a,b,op));}
 N r_zSafeCmp(Obj *a,Obj *b){SAFE_I(r_zCmp(a,b));}
 N r_zSafeBool(Obj *a){SAFE_I(r_zAsBool(a));}
 N r_zSafeNumber(Obj *a){SAFE_I(r_number(a));}
+
+#ifdef TITUS_LLVM_AVX2
+extern N tt_min_avx2(const Item *,N);
+extern N tt_max_avx2(const Item *,N);
+extern N tt_count_equal_avx2(const Item *,N,N);
+#endif
+/* The vector prefix is a multiple of four. The C tail also handles
+   unaligned lengths, non-AVX2 CPUs and all desktop builds. */
+static N reduce_list(Obj *xs,int op,N wanted){
+    if(xs->len && xs->kind!=INTS)fail("expected integer list");
+    if(!xs->len && op!=2)fail("empty integer list");
+    N i=0,value=op==2?0:xs->items[0].i;
+#ifdef TITUS_LLVM_AVX2
+    if(xs->len>=32 && __builtin_cpu_supports("avx2")){
+        i=xs->len & ~(N)3;
+        value=op==0?tt_min_avx2(xs->items,i):op==1?tt_max_avx2(xs->items,i):
+                    tt_count_equal_avx2(xs->items,i,wanted);
+    }
+#endif
+    for(;i<xs->len;++i){
+        N x=xs->items[i].i;
+        if(op==2)value+=x==wanted;
+        else if(op==0?x<value:x>value)value=x;
+    }
+    return value;
+}
+N r_zSafeMin(Obj *a){SAFE_I(reduce_list(a,0,0));}
+N r_zSafeMax(Obj *a){SAFE_I(reduce_list(a,1,0));}
+N r_zSafeCountEqual(Obj *a,N b){SAFE_I(reduce_list(a,2,b));}
+Obj *r_zSafePutField(Obj *a,Obj *b,Obj *c){SAFE_O(json_edit(a,b,c));}
+Obj *r_zSafeRemoveField(Obj *a,Obj *b){SAFE_O(json_edit(a,b,NULL));}
+N r_zSafeHasKey(Obj *a,Obj *b){SAFE_I(json_has(a,b));}
+Obj *r_zSafeKeys(Obj *a){SAFE_O(json_keys(a));}
+N r_zSafeDataLen(Obj *a){SAFE_I(r_zDataLen(a));}
+Obj *r_zSafeCsv(Obj *a){SAFE_O(r_zCsv(a));}
+Obj *r_zSafeCsvText(Obj *a){SAFE_O(r_zCsvText(a));}
+Obj *r_zSafeRead(Obj *a){SAFE_O(r_read_text(a));}
+Obj *r_zSafeLines(Obj *a){SAFE_O(r_read_lines(a));}
+Obj *r_zSafeBase64(Obj *a){SAFE_O(r_read_base64(a));}
+Obj *r_zSafeFileHash(Obj *a){SAFE_O(r_file_sha256(a));}
+N r_zSafeWrite(Obj *a,Obj *b){SAFE_I(r_write_text(a,b));}
+N r_zSafeWrite64(Obj *a,Obj *b){SAFE_I(r_write_base64(a,b));}
+Obj *r_zSafeSign(Obj *a,Obj *b){SAFE_O(r_sign(a,b));}
+N r_zSafeVerify(Obj *a,Obj *b,Obj *c){SAFE_I(r_verify(a,b,c));}

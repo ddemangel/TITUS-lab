@@ -2,7 +2,7 @@
   "name":"titus-language",
   "displayName":"TITUS • Local tools",
   "description":"TITUS syntax, snippets, run, verification, native check and build commands.",
-  "version":"0.13.0",
+  "version":"0.14.0",
   "publisher":"ddemangel",
   "license":"MIT",
   "private":true,

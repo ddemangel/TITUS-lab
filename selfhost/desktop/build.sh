@@ -14,7 +14,7 @@ case "$(uname -s)/$(uname -m)" in
     ssl=$(brew --prefix openssl@3)
     flags="$flags -I$ssl/include"
     strip_flag="-Wl,-dead_strip"
-    set -- "$ssl/lib/libcrypto.a" -lsqlite3 -lz -pthread -framework Security -framework CoreFoundation
+    set -- "$ssl/lib/libssl.a" "$ssl/lib/libcrypto.a" -lsqlite3 -lz -pthread -framework Security -framework CoreFoundation
     "$ssl/bin/openssl" version ;;
   MINGW*/x86_64|MSYS*/x86_64|UCRT*/x86_64)
     cc=gcc
@@ -22,7 +22,7 @@ case "$(uname -s)/$(uname -m)" in
     ext=.exe
     flags="$flags -D_WIN32_WINNT=0x0601 -DWIN32_LEAN_AND_MEAN -ffunction-sections -fdata-sections"
     strip_flag="-Wl,--gc-sections"
-    set -- "$dest/$platform/lib/titus/windows.o" -static -s -Wl,--stack,16777216 -lsqlite3 -lcrypto -lz -lwinpthread -lws2_32 -lcrypt32 -lbcrypt -ladvapi32 -luser32 -lgdi32
+    set -- "$dest/$platform/lib/titus/windows.o" -static -s -Wl,--stack,16777216 -lsqlite3 -lssl -lcrypto -lz -lwinpthread -lws2_32 -lcrypt32 -lbcrypt -ladvapi32 -luser32 -lgdi32
     pacman -Q mingw-w64-ucrt-x86_64-openssl mingw-w64-ucrt-x86_64-sqlite3 mingw-w64-ucrt-x86_64-zlib ;;
   *) echo "Use a native desktop runner" >&2; exit 1 ;;
 esac
