@@ -40,7 +40,7 @@ try {
     $actual = & $program
     if ($LASTEXITCODE -ne 0 -or ($actual -join [Environment]::NewLine) -ne $expectedGuard) { throw 'Guard native result mismatch' }
     Write-Output 'Error recovery and rollback passed on Windows x64'
-    foreach ($kind in @("products", "columns", "receipts")) {
+    foreach ($kind in @("products", "columns", "receipts", "dynamic", "propagate")) {
         $test = (Resolve-Path "./selfhost/tests/$kind.titus").Path
         $reference = (Get-Content -Encoding UTF8 "./selfhost/tests/expected/$kind.txt") -join [Environment]::NewLine
         if ((Invoke-TitusNative run $test) -ne $reference) { throw "$kind VM output mismatch" }

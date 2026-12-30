@@ -61,17 +61,39 @@ static EVP_PKEY *pq_public(Obj *o, const char *alg, size_t n) {
     return pub;
 }
 
+/* Share the provider method only. Each message gets its own operation
+   context. Verification always sees the supplied signature and message. */
+static CRYPTO_ONCE signature_once = CRYPTO_ONCE_STATIC_INIT;
+static EVP_SIGNATURE *signature_method;
+static void release_signature_method(void) {
+    EVP_SIGNATURE_free(signature_method);
+    signature_method = NULL;
+}
+static void select_signature_method(void) {
+    EVP_SIGNATURE *method = EVP_SIGNATURE_fetch(NULL, SIGN_ALG, NULL);
+    if (!method) return;
+    if (atexit(release_signature_method)) {
+        EVP_SIGNATURE_free(method);
+        return;
+    }
+    signature_method = method;
+}
+static EVP_PKEY_CTX *signature_context(EVP_PKEY *key) {
+    if (!key || !CRYPTO_THREAD_run_once(&signature_once, select_signature_method) ||
+        !signature_method)
+        return NULL;
+    return EVP_PKEY_CTX_new_from_pkey(NULL, key, NULL);
+}
 static Obj *pq_sign(Obj *msg, Obj *private_key) {
     if (msg->len > MAX_MESSAGE)
         fail("message exceeds 16 MiB");
-    EVP_PKEY *key = pq_private(private_key, SIGN_ALG);
-    EVP_MD_CTX *ctx = EVP_MD_CTX_new();
+    EVP_PKEY_CTX *ctx = signature_context(pq_private(private_key, SIGN_ALG));
     Byte sig[SIG_LEN];
     size_t n = sizeof sig;
-    int ok = ctx && EVP_DigestSignInit(ctx, NULL, NULL, NULL, key) == 1 &&
-             EVP_DigestSign(ctx, sig, &n, (const Byte *)msg->bytes, (size_t)msg->len) == 1 &&
+    int ok = ctx && EVP_PKEY_sign_message_init(ctx, signature_method, NULL) == 1 &&
+             EVP_PKEY_sign(ctx, sig, &n, (const Byte *)msg->bytes, (size_t)msg->len) == 1 &&
              n == sizeof sig;
-    EVP_MD_CTX_free(ctx);
+    EVP_PKEY_CTX_free(ctx);
     if (!ok)
         fail("signature failed");
     return hex_text("", sig, n);
@@ -84,11 +106,11 @@ static long long pq_verify(Obj *msg, Obj *signature, Obj *public_key) {
     if (signature->len != SIG_LEN * 2 || !unhex(signature->bytes, sig, sizeof sig))
         return 0;
     EVP_PKEY *key = pq_public(public_key, SIGN_ALG, DSA_PUB);
-    EVP_MD_CTX *ctx = EVP_MD_CTX_new();
-    int ok =
-        key && ctx && EVP_DigestVerifyInit(ctx, NULL, NULL, NULL, key) == 1 &&
-        EVP_DigestVerify(ctx, sig, sizeof sig, (const Byte *)msg->bytes, (size_t)msg->len) == 1;
-    EVP_MD_CTX_free(ctx);
+    EVP_PKEY_CTX *ctx = signature_context(key);
+    int ok = ctx && EVP_PKEY_verify_message_init(ctx, signature_method, NULL) == 1 &&
+             EVP_PKEY_verify(ctx, sig, sizeof sig, (const Byte *)msg->bytes,
+                             (size_t)msg->len) == 1;
+    EVP_PKEY_CTX_free(ctx);
     EVP_PKEY_free(key);
     ERR_clear_error();
     return ok;

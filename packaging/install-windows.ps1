@@ -1,5 +1,5 @@
 # Extract the portable archive first. Copies to a new versioned folder only.
-param([string]$Destination = (Join-Path $env:LOCALAPPDATA 'Programs\TITUS-lab\0.15.0'))
+param([string]$Destination = (Join-Path $env:LOCALAPPDATA 'Programs\TITUS\0.15.0'))
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
 if (Test-Path -LiteralPath $Destination) { throw 'Choose a new installation directory.' }

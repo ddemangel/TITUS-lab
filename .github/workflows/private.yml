@@ -1,0 +1,111 @@
+name: TITUS native validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [validate-015]
+permissions:
+  contents: read
+concurrency:
+  group: titus-lab
+  cancel-in-progress: false
+jobs:
+  linux:
+    name: Native Linux and self-hosting
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: docker run --rm -v "$PWD:/src" -w /src debian:trixie sh packaging/test-linux.sh linux-x86_64
+      - run: TEST_TITUS="$PWD/bin/titus" node editors/vscode/test.cjs
+      - run: sh deploy/test-container.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kit-linux-x86_64
+          path: linux-x86_64.tar
+          retention-days: 1
+          if-no-files-found: error
+  arm64:
+    name: Linux ARM64 on hardware
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: docker run --rm -v "$PWD:/src" -w /src debian:trixie sh packaging/test-linux.sh linux-arm64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kit-linux-arm64
+          path: linux-arm64.tar
+          retention-days: 1
+          if-no-files-found: error
+  desktop:
+    name: Stock demo and native build on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, target: macos-arm64 }
+          - { os: macos-15-intel, target: macos-x86_64 }
+          - { os: windows-latest, target: windows-x86_64 }
+    env:
+      PLATFORM: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - if: runner.os == 'macOS'
+        run: |
+          set -eu
+          test "macos-$(uname -m)" = "$PLATFORM"
+          sh selfhost/desktop/build.sh
+          sh selfhost/tests/desktop.sh
+          cli="$PWD/platforms/$PLATFORM/bin/titus"
+          export LIBRARY_PATH="$(brew --prefix openssl@3)/lib"
+          TITUS_TEST_CLI="$cli" sh deploy/test-native-tls.sh
+          node selfhost/tests/applications.cjs "$cli"
+          node selfhost/tests/lines.cjs "$cli"
+          node selfhost/tests/shop.cjs "$cli"
+          sh packaging/mac.sh
+          mkdir -p "platforms/$PLATFORM/installers"
+          cp TITUS-*.pkg "platforms/$PLATFORM/installers/"
+          tar -C platforms -cf "$PLATFORM.tar" "$PLATFORM"
+      - uses: msys2/setup-msys2@v2
+        if: runner.os == 'Windows'
+        with:
+          msystem: UCRT64
+          update: false
+          cache: false
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-openssl
+            mingw-w64-ucrt-x86_64-sqlite3
+            mingw-w64-ucrt-x86_64-zlib
+      - if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          sh selfhost/desktop/build.sh
+          echo "$(cygpath -w /ucrt64/bin)" >> "$GITHUB_PATH"
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./selfhost/tests/desktop.ps1
+          $base='platforms/windows-x86_64'
+          foreach ($script in @('applications','lines','shop')) {
+            node "selfhost/tests/$script.cjs" "$base/bin/titus.exe"
+            if ($LASTEXITCODE -ne 0) { throw "Failed test $script" }
+          }
+          Copy-Item -Recurse packaging,licenses,LICENSE -Destination $base
+          & "$base/packaging/install-windows.ps1" -Destination "$env:RUNNER_TEMP/titus test"
+          tar -C platforms -cf windows-x86_64.tar windows-x86_64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kit-${{ matrix.target }}
+          path: ${{ matrix.target }}.tar
+          retention-days: 1
+          if-no-files-found: error

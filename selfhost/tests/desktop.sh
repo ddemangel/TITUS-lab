@@ -38,7 +38,7 @@ guard="$PWD/selfhost/tests/guard.titus"
 "$d/guard" >"$d/guard-direct"
 for mode in vm direct; do cmp selfhost/tests/expected/guard.txt "$d/guard-$mode"; done
 echo "Error recovery and rollback passed on $platform"
-for kind in products columns receipts; do
+for kind in products columns receipts dynamic propagate; do
     "$t" run "selfhost/tests/$kind.titus" >"$d/check-vm"
     "$t" build "selfhost/tests/$kind.titus" -o "$d/$kind"
     "$d/$kind" >"$d/check-native"
