@@ -4,6 +4,8 @@
 #include <openssl/err.h>
 #include <openssl/evp.h>
 #include <openssl/kdf.h>
+#include <openssl/core_names.h>
+#include <openssl/params.h>
 #include <openssl/opensslv.h>
 #include <openssl/rand.h>
 #if OPENSSL_VERSION_NUMBER < 0x30500000L
@@ -95,25 +97,45 @@ static long long pq_verify(Obj *msg, Obj *signature, Obj *public_key) {
 /* Derive a separate AES key for every encapsulation. The label and the
  * encapsulation are authenticated as associated data, in this order. */
 #ifdef TITUS_FLOW
-static EVP_MD *sha_cached;
+/* Resolve provider algorithms on the owner thread before starting workers.
+   Use a fresh context and a fresh shared secret for every envelope. */
+static EVP_KDF *hkdf_cached;
 static EVP_CIPHER *gcm_cached;
 static void drop_algorithms(void){
-    EVP_MD_free(sha_cached);EVP_CIPHER_free(gcm_cached);
+    EVP_KDF_free(hkdf_cached);
+    EVP_CIPHER_free(gcm_cached);
+    hkdf_cached=NULL;
+    gcm_cached=NULL;
 }
 static void prepare_algorithms(void){
-    if(!sha_cached){
-        sha_cached=EVP_MD_fetch(NULL,"SHA256",NULL);
+    if(!hkdf_cached){
+        hkdf_cached=EVP_KDF_fetch(NULL,"HKDF",NULL);
         gcm_cached=EVP_CIPHER_fetch(NULL,"AES-256-GCM",NULL);
-        if(!sha_cached||!gcm_cached||atexit(drop_algorithms))fail("crypto provider unavailable");
+        if(!hkdf_cached||!gcm_cached||atexit(drop_algorithms)){
+            drop_algorithms();
+            fail("crypto provider unavailable");
+        }
     }
 }
-#define TITUS_DIGEST (prepare_algorithms(),sha_cached)
 #define TITUS_GCM (prepare_algorithms(),gcm_cached)
 #else
 #define TITUS_DIGEST EVP_sha256()
 #define TITUS_GCM EVP_aes_256_gcm()
 #endif
 static int derive_key(const Byte shared[32], Byte key[32]) {
+#ifdef TITUS_FLOW
+    prepare_algorithms();
+    EVP_KDF_CTX *ctx=EVP_KDF_CTX_new(hkdf_cached);
+    OSSL_PARAM args[]={
+        OSSL_PARAM_construct_utf8_string(OSSL_KDF_PARAM_DIGEST, "SHA256", 0),
+        OSSL_PARAM_construct_octet_string(OSSL_KDF_PARAM_KEY, (void *)shared, 32),
+        OSSL_PARAM_construct_octet_string(OSSL_KDF_PARAM_INFO, (void *)KDF_LABEL, sizeof(KDF_LABEL)-1),
+        OSSL_PARAM_construct_end()
+    };
+    int ok=ctx && EVP_KDF_derive(ctx,key,32,args)==1;
+    EVP_KDF_CTX_free(ctx);
+    return ok;
+#else
     EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_id(EVP_PKEY_HKDF, NULL);
     size_t n = 32;
     int ok = ctx && EVP_PKEY_derive_init(ctx) > 0 &&
@@ -123,6 +145,7 @@ static int derive_key(const Byte shared[32], Byte key[32]) {
              EVP_PKEY_derive(ctx, key, &n) > 0 && n == 32;
     EVP_PKEY_CTX_free(ctx);
     return ok;
+#endif
 }
 
 static int gcm(int sealing, Byte *packet, const Byte *in, int n, Byte *out, const Byte *key) {

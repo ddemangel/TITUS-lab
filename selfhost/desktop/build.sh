@@ -66,7 +66,7 @@ if test -n "$ext"; then
         dir="/ucrt64/share/licenses/$package"
         if test -d "$dir";then cp -R "$dir" "$out/notices/";fi
     done
-    if grep -Ei 'sqlite|crypto-|zlib|winpthread|libgcc' build/imports; then exit 1;fi
+    if grep -Ei 'sqlite|libssl|crypto-|zlib|winpthread|libgcc' build/imports; then exit 1;fi
 else
     otool -L "$out/bin/titus"
     if otool -L "$out/bin/titus" | grep -q homebrew;then exit 1;fi

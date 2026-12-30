@@ -1,6 +1,8 @@
 /* A deliberately small HTTP/1.1 profile. Numeric loopback, explicit origins,
    one message per connection, fixed lengths and no credential forwarding. */
 #define TT_ORIGIN "http://127.0.0.1:"
+#define TT_TLS_ORIGIN "https://127.0.0.1:"
+static int secure_url(const char *s){return !strncmp(s,TT_TLS_ORIGIN,sizeof(TT_TLS_ORIGIN)-1);}
 /* Local policy only. An incoming message can never raise this ceiling. */
 static int http_limit(void){
     const char *v=getenv("TITUS_HTTP_MAX_BYTES");
@@ -17,8 +19,9 @@ static int http_limit(void){
 }
 #define HTTP_MAX http_limit()
 static int local_port(const char *s,const char **path){
-    if(strncmp(s,TT_ORIGIN,sizeof(TT_ORIGIN)-1))return -1;
-    const char *p=s+sizeof(TT_ORIGIN)-1;
+    int secure=secure_url(s);
+    if(!secure && strncmp(s,TT_ORIGIN,sizeof(TT_ORIGIN)-1))return -1;
+    const char *p=s+(secure?sizeof(TT_TLS_ORIGIN):sizeof(TT_ORIGIN))-1;
     if(!isdigit((unsigned char)*p)||(*p=='0'&&isdigit((unsigned char)p[1])))return -1;
     int port=0;
     while(isdigit((unsigned char)*p)){port=port*10+(*p++-'0');if(port>65535)return -1;}
@@ -77,9 +80,26 @@ static long long net_seconds(void){
 }
 #endif
 enum { HTTP_SERVER=29,HTTP_FUTURE,HTTP_STREAM };
-typedef struct {NetFd fd; int port; NetFd peer;N remaining;} Server;
-typedef struct {NetFd fd;} Request;
+#include "tls.inc"
+enum { PEERS=16, INGRESS_LIMIT=32*1024*1024 };
+typedef struct {NetFd fd; SSL *tls;} Request;
 typedef struct {char start[4160];Obj *body;} Message;
+typedef struct {
+    Request socket;
+    Message msg;
+    char head[16385];size_t got;
+    int length;short events;
+    long long since;
+    const Principal *principal;
+} Incoming;
+typedef struct {
+    NetFd fd;int port;Request active;N remaining;
+    SSL_CTX *ctx;
+    Directory roles;
+    Incoming *queue[PEERS];
+    int pending,cursor;
+    size_t reserved;
+} Server;
 typedef struct {Obj *urls,*allow,*queue[4];N width,next;} Stream;
 static N in_flight;
 static Obj *network_error(const char *why){capture_fault(why);return rt_string("null");}
@@ -96,15 +116,15 @@ static int socket_limits(NetFd fd){
     return !setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,(const char *)&limit,sizeof limit)
         && !setsockopt(fd,SOL_SOCKET,SO_SNDTIMEO,(const char *)&limit,sizeof limit);
 }
-static int write_all(NetFd fd,const char *s,size_t n){
+static int write_all(NetFd fd,SSL *tls,const char *s,size_t n){
 #ifdef MSG_NOSIGNAL
     const int flags=MSG_NOSIGNAL;
 #else
     const int flags=0;
 #endif
     while(n){
-        ssize_t sent=send(fd,s,n,flags);
-        if(sent<0&&net_interrupted())continue;
+        ssize_t sent=tls?SSL_write(tls,s,(int)n):send(fd,s,n,flags);
+        if(!tls&&sent<0&&net_interrupted())continue;
         if(sent<=0)return 0;
         s+=sent;n-=(size_t)sent;
     }
@@ -128,7 +148,7 @@ static int allowed_target(Obj *url,Obj *allow,const char **path){
     return 0;
 }
 static void close_request(void *p){
-    Request *r=p;net_close(r->fd);--in_flight;free(r);
+    Request *r=p;tls_finish(r->tls);net_close(r->fd);--in_flight;free(r);
 }
 Obj *r_zStart(Obj *url,Obj *body,Obj *allow){
     const char *path=NULL;int port=allowed_target(url,allow,&path);
@@ -141,27 +161,22 @@ Obj *r_zStart(Obj *url,Obj *body,Obj *allow){
       body->len?"POST":"GET",*path?path:"/",port,body->len);
     struct sockaddr_in addr=local_address(port);
     NetFd fd=local_socket();
-    if(fd<0||!socket_limits(fd)||connect(fd,(struct sockaddr*)&addr,sizeof addr)||n<=0||n>=(int)sizeof header||
-        !write_all(fd,header,n)||!write_all(fd,body->bytes,(size_t)body->len)){
+    if(fd<0||!socket_limits(fd)||connect(fd,(struct sockaddr*)&addr,sizeof addr)||n<=0||n>=(int)sizeof header){
         if(fd>=0)net_close(fd);
+        return network_error("local HTTP connection failed");
+    }
+    int secure=secure_url(url->bytes);
+    SSL *tls=secure?tls_connect(fd,url->bytes,(size_t)(path-url->bytes)):NULL;
+    if((secure&&!tls)||!write_all(fd,tls,header,n)||!write_all(fd,tls,body->bytes,(size_t)body->len)){
+        SSL_free(tls);net_close(fd);
         return network_error("local HTTP request failed");
     }
     Obj *ticket=new_obj(HTTP_FUTURE);Request *r=grow(NULL,sizeof *r);
-    r->fd=fd;ticket->opaque=r;ticket->destroy=close_request;++in_flight;
+    r->fd=fd;r->tls=tls;ticket->opaque=r;ticket->destroy=close_request;++in_flight;
     return ticket;
 }
-static int read_http(NetFd fd,Message *msg,int port){
-    char head[16385]={0};size_t got=0;
-    char *body=NULL;
-    long long begin=net_seconds(),now;
-    if(begin<0)return 400;
-    while(!(body=strstr(head,"\r\n\r\n"))){
-        if((now=net_seconds())<0||now-begin>5||got>=sizeof(head)-1)return 400;
-        ssize_t n=recv(fd,head+got,sizeof(head)-got-1,0);
-        if(n<=0||memchr(head+got,0,n))return 400;
-        got+=n;head[got]=0;
-    }
-    *body=0;body+=4;
+static int parse_head(char *head,char *body,Message *msg,int port,int *length){
+    *body=0;
     char *line=strstr(head,"\r\n");
     if(!line||line-head>=(ptrdiff_t)sizeof msg->start)return 400;
     *line=0;strcpy(msg->start,head);line+=2;
@@ -195,13 +210,31 @@ static int read_http(NetFd fd,Message *msg,int port){
     if(get&&size>0)return 400;
     if(get)size=0;
     if(size<0||(!get&&!json))return 400;
+    *length=size;return 0;
+}
+static int read_http(NetFd fd,SSL *tls,Message *msg,int port){
+    char head[16385]={0};size_t got=0;
+    char *body=NULL;
+    long long begin=net_seconds(),now;
+    if(begin<0)return 400;
+    while(!(body=strstr(head,"\r\n\r\n"))){
+        if((now=net_seconds())<0||now-begin>5||got>=sizeof(head)-1)return 400;
+        ssize_t n=tls?SSL_read(tls,head+got,(int)(sizeof(head)-got-1)):recv(fd,head+got,sizeof(head)-got-1,0);
+        if(n<=0||memchr(head+got,0,n))return 400;
+        got+=n;head[got]=0;
+    }
+    int size;
+    int error=parse_head(head,body,msg,port,&size);
+    if(error)return error;
+    body+=4;
     size_t bytes=got-(size_t)(body-head);
     if(bytes>(size_t)size)return 400;
     Obj *v=text_new(body,bytes);
     while(v->len<size){
         if((now=net_seconds())<0||now-begin>5){release(v);return 400;}
         size_t need=(size_t)(size-v->len);
-        ssize_t n=recv(fd,head,need<sizeof head?need:sizeof head,0);
+        size_t take=need<sizeof head?need:sizeof head;
+        ssize_t n=tls?SSL_read(tls,head,(int)take):recv(fd,head,take,0);
         if(n<=0){release(v);return 400;}
         extend_text(v,head,n);
     }
@@ -211,7 +244,7 @@ static int read_http(NetFd fd,Message *msg,int port){
 Obj *r_zAwait(Obj *ticket){
     if(ticket->kind!=HTTP_FUTURE||!ticket->opaque)return network_error("expected a pending request");
     Request *req=ticket->opaque;
-    Message msg={0};int bad=read_http(req->fd,&msg,0);
+    Message msg={0};int bad=read_http(req->fd,req->tls,&msg,0);
     close_request(req);ticket->opaque=NULL;ticket->destroy=NULL;
     if(bad)return network_error("invalid HTTP JSON response");
     int status=0;
@@ -268,7 +301,9 @@ N r_zWaitAny(Obj *jobs){
     for(N i=0;i<jobs->len;i++){
         Obj *ticket=jobs->items[i].o;
         if(ticket->kind!=HTTP_FUTURE||!ticket->opaque){capture_fault("request already consumed");return 0;}
-        sockets[i]=(struct pollfd){((Request*)ticket->opaque)->fd,POLLIN,0};
+        Request *r=ticket->opaque;
+        if(r->tls && SSL_pending(r->tls))return i;
+        sockets[i]=(struct pollfd){r->fd,POLLIN,0};
     }
     if(net_poll(sockets,(net_count)jobs->len,5000)>0)
         for(N i=0;i<jobs->len;i++)if(sockets[i].revents)return i;
@@ -289,9 +324,15 @@ Obj *r_zMany(Obj *urls,Obj *allow){
     if(caught[0]){release(out);return rt_list();}
     return out;
 }
+static void drop_incoming(Incoming *in){
+    if(!in)return;
+    SSL_free(in->socket.tls);net_close(in->socket.fd);release(in->msg.body);free(in);
+}
 static void server_free(void *p){
     Server *s=p;
-    if(s->peer>=0)net_close(s->peer);
+    for(int i=0;i<PEERS;++i)drop_incoming(s->queue[i]);
+    if(s->active.fd>=0){SSL_free(s->active.tls);net_close(s->active.fd);}
+    SSL_CTX_free(s->ctx);
     if(s->fd>=0)net_close(s->fd);
     free(s);
 }
@@ -301,16 +342,23 @@ Obj *r_zListen(Obj *url,N count){
     struct sockaddr_in a=local_address(local_port(url->bytes,&path));
     socklen_t len=sizeof a;
     NetFd fd=local_socket();
-    if(fd<0||bind(fd,(struct sockaddr*)&a,sizeof a)||listen(fd,16)||getsockname(fd,(struct sockaddr*)&a,&len))
+    if(fd<0||bind(fd,(struct sockaddr*)&a,sizeof a)||listen(fd,64)||getsockname(fd,(struct sockaddr*)&a,&len))
         fail("cannot bind local server");
     Server *s=grow(NULL,sizeof *s);
-    *s=(Server){fd,ntohs(a.sin_port),-1,count?count:-1};
+    memset(s,0,sizeof *s);
+    s->fd=fd;s->active.fd=-1;s->port=ntohs(a.sin_port);s->remaining=count?count:-1;
+    if(secure_url(url->bytes)){
+        s->ctx=tls_context(1,url->bytes,(size_t)url->len);
+        if(!s->ctx||!load_roles(&s->roles,getenv("TITUS_TLS_ROLES"))){
+            server_free(s);fail("invalid HTTPS credentials, origin or role directory");
+        }
+    }
     Obj *v=new_obj(HTTP_SERVER);v->opaque=s;v->destroy=server_free;
     if(demo_write>=0){
         if(write(demo_write,&s->port,sizeof s->port)!=sizeof s->port)fail("no demo control pipe");
         close(demo_write);demo_write=-1;
     }else{
-        printf("TITUS API http://127.0.0.1:%d\n",s->port);fflush(stdout);
+        printf("TITUS API %s://127.0.0.1:%d\n",s->ctx?"https":"http",s->port);fflush(stdout);
     }
     return v;
 }
@@ -320,19 +368,147 @@ static void reply_frame(Server *s,int code,const char *data,size_t len){
         "HTTP/1.1 %d %s\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: %zu\r\n"
         "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n",
         code,code<300?"OK":"Error",len);
-    if(n>0&&n<(int)sizeof header&&write_all(s->peer,header,n))write_all(s->peer,data,len);
-    net_close(s->peer);s->peer=-1;
+    if(n>0&&n<(int)sizeof header&&write_all(s->active.fd,s->active.tls,header,n))write_all(s->active.fd,s->active.tls,data,len);
+    tls_finish(s->active.tls);
+    net_close(s->active.fd);s->active=(Request){-1,NULL};
+}
+static int nonblocking(NetFd fd,int on){
+#ifdef _WIN32
+    u_long flag=(u_long)on;
+    return ioctlsocket(fd,FIONBIO,&flag)==0;
+#else
+    int flags=fcntl(fd,F_GETFL,0);
+    return flags>=0 && fcntl(fd,F_SETFL,on?flags|O_NONBLOCK:flags&~O_NONBLOCK)==0;
+#endif
+}
+static int would_block(void){
+#ifdef _WIN32
+    return WSAGetLastError()==WSAEWOULDBLOCK;
+#else
+    return errno==EAGAIN || errno==EWOULDBLOCK;
+#endif
+}
+/* Only a complete, verified frame can enter a handler. A partial client
+   owns a bounded slot, never the application's SQLite connection. */
+static int tls_retry(Incoming *in,int rc){
+    int e=SSL_get_error(in->socket.tls,rc);
+    if(e!=SSL_ERROR_WANT_READ && e!=SSL_ERROR_WANT_WRITE)return -1;
+    in->events=e==SSL_ERROR_WANT_WRITE?POLLOUT:POLLIN;
+    return 0;
+}
+static int receive_one(Server *s,Incoming *in){
+    SSL *tls=in->socket.tls;
+    in->events=POLLIN;
+    if(tls && !in->principal){
+        ERR_clear_error();
+        int rc=SSL_accept(tls);
+        if(rc!=1)return tls_retry(in,rc);
+        in->principal=tls_identity(tls,&s->roles);
+        if(!in->principal)return 403;
+    }
+    do{
+        char chunk[16384];
+        size_t room=in->length<0?sizeof(in->head)-1-in->got:(size_t)(in->length-in->msg.body->len);
+        if(!room)return 400;
+        if(room>sizeof chunk)room=sizeof chunk;
+        ssize_t n;
+        if(tls){
+            ERR_clear_error();
+            n=SSL_read(tls,chunk,(int)room);
+            if(n<=0)return tls_retry(in,(int)n);
+        }else{
+            n=recv(in->socket.fd,chunk,room,0);
+            if(n<0 && (would_block()||net_interrupted()))return 0;
+            if(n<=0)return -1;
+        }
+        if(memchr(chunk,0,(size_t)n))return 400;
+        if(in->length<0){
+            size_t old=in->got;
+            memcpy(in->head+old,chunk,(size_t)n);
+            in->got+=(size_t)n;in->head[in->got]=0;
+            char *end=strstr(in->head+(old>3?old-3:0),"\r\n\r\n");
+            if(end){
+                int length=0;
+                int error=parse_head(in->head,end,&in->msg,s->port,&length);
+                if(error)return error;
+                size_t received=in->got-(size_t)(end+4-in->head);
+                if(received>(size_t)length)return 400;
+                if((size_t)length>INGRESS_LIMIT-s->reserved)return 503;
+                in->length=length;s->reserved+=(size_t)length;
+                in->msg.body=text_new(end+4,received);
+            }else if(in->got==sizeof(in->head)-1)return 400;
+        }else extend_text(in->msg.body,chunk,n);
+        if(in->length>=0 && in->msg.body->len==in->length)
+            return pack_utf8((const unsigned char*)in->msg.body->bytes,in->length)?1:400;
+    }while(tls && SSL_pending(tls)>0);
+    return 0;
+}
+static void enqueue(Server *s,long long now){
+    NetFd fd=accept(s->fd,NULL,NULL);
+    if(fd<0){if(net_interrupted()||would_block())return;fail("cannot accept local request");}
+    if(!socket_limits(fd)||!nonblocking(fd,1)){net_close(fd);return;}
+    SSL *tls=s->ctx?tls_attach(s->ctx,fd):NULL;
+    if(s->ctx && !tls){net_close(fd);return;}
+    Incoming *in=grow(NULL,sizeof *in);
+    memset(in,0,sizeof *in);
+    in->socket=(Request){fd,tls};
+    in->since=now;in->events=POLLIN;in->length=-1;
+    for(int i=0;i<PEERS;++i)if(!s->queue[i]){
+        s->queue[i]=in;++s->pending;return;
+    }
+    drop_incoming(in);
+}
+static int next_message(Server *s,Message *msg,const Principal **principal){
+    for(;;){
+        struct pollfd f[PEERS+1];
+        int slots[PEERS+1],n=0;
+        for(int j=0;j<PEERS;++j){
+            int index=(s->cursor+j)%PEERS;
+            Incoming *in=s->queue[index];
+            if(in){
+                f[n]=(struct pollfd){in->socket.fd,in->events,0};slots[n++]=index;
+            }
+        }
+        if(s->pending<PEERS && (s->remaining<0 || s->pending<s->remaining)){
+            f[n]=(struct pollfd){s->fd,POLLIN,0};slots[n++]=-1;
+        }
+        int polled=net_poll(f,(net_count)n,s->pending?250:(s->remaining<0?-1:15000));
+        if(polled<0 && net_interrupted())continue;
+        if(polled<0 || (!polled && !s->pending))fail("local API timeout");
+        long long now=net_seconds();
+        if(now<0)fail("local clock error");
+        for(int k=0;k<n;++k){
+            int index=slots[k];
+            if(index<0){
+                if(f[k].revents&POLLIN)enqueue(s,now);
+                else if(f[k].revents)fail("listener failed");
+                continue;
+            }
+            Incoming *in=s->queue[index];
+            int result=0;
+            if(now-in->since>5)result=-1;
+            else if(f[k].revents)result=receive_one(s,in);
+            if(!result)continue;
+            s->cursor=(index+1)%PEERS;
+            s->queue[index]=NULL;--s->pending;
+            if(in->length>=0)s->reserved-=(size_t)in->length;
+            if(s->remaining>0)--s->remaining;
+            if(result<0 || !nonblocking(in->socket.fd,0)){
+                drop_incoming(in);return -1;
+            }
+            *msg=in->msg;*principal=in->principal;
+            s->active=in->socket;free(in);
+            return result==1?0:result;
+        }
+    }
 }
 Obj *r_zAccept(Obj *o){
     Server *s=o->opaque;
     while(s->remaining){
-        struct pollfd f={s->fd,POLLIN,0};
-        if(net_poll(&f,1,s->remaining<0?-1:15000)<=0)fail("local API timeout");
-        s->peer=accept(s->fd,NULL,NULL);
-        if(s->peer<0)fail("cannot accept local request");
-        if(s->remaining>0)--s->remaining;
         Message msg={0};
-        int error=socket_limits(s->peer)?read_http(s->peer,&msg,s->port):400;
+        const Principal *principal=NULL;
+        int error=next_message(s,&msg,&principal);
+        if(error<0)continue;
         char method[8]={0},path[4100]={0},version[12]={0},extra;
         if(!error&&(sscanf(msg.start,"%7s %4099s %11s%c",method,path,version,&extra)!=3||
                     (strcmp(method,"POST")&&strcmp(method,"GET"))||path[0]!='/'||
@@ -352,6 +528,12 @@ Obj *r_zAccept(Obj *o){
         json_quoted(v,target);release(target);
         extend_text(v,",\"body\":",8);
         extend_text(v,body->bytes,body->len);release(body);
+        if(principal){
+            char fields[144];
+            int n=snprintf(fields,sizeof fields,",\"peer\":\"%s\",\"role\":\"%s\"",principal->fingerprint,principal->role);
+            if(n<0||n>=(int)sizeof fields)fail("identity too long");
+            extend_text(v,fields,(size_t)n);
+        }
         byte_add(v,'}');return v;
     }
     return rt_string("null");

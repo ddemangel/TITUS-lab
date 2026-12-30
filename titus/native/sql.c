@@ -44,6 +44,7 @@ int sqlite3_set_authorizer(sqlite3 *,
 enum { RECEIPT_BEGIN, RECEIPT_CREATE, RECEIPT_FIND, RECEIPT_ADD, RECEIPT_COMMIT, RECEIPT_SLOTS };
 static struct {
     sqlite3_stmt *receipt[RECEIPT_SLOTS];
+    bool receipt_ready;
     const char *path;
     sqlite3 *con;
 } dbs[16];
@@ -85,6 +86,7 @@ static long long db_open(const char *path) {
     if (sqlite3_busy_timeout(dbs[ndbs].con, 5000) != SQLITE_OK)
         fail("cannot set SQLite lock timeout");
 #endif
+    dbs[ndbs].receipt_ready = false;
     dbs[ndbs].path = path;
     return ndbs++;
 }

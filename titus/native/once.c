@@ -69,6 +69,7 @@ static void once_abort(void) {
 }
 static void once_commit(void) {
     receipt_run(RECEIPT_COMMIT);
+    dbs[once_db].receipt_ready=true;
     once_active=NULL;
 }
 static void once_check(long long db) {
@@ -78,6 +79,22 @@ static void once_check(long long db) {
 static void once_id(Obj *value) {
     if (value->len < 1 || value->len > 256 || memchr(value->bytes, 0, (size_t)value->len))
         fail("once IDs must be 1..256 UTF-8 bytes without NUL");
+}
+/* A finalized receipt is immutable. A miss is only a hint until the
+   writer lock is held and the exact fingerprint is checked again. */
+static bool receipt_lookup(long long db,Obj *scope,Obj *request,const char *hex){
+    sqlite3_stmt *s=receipt_start(RECEIPT_FIND);
+    bind_text(s,1,scope);
+    bind_text(s,2,request);
+    bool found=sql_step(db,s);
+    bool match=true;
+    if(found){
+        const unsigned char *old=sqlite3_column_text(s,0);
+        match=old && sqlite3_column_bytes(s,0)==64 && !memcmp(old,hex,64);
+    }
+    receipt_finish();
+    if(!match)fail("once conflict: same ID, different SQL or values");
+    return found;
 }
 static bool once_begin(long long db, Obj *scope, Obj *request, EVP_MD_CTX *fp) {
     unsigned char digest[EVP_MAX_MD_SIZE];
@@ -96,22 +113,19 @@ static bool once_begin(long long db, Obj *scope, Obj *request, EVP_MD_CTX *fp) {
     once_id(request);
     if(once_active)fail("nested once transaction");
     once_db=db;
+    if(dbs[db].receipt_ready){
+        once_internal=true;
+        bool replay=receipt_lookup(db,scope,request,hex);
+        once_internal=false;
+        if(replay)return false;
+    }
     receipt_run(RECEIPT_BEGIN);
     once_active=dbs[db].con;
     once_internal=true;
-    receipt_run(RECEIPT_CREATE);
-    sqlite3_stmt *s=receipt_start(RECEIPT_FIND);
-    bind_text(s,1,scope);
-    bind_text(s,2,request);
-    bool found=sql_step(db,s);
-    if(found){
-        const unsigned char *old=sqlite3_column_text(s,0);
-        bool match=old && sqlite3_column_bytes(s,0)==64 && !memcmp(old,hex,64);
-        receipt_finish();
-        if(!match)fail("once conflict: same ID, different SQL or values");
-    }else{
-        receipt_finish();
-        s=receipt_start(RECEIPT_ADD);
+    if(!dbs[db].receipt_ready)receipt_run(RECEIPT_CREATE);
+    bool found=receipt_lookup(db,scope,request,hex);
+    if(!found){
+        sqlite3_stmt *s=receipt_start(RECEIPT_ADD);
         bind_text(s,1,scope);
         bind_text(s,2,request);
         if(sqlite3_bind_text(s,3,hex,64,SQLITE_TRANSIENT)!=SQLITE_OK)fail("cannot bind receipt");

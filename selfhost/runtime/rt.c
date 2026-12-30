@@ -425,6 +425,11 @@ static int restrict_sql(void *u, int op, const char *a, const char *b, const cha
         return SQLITE_DENY;
     return deny_attach(u, op, a, b, c, d);
 }
+static int wal_confirm(void *flag,int n,char **v,char **names){
+    (void)names;
+    if(n==1 && v[0] && !sqlite3_stricmp(v[0],"wal"))*(int *)flag=1;
+    return 0;
+}
 N r_database(Obj *path) {
 #ifdef _WIN32
     if (strcmp(path->bytes,":memory:") && !win_database(path->bytes))
@@ -433,9 +438,19 @@ N r_database(Obj *path) {
     if (!close_databases && atexit(once_abort))
         fail("cannot register rollback");
     close_databases = sql_cleanup;
+    const char *journal=strcmp(path->bytes,":memory:")?getenv("TITUS_SQLITE_JOURNAL"):NULL;
+    if(journal && strcmp(journal,"wal"))fail("expected TITUS_SQLITE_JOURNAL=wal or unset");
     N db = db_open(path->bytes);
-    if (!db_names[db])
+    if (!db_names[db]) {
+        if(journal){
+            int enabled=0;
+            sqlite3 *con=dbs[db].con;
+            if(sqlite3_exec(con,"PRAGMA synchronous=FULL",NULL,NULL,NULL)!=SQLITE_OK ||
+               sqlite3_exec(con,"PRAGMA journal_mode=WAL",wal_confirm,&enabled,NULL)!=SQLITE_OK ||
+               !enabled)fail("cannot enable durable SQLite WAL");
+        }
         db_names[db] = retain(path);
+    }
     if (sqlite3_set_authorizer(dbs[db].con, restrict_sql, NULL) != SQLITE_OK)
         fail("cannot protect SQL");
     return db;

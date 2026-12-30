@@ -1,0 +1,14 @@
+# The runtime resolves the client certificate before this handler runs.
+allow listen "https://127.0.0.1:0"
+type Reply
+  status: number
+  data: text
+function handle(request)
+  if request.method == "GET" and request.path == "/who"
+    return Reply(200, text(request.role))
+  if request.method == "POST" and request.path == "/orders"
+    if request.role != "buyer"
+      return Reply(403, "forbidden")
+    return Reply(200, text(request.peer))
+  return Reply(404, "unknown route")
+serve_json("https://127.0.0.1:0", handle, 0)

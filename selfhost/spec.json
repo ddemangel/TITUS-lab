@@ -171,7 +171,7 @@
     "line": 2
   },
   "limits": [
-    "Loopback HTTP with bounded messages. External TLS terminates at a proxy. Only recoverable operations propagate to catch.",
+    "Numeric IPv4 loopback only. Native mutual TLS requires explicit credentials and role bindings. External access still needs a proxy. Only recoverable failures propagate to catch.",
     "Conversion works on the shared portable subset.",
     "Use check before run. A successful check alone cannot establish runtime safety."
   ],
@@ -205,12 +205,13 @@
         "get_json_stream",
         "serve_json"
       ],
-      "maxBodyBytes": 1048576,
-      "scope": "POSIX IPv4 numeric loopback. Grant exact origin. No HTTPS."
+      "maxBodyBytes": 16777216,
+      "scope": "HTTP or HTTPS on 127.0.0.1. Grant the exact scheme, address and port.",
+      "defaultBodyBytes": 1048576
     },
     "errors": {
       "form": "try\n  ensure(false, \"stop\")\ncatch error\n  print error\n",
-      "coverage": "Selected local runtime failures. No general unwinding across calls."
+      "coverage": "Selected arithmetic, data, CSV, file, cryptography and SQL write failures propagate through nested and recursive user calls."
     },
     "play": {
       "stdin": "A standalone UTF-8 program, optional in-memory SQLite, no modules or file/network permissions",
@@ -247,24 +248,48 @@
     },
     "connection": {
       "origins": [
-        "http://127.0.0.1:PORT"
+        "http://127.0.0.1:PORT",
+        "https://127.0.0.1:PORT"
       ],
       "defaultBytes": 1048576,
       "minBytes": 1024,
       "maxBytes": 16777216,
       "environment": "TITUS_HTTP_MAX_BYTES",
-      "tls": "Separate authenticated reverse proxy"
+      "tls": "TLS 1.3, client and server certificates, server IP SAN, exact client certificate SHA-256 to role bindings. See docs/deploy.md.",
+      "inboundSlots": 16,
+      "aggregateBodyBudgetBytes": 33554432,
+      "identity": [
+        "request.peer",
+        "request.role"
+      ]
     },
     "credentials": {
       "file": "TITUS_KEY_PASSWORD_FILE",
       "legacy": "TITUS_KEY_PASSWORD",
       "format": "Exactly one source, 64 lowercase hexadecimal digits. Private files may end with LF or CRLF."
+    },
+    "objects": {
+      "calls": [
+        "object()",
+        "put(value, key, item)",
+        "remove(value, key)",
+        "keys(value)",
+        "has_key(value, key)",
+        "len(value)"
+      ],
+      "semantics": "Immutable JSON objects. Text keys retain insertion order. Use obj[key] or obj.field."
+    },
+    "storage": {
+      "journal": "Optional TITUS_SQLITE_JOURNAL=wal on local database files. Persistent mode, synchronous FULL. One owner per connection."
     }
   },
   "numeric": {
     "sum": "Sum of an integer list or range. Every prefix must fit a signed 64-bit number. Use try to catch overflow.",
     "sum_squares": "Checked sum of squared integers. Result is a signed 64-bit number. A typed empty list gives zero.",
     "dot": "Checked signed 64-bit dot product of two equal-length integer lists. An empty pair gives zero.",
-    "column": "Snapshot an integer field from records or query results. The field name must be a fixed string."
+    "column": "Snapshot an integer field from records or query results. The field name must be a fixed string.",
+    "min": "Minimum of a nonempty integer list.",
+    "max": "Maximum of a nonempty integer list.",
+    "count_equal": "Number of elements equal to the specified signed integer. Empty list gives zero."
   }
 }

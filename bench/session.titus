@@ -1,0 +1,22 @@
+# One order at a time. Every sale has a distinct message and two new key pairs.
+allow database ":memory:"
+db = database(":memory:")
+db sql
+  CREATE TABLE orders (id INTEGER PRIMARY KEY, box TEXT NOT NULL)
+accepted = 0
+for each index in range(0, 128)
+  author = signing_keys()
+  recipient = encryption_keys()
+  order = "42 | 2 carnets | " + text(index)
+  proof = sign(order, author.private)
+  ensure(verify(order, proof, author.public), "signature rejected")
+  ensure(not verify(order + "0", proof, author.public), "changed message accepted")
+  box = encrypt(order, recipient.public)
+  db sql
+    INSERT INTO orders VALUES ({index}, {box})
+  rows = db sql
+    SELECT box FROM orders WHERE id = {index}
+  ensure(len(rows) == 1, "order missing")
+  ensure(decrypt(rows[0].box, recipient.private) == order, "different order")
+  accepted = accepted + 1
+print accepted

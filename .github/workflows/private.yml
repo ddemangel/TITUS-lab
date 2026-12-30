@@ -2,7 +2,7 @@ name: TITUS private validation
 on:
   workflow_dispatch:
   push:
-    branches: ['validate-013']
+    branches: ['validate-014']
 permissions:
   contents: read
 concurrency:
@@ -28,6 +28,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python comparison/acceptance.py platforms/macos-arm64/bin/titus
+      - run: python comparison/https.py platforms/macos-arm64/bin/titus
+      - run: python comparison/load.py platforms/macos-arm64/bin/titus --orders 64 --clients 4
       - run: python comparison/desktop.py platforms/macos-arm64/bin/titus
       - run: sh packaging/mac.sh
       - run: tar -C platforms -cf macos-arm64.tar macos-arm64
@@ -69,6 +71,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python comparison/acceptance.py platforms/windows-x86_64/bin/titus.exe
+      - run: python comparison/https.py platforms/windows-x86_64/bin/titus.exe
+      - run: python comparison/load.py platforms/windows-x86_64/bin/titus.exe --orders 64 --clients 4
       - run: python comparison/desktop.py platforms/windows-x86_64/bin/titus.exe selfhost/build/reference/bin/titus.exe
       - name: Test installation into a clean directory
         shell: pwsh
@@ -105,8 +109,11 @@ jobs:
             sh selfhost/tests/reduction.sh
             sh selfhost/tests/performance.sh
             sh selfhost/tests/parallel-shop.sh
+            TITUS_SQLITE_JOURNAL=wal sh selfhost/tests/parallel-shop.sh
             make -s LLVM=1 -C selfhost sanitize
             python3 comparison/acceptance.py bin/titus
+            python3 comparison/https.py bin/titus
+            python3 comparison/load.py bin/titus --orders 64 --clients 4
             python3 comparison/decimal_oracle.py bin/titus
             sh packaging/debian.sh
             dpkg -i selfhost/build/titus-lab_*.deb

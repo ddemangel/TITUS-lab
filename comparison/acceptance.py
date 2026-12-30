@@ -65,6 +65,46 @@ for each bad in read_lines("bad.txt")
         if [json.loads(v) for v in lines[:len(valid)]] != payloads*2 or lines[len(valid):] != [b'rejected']*len(rejected):
             raise ValueError('JSON round trip or rejection changed')
         report(f'{mode} 18 JSON strings and eight malformed inputs checked')
+        # Check that recovery does not mutate earlier objects or truncate a file.
+        (tmp/'corrupt.txt').write_bytes(b'\xff')
+        (tmp/'keys.txt').write_bytes('clé "é"\n東京\npath\\tail\n'.encode('utf-8'))
+        sample=write('recoverio', '''allow read "keys.txt"
+allow read "corrupt.txt"
+allow read "missing.txt"
+allow write "keys.txt"
+function missing()
+  return read_text("missing.txt")
+for each k in read_lines("keys.txt")
+  original = put(object(), k, "yes")
+  ensure(text(original[k]) == "yes", "escaped key")
+  ensure(keys(original)[0] == k, "different key")
+  ensure(len(remove(original,k)) == 0, "could not delete")
+  ensure(has_key(original,k), "mutated")
+try
+  print missing()
+catch issue
+  print "missing"
+try
+  print read_text("corrupt.txt")
+catch issue
+  print "utf8"
+try
+  write_text("keys.txt", "overwrite")
+catch issue
+  print "exclusive"
+print len(read_lines("keys.txt"))
+''')
+        eq(run(*build(sample,mode)),b'missing\nutf8\nexclusive\n3\n')
+        sample=write('origins','''allow network "http://127.0.0.1:8555"
+url = "https://127.0.0.1:8555/"
+try
+  print get_json(url)
+catch e
+  print e
+''')
+        if b'permission denied for network origin' not in run(*build(sample,mode)):
+            raise ValueError('dynamic origin was not checked')
+        report(f'{mode} invalid and absent files, exclusive writes, escaped keys, dynamic origins OK')
         for src in (root/'titus/apps/database').iterdir():
             if src.name in ('import.titus','list.titus','items.csv'):shutil.copyfile(src,tmp/src.name)
         imp=build(tmp/'import.titus',mode)
@@ -147,7 +187,15 @@ for each bad in read_lines("bad.txt")
         eq(run(t,'play',data=b'print 7 * 3\n'),b'21\n')
         for case in (b'allow database "disk.db"\nx = database("disk.db")\n',b'use x\nprint 1\n'):
             run(t,'play',data=case,expect=False)
-        for i,bad in enumerate(['allow read "../data"', 'allow write "name:stream"', 'allow network "http://example.org"', 'print read_text("not-granted")']):
+        forbidden = [
+            'allow read "../data"', 'allow write "name:stream"',
+            'allow network "http://example.org"', 'print read_text("not-granted")',
+            'try\n  print read_text("denied")\ncatch e\n  print e',
+            'allow network "http://127.0.0.1:8555"\nprint get_json("https://127.0.0.1:8555/")',
+            'allow network "https://127.0.0.1:8555"\nprint get_json("http://127.0.0.1:8555/")',
+            'allow listen "https://0.0.0.0:0"'
+        ]
+        for i,bad in enumerate(forbidden):
             src=write('denied'+str(i),bad+'\n')
             for command in [['check'],['run'],['emit'],['build']]:
                 run(t,*command,src,*(['-o',tmp/'no-output'] if command==['build'] else []),expect=False)

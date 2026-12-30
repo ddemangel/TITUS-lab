@@ -1,4 +1,4 @@
-# TITUS 0.13.1-dev
+# TITUS 0.14.0-dev
 
 **[English](#english) · [Français](#français)**
 
@@ -8,12 +8,12 @@
 
 Run the five-line shop below, or type `printf 'print 0.1 + 0.2\n' | ./bin/titus play`. The latter prints `0.3`. In Windows PowerShell, use `'print 0.1 + 0.2' | .\bin\titus.exe play`. In the [local VS Code extension](editors/vscode/), select a complete example and use **TITUS: Play selection or buffer locally**. [Vim support](editors/vim/) includes file detection, two-space indentation and syntax highlighting.
 
-### New in 0.13.1
+### New in 0.14
 
-- Open `docs/index.html` in a browser to search the English or French reference and save runnable examples. Execution stays local in TITUS.
-- Catch integer sum overflow, invalid compressed text, invalid encryption recipients and rejected envelopes across calls. A folded range loop keeps its last valid subtotal when the handler runs. The [recovery test](selfhost/tests/propagate.titus) checks repeated errors and the next successful operation.
-- Processing long unescaped JSON strings in spans reduces copying for signed requests. The shop still verifies each delivery. Keep the 0.13.1 compiler and runtime files together. The native kit identifiers changed to D02 and S02.
-- The [list sum](bench/sum.titus) is the third Linux LLVM kernel. Desktop builds use portable C for this operation. Existing `sum(range(a,b))` expressions use an arithmetic series.
+- Run `./bin/titus run selfhost/tests/dynamic.titus` for immutable JSON objects, nested updates, recoverable CSV and SQLite errors and the three new integer operations. `min`, `max` and `count_equal` bring Linux AVX2 coverage to six LLVM kernels. The three new operations use portable C on desktop.
+- Try [128 sequential orders](bench/session.titus) with new keys for every order. The runtime reuses OpenSSL algorithm definitions and creates fresh cryptographic contexts per envelope. Replays of committed orders can read the stored receipt while another connection holds the writer slot.
+- Up to 16 local requests can make progress while a client sends a partial header or body. Handlers run serially. The [deployment guide](docs/deploy.md) explains the optional SQLite WAL mode and the [mutual TLS example](selfhost/tests/identity.titus). Only a verified certificate mapped by the operator supplies `request.peer` and `request.role`.
+- Keep the 0.14 compiler and runtime together. The native kit identifiers are now 14-D01 and 14-S01. The [recovery test](selfhost/tests/propagate.titus) also checks repeated failures through function calls.
 
 ### Included since 0.13.0
 
@@ -88,7 +88,7 @@ The second program also gives `1480`. The `column` function returns an independe
 - Repeated orders reuse private SQLite statements per connection. The [shop test](bench/shop.titus) sends each of 5,000 orders twice. The stock update and receipt remain in the same transaction.
 - Eligible integer queries use a separate contiguous array for each column. The compiler keeps ordinary records for code that can share, mutate, return or index the result.
 - Native calls reuse register slots in a 32 KiB arena per thread. Larger frames use the heap. Objects returned to the caller retain their independent reference counts.
-- On Linux x86-64, LLVM provides three AVX2 kernels for integer sums, sums of squares and dot products. Scalar C checks values outside the vector bounds. The build remains usable without LLVM.
+- On Linux x86-64, LLVM provides six AVX2 kernels for integer sums, sums of squares, dot products, minima, maxima and equality counts. Scalar C checks values outside the vector bounds. The build remains usable without LLVM.
 
 The allowed integer range depends on the number of items. For a dot product of 32,768 items, both operands may range from −8,388,608 to 8,388,607. The fast path checks the entire input block before accepting its result. If any value fails that bound, the scalar loop checks every operation in order. The desktop builds apply the same bound in C. On Windows x64, the runtime selects the AVX2 variant only when the operating system reports support.
 
@@ -121,7 +121,7 @@ The compiler recognises a zero-initialised accumulator followed immediately by a
 
 ### Build and test on Linux
 
-The supplied compiler and native Linux programs need a compatible glibc. They were tested on Debian 13 x86-64. The optional AVX2 kernels are compiled ahead of time. The program checks the CPU and uses checked scalar C when necessary. LLVM only builds the three arithmetic kernels. The compiler still has the direct native generator, the C11 target and the interpreter.
+The supplied compiler and native Linux programs need a compatible glibc. They were tested on Debian 13 x86-64. The optional AVX2 kernels are compiled ahead of time. The program checks the CPU and uses checked scalar C when necessary. LLVM only builds the six arithmetic kernels. The compiler still has the direct native generator, the C11 target and the interpreter.
 
 For a source build, use GNU Make, GCC, binutils, a POSIX shell and standard utilities, OpenSSL 3.5+ with development headers, zlib, and SQLite 3. The packed configuration also uses static OpenSSL, zlib and Zstandard libraries. LLVM builds use `libLLVM.so.19.1`. The compiler, core test suite and demos need neither Python nor Rust. The private comparison suite has its own dependencies. Regenerate the offline manual with `node packaging/manual.cjs` and Pandoc. Language conversion remains in TITUS. Project export templates and the 0.7 web studio are outside this archive.
 
@@ -144,12 +144,12 @@ Portable builds use system SQLite. The packed build uses the verified SQLite 3.5
 
 Essaie la boutique en cinq lignes ci-dessous, ou lance `printf 'print 0.1 + 0.2\n' | ./bin/titus play`. Le résultat est `0.3`. Dans PowerShell sous Windows, utilise `'print 0.1 + 0.2' | .\bin\titus.exe play`. Avec [l’extension locale VS Code](editors/vscode/), sélectionne un programme complet puis choisis **TITUS: Play selection or buffer locally**. [L’intégration Vim](editors/vim/) reconnaît les fichiers, règle l’indentation à deux espaces et colore la syntaxe.
 
-### Nouveautés de la 0.13.1
+### Nouveautés de la 0.14
 
-- Ouvre `docs/index.html` dans ton navigateur pour chercher une commande en français ou en anglais et enregistrer des exemples. TITUS les exécute en local.
-- Le bloc `catch` reçoit les dépassements de somme, les erreurs de décompression, les clés publiques de chiffrement invalides et les échecs de déchiffrement à travers les appels. Après un dépassement dans une boucle optimisée sur un intervalle, il retrouve le dernier cumul valide. Le [test de récupération](selfhost/tests/propagate.titus) enchaîne les erreurs et vérifie la reprise.
-- Le lecteur JSON copie par blocs les longues chaînes sans échappement, notamment les signatures. La boutique vérifie chaque livraison. Conserve ensemble le compilateur et les bibliothèques de la 0.13.1. Les identifiants des kits passent à D02 et S02.
-- La [somme de liste](bench/sum.titus) constitue le troisième noyau LLVM sous Linux. Sur les ordinateurs Mac et Windows, cette opération utilise du C portable. L’expression `sum(range(a,b))` conserve sa formule arithmétique.
+- Lance `./bin/titus run selfhost/tests/dynamic.titus` pour voir comment modifier un objet JSON sans changer l’original, intercepter une erreur CSV ou SQLite et utiliser les trois nouveaux calculs. Avec `min`, `max` et `count_equal`, la version Linux AVX2 passe à six noyaux LLVM. Les trois nouveaux calculs utilisent du C portable sur Mac et Windows.
+- Essaie [128 commandes successives](bench/session.titus) avec des clés neuves pour chaque commande. TITUS réutilise les définitions des algorithmes OpenSSL et crée un contexte pour chaque enveloppe. Il peut relire un reçu validé pendant qu’une autre connexion détient le verrou d’écriture.
+- Jusqu’à 16 requêtes locales peuvent progresser pendant qu’un client transmet son en-tête ou son contenu. Les traitements applicatifs restent séquentiels. Le [guide de déploiement](docs/deploy.md) présente le mode SQLite WAL facultatif et [l’exemple TLS mutuel](selfhost/tests/identity.titus). Seul un certificat vérifié et associé à un rôle par l’opérateur renseigne `request.peer` et `request.role`.
+- Garde ensemble le compilateur et les bibliothèques 0.14. Les formats natifs portent les identifiants 14-D01 et 14-S01. Le [test de récupération](selfhost/tests/propagate.titus) contrôle aussi les erreurs répétées à travers les appels de fonctions.
 
 ### Fonctions présentes depuis la 0.13.0
 
@@ -224,7 +224,7 @@ Ce second programme donne aussi `1480`. La fonction `column` fournit une copie i
 - La boutique réutilise les requêtes SQLite privées sur chaque connexion. Le [test de boutique](bench/shop.titus) livre chaque commande deux fois pour 5 000 commandes distinctes. Le stock et le reçu restent dans la même transaction.
 - Pour les requêtes entières admissibles, chaque colonne dispose de son propre tableau contigu. Le compilateur conserve les enregistrements ordinaires quand le programme peut partager, modifier, retourner ou indexer le résultat.
 - Les appels natifs réutilisent une zone de 32 Kio par fil pour les registres. Les appels trop volumineux passent sur le tas. Les objets retournés conservent leurs propres références.
-- Sous Linux x86-64, LLVM fournit trois noyaux AVX2 pour les sommes, les sommes de carrés et les produits scalaires entiers. Le calcul contrôlé en C prend le relais pour les valeurs hors limites. La compilation reste possible sans LLVM.
+- Sous Linux x86-64, LLVM fournit six noyaux AVX2 pour les sommes, les sommes de carrés, les produits scalaires, les minima, les maxima et le comptage des valeurs égales. Le calcul contrôlé en C prend le relais pour les valeurs hors limites. La compilation reste possible sans LLVM.
 
 La plage d’entiers admissible dépend de la taille du tableau. Pour un produit scalaire de 32 768 termes, les deux opérandes peuvent aller de −8 388 608 à 8 388 607. Le calcul rapide vérifie le bloc entier avant de retenir la somme. Si une valeur dépasse la borne, le calcul scalaire reprend chaque opération dans l’ordre. Le profil de bureau applique la même borne en C. Sous Windows x64, le moteur sélectionne AVX2 uniquement lorsque le système confirme sa disponibilité.
 
@@ -257,7 +257,7 @@ Le compilateur reconnaît un total initialisé à zéro, suivi immédiatement d�
 
 ### Reconstruire et tester sous Linux
 
-Le compilateur fourni et les programmes Linux natifs demandent une glibc compatible. Les essais ont été réalisés sur Debian 13 x86-64. Les trois noyaux AVX2 sont précompilés. Le programme vérifie le processeur et revient au calcul scalaire contrôlé en C si nécessaire. LLVM sert uniquement à compiler ces trois noyaux arithmétiques. Le générateur natif direct, la cible C11 et l’interpréteur restent disponibles.
+Le compilateur fourni et les programmes Linux natifs demandent une glibc compatible. Les essais ont été réalisés sur Debian 13 x86-64. Les six noyaux AVX2 sont précompilés. Le programme vérifie le processeur et revient au calcul scalaire contrôlé en C si nécessaire. LLVM sert uniquement à compiler ces six noyaux arithmétiques. Le générateur natif direct, la cible C11 et l’interpréteur restent disponibles.
 
 Pour reconstruire depuis les sources, prévois GNU Make, GCC, binutils, un shell POSIX et ses utilitaires, OpenSSL 3.5 ou supérieur avec les en-têtes de développement, zlib et SQLite 3. La distribution autonome utilise aussi les bibliothèques statiques OpenSSL, zlib et Zstandard. La construction avec LLVM utilise `libLLVM.so.19.1`. Le compilateur, ses essais principaux et les démos fonctionnent sans Python ni Rust. Les comparaisons privées ont leurs propres dépendances. Pour régénérer le manuel hors ligne, utilise `node packaging/manual.cjs` avec Pandoc installé. La conversion reste écrite en TITUS. Les modèles d’export de projets et le studio web 0.7 sont hors de cette archive.
 
