@@ -61,6 +61,19 @@ def main():
                     if trial > 0:
                         print(name, trial, pos, build, ns, sep="\t")
             print("Validated", name, flush=True)
+            if len(sys.argv)==3:
+                # A separate, paired experiment on this host. Leave the
+                # standard four-way measurements and their shuffle intact.
+                ref=folder / ("Reference-"+name+SUFFIX)
+                subprocess.run([Path(sys.argv[2]).resolve(strict=True),"build",ROOT/source,"-o",ref],check=True)
+                print("Linked image sizes",name,ref.stat().st_size,app.stat().st_size,flush=True)
+                pairs=random.Random(1313)
+                duo=[("reference",ref),("compact",app)]
+                for trial in range(-1,32):
+                    pairs.shuffle(duo)
+                    for position,(label,exe) in enumerate(duo,1):
+                        ns=validate([exe],answer)
+                        if trial>0:print("paired",name,trial,position,label,ns,sep="\t")
 
 if __name__ == "__main__":
     main()

@@ -60,7 +60,7 @@ jobs:
       - name: Native UCRT64 build with OpenSSL
         shell: msys2 {0}
         run: |
-          sh selfhost/desktop/build.sh
+          TITUS_COMPARE_KITS=1 sh selfhost/desktop/build.sh
           echo "$(cygpath -w /ucrt64/bin)" >> "$GITHUB_PATH"
       - name: Verify native Windows apps
         shell: pwsh
@@ -69,7 +69,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python comparison/acceptance.py platforms/windows-x86_64/bin/titus.exe
-      - run: python comparison/desktop.py platforms/windows-x86_64/bin/titus.exe
+      - run: python comparison/desktop.py platforms/windows-x86_64/bin/titus.exe selfhost/build/reference/bin/titus.exe
       - name: Test installation into a clean directory
         shell: pwsh
         run: |

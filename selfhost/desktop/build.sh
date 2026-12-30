@@ -45,6 +45,20 @@ cp runtime/rt.h "$kit/"
 cp ../titus/apps/stock/main.titus "$kit/demo.titus"
 sh tests/assets.sh "$kit"
 if test -n "$ext"; then
+    # The COFF linker preserves many unreferenced archive members when it
+    # sees the full runtime object. LTO can remove unused calls before the
+    # library scan. Only the prelinked small image needs whole-program scope.
+    if test "${TITUS_COMPARE_KITS:-0}" = 1; then
+        mkdir -p build/reference
+        cp -R "$out"/bin "$out"/lib build/reference/
+    fi
+    "$cc" $flags -DTITUS_SMALL -O3 -flto -fwhole-program "$strip_flag" \
+        runtime/image.c runtime/rt.c "$@" -o "build/lean$ext"
+    "build/mkkit-small$ext" "build/lean$ext" "build/lean.kit"
+    if test "$(wc -c <build/lean.kit)" -lt "$(wc -c <"$kit/$platform-small.kit")"; then
+        cp build/lean.kit "$kit/$platform-small.kit"
+    fi
+    ls -l build/lean.kit "$kit/$platform-small.kit"
     objdump -p "$out/bin/titus$ext" | grep 'DLL Name' >build/imports
     cat build/imports
     mkdir -p "$out/notices"
