@@ -41,7 +41,7 @@ function post(port,body,expected,status=200){
 }
 async function serve(program,task) {
   const proc=spawn(program,[],{cwd:work,stdio:['ignore','pipe','inherit']})
-  const done=once(proc,'exit')
+  const done=once(proc,'close')
   const timer=setTimeout(()=>proc.kill(),180000)
   let partial
   try{
@@ -95,4 +95,4 @@ async function test(){
   assert.equal(execFileSync(check,[],options).trim(),String(count))
   console.log(count,'sales, same number of replays, 403, 409, partial header, restart and stock verified')
 }
-test().finally(()=>fs.rmSync(work,{recursive:true,force:true})).catch(e=>{console.error(e);process.exitCode=1})
+test().finally(()=>fs.rmSync(work,{recursive:true,force:true,maxRetries:10,retryDelay:100})).catch(e=>{console.error(e);process.exitCode=1})
