@@ -1,3 +1,8 @@
+> [!NOTE]
+> **Development continues in [ddemangel/TITUS](https://github.com/ddemangel/TITUS).** Use the [current guide](https://github.com/ddemangel/TITUS#english), [downloads](https://github.com/ddemangel/TITUS/releases) and [benchmarks](https://github.com/ddemangel/TITUS/tree/main/bench). This repository preserves the original experiments.
+>
+> **Le développement continue dans [ddemangel/TITUS](https://github.com/ddemangel/TITUS).** Consulte le [guide français](https://github.com/ddemangel/TITUS#français), les [téléchargements](https://github.com/ddemangel/TITUS/releases) et les [mesures](https://github.com/ddemangel/TITUS/tree/main/bench). Ce dépôt conserve les expériences d’origine.
+
 # TITUS 0.15.0
 
 **TITUS IS THE ULTIMATE SIMPLICITY**
