@@ -3,8 +3,7 @@
 set -eu
 dest="$PWD/platforms"
 cd selfhost
-if command -v sha256sum >/dev/null; then sha256sum -c seed.sha256; else shasum -a 256 -c seed.sha256; fi
-mkdir -p build
+sh prepare-seed.sh
 flags="-std=c11 -O2 -DTITUS_DESKTOP -I../titus/native -Iruntime"
 ext=""
 case "$(uname -s)/$(uname -m)" in
@@ -40,7 +39,7 @@ fi
 "$cc" $flags "$strip_flag" -DTITUS_SMALL runtime/image.c "$kit/rt.o" "$@" -o "build/small$ext"
 "build/mkkit-small$ext" "build/small$ext" "$kit/$platform-small.kit"
 ls -l "$kit"/*.kit
-"$cc" $flags seed.c "$kit/rt.o" "$@" -o "$out/bin/titus$ext"
+"$cc" $flags build/seed.c "$kit/rt.o" "$@" -o "$out/bin/titus$ext"
 cp runtime/rt.h "$kit/"
 cp ../titus/apps/stock/main.titus "$kit/demo.titus"
 sh tests/assets.sh "$kit"

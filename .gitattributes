@@ -3,5 +3,5 @@
 *.inc linguist-language=C
 selfhost/runtime/*.h linguist-language=C
 selfhost/runtime/services.def linguist-language=C
-selfhost/seed.c linguist-generated=true
+selfhost/seed.c.in linguist-generated=true
 docs/index.html linguist-generated=true
