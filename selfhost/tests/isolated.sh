@@ -13,7 +13,7 @@ for name in cc as ld make uname sh mkdir cat cp rm mv cmp ln dirname basename ch
         /*) ln -s "$binary" "$tools/$name" ;;
     esac
 done
-cp -R src runtime tests Makefile seed.sha256 spec.json "$base/selfhost/"
+cp -R src runtime tests Makefile prepare-seed.sh seed.sha256 spec.json "$base/selfhost/"
 cp build/seed.c "$base/selfhost/seed.c"
 cp ../titus/core/parse.titus "$base/titus/core/"
 for name in runtime sql once range pack transport crypto keys; do

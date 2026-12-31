@@ -70,14 +70,9 @@ build/compiler.titus: $(SOURCES) Makefile
 	mkdir -p build
 	cat $(SOURCES) > $@
 
-# The portable source archive carries seed.c for a cold C-only bootstrap.
-# A checkout regenerates it from TITUS using a trusted compiler instead.
-build/seed.c: build/compiler.titus seed.sha256 $(wildcard seed.c)
-	mkdir -p build
-	rm -f $@.new
-	if test -f seed.c; then cp seed.c $@.new; else "$(BOOTSTRAP)" self $< -o $@.new; fi
-	mv $@.new $@
-	$(CHECK_SEED)
+# Prepare the versioned seed from a checkout or an offline release archive.
+build/seed.c: build/compiler.titus prepare-seed.sh spec.json seed.sha256 $(wildcard seed.c.in seed.c)
+	sh prepare-seed.sh "$(BOOTSTRAP)"
 
 CHECK_SEED = cd build && if command -v sha256sum >/dev/null; then sha256sum -c ../seed.sha256; else shasum -a 256 -c ../seed.sha256; fi
 

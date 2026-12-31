@@ -10,7 +10,7 @@ TITUS_SAMPLES=101 node selfhost/tests/lines.cjs bin/titus
 node selfhost/tests/shop.cjs bin/titus
 ```
 
-## 0.15.0 · Mesures privées du 30 décembre 2026
+## 0.15.0 · Mesures du 30 décembre 2026
 
 [Sources testées](https://github.com/ddemangel/TITUS-lab/tree/3c29f2cba1857b9341482961cbc19edfb502b137) · [Cinq machines natives](https://github.com/ddemangel/TITUS-lab/actions/runs/52822203347) · [Mesures individuelles](transactions-015.tsv) · [Processus neufs](cold-015.tsv)
 
