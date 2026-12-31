@@ -25,7 +25,7 @@ function check(cmd, args, input, ok=true) {
 }
 function start(exe) {
   const child = spawn(exe,[],{cwd:tmp,stdio:['pipe','pipe','inherit']})
-  const done = once(child,'exit')
+  const done = once(child,'close')
   const output = createInterface({input:child.stdout,crlfDelay:Infinity})[Symbol.asyncIterator]()
   const timer = setTimeout(()=>child.kill(),30000)
   return {
@@ -70,11 +70,13 @@ async function latency(exe) {
 async function test(){
   const raw=fs.readFileSync(src,'utf8')
   const file=path.join(tmp,'order.titus')
-  const exe=path.join(tmp,windows?'order.exe':'order')
+  const executable=name=>path.join(tmp,name+(windows?'.exe':''))
   const msg='42 | 2 carnets\nété 東京\n42 | 2 carnets\n'
   const modes=['run','direct','c11']
   if(process.argv.includes('--llvm'))modes.push('llvm')
   for(const mode of modes){
+    // Keep distinct paths until all child processes and their pipes close.
+    const exe=executable('order-'+mode)
     const target=mode==='direct'?[]:['--target',mode]
     if(mode!=='run')check(cli,['build',src,...target,'-o',exe])
     const call=(input,ok)=>mode==='run'?check(cli,['run',src],input,ok):check(exe,[],input,ok)
@@ -84,9 +86,9 @@ async function test(){
     for(const bad of ['\n','partial','a\0b\n','a\rb\n',Buffer.from([255,10]),'x'.repeat(1048577)+'\n'])
       assert.equal(call(bad,false),'')
     if(mode==='direct')await latency(exe)
-    if(mode!=='run')fs.unlinkSync(exe)
     console.log(mode,'record boundaries, fresh keys and signed readback passed')
   }
+  const exe=executable('denied')
   for(const bad of [raw.replace('allow input "stdin"',''),raw.replace('"stdin"','"other"')]){
     fs.writeFileSync(file,bad)
     for(const cmd of [['check',file],['emit',file,'--target','llvm'],['run',file],['build',file,'-o',exe],['build',file,'--target','llvm','-o',exe]])check(cli,cmd,'',false)
@@ -96,4 +98,4 @@ async function test(){
   const ir=check(cli,['emit',src,'--target','llvm'])
   for(const s of ['define i32 @main','@fn1','@rt_stmt','@r_sign','@r_verify','@r_zLineReply'])assert(ir.includes(s),s)
 }
-test().finally(()=>fs.rmSync(tmp,{recursive:true,force:true})).catch(e=>{console.error(e);process.exitCode=1})
+test().finally(()=>fs.rmSync(tmp,{recursive:true,force:true,maxRetries:10,retryDelay:100})).catch(e=>{console.error(e);process.exitCode=1})

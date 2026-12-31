@@ -141,4 +141,4 @@ try{
     assert(!fs.existsSync(path.join(temp,'denied')))
   }
   decimals(process.argv.includes('--full')?12:1)
-}finally{fs.rmSync(temp,{recursive:true,force:true})}
+}finally{fs.rmSync(temp,{recursive:true,force:true,maxRetries:10,retryDelay:100})}
